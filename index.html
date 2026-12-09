@@ -63,8 +63,6 @@ header p{margin:6px 0 0;color:#c8d4e5;font-size:12px;letter-spacing:.2px}
   box-shadow:0 7px 18px rgba(20,68,120,.16);
   border:1px solid rgba(255,255,255,.25)
 }
-.brand-kicker{display:block;color:#D7E9FC;font-size:10px;font-weight:850;letter-spacing:1.8px;margin-bottom:4px}
-.brand-tagline{color:#dbe5f2;font-size:10px;letter-spacing:.55px;margin-top:5px}
 #headerUser{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
 #who{color:#e6edf7}
 button,.btn{
@@ -87,8 +85,6 @@ main{max-width:1220px;margin:28px auto;padding:0 18px}
   margin-bottom:18px
 }
 h2{font-size:19px;letter-spacing:-.3px;margin:0 0 15px;color:var(--navy)}
-h3{font-size:15px;margin:0 0 11px;color:var(--navy-2)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
 label{display:block;font-size:12px;font-weight:750;color:#47566e;margin:0 0 7px}
 input,select{
   width:100%;padding:12px 13px;border:1px solid #d5deea;border-radius:10px;
@@ -96,24 +92,6 @@ input,select{
   outline:none;transition:border-color .15s,box-shadow .15s
 }
 input:focus,select:focus{border-color:#e99a4b;box-shadow:0 0 0 3px rgba(141,183,230,.16)}
-.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px;padding:8px;background:#e9edf4;border:1px solid #e0e6ef;border-radius:14px}
-.tabs button{background:transparent;color:#43516a;box-shadow:none;border:1px solid transparent;padding:10px 15px}
-.tabs button:hover{background:#fff;transform:none;box-shadow:none}
-.tabs button.active{background:var(--navy);color:white;border-color:var(--navy);box-shadow:0 4px 10px rgba(16,27,53,.15)}
-.stat{
-  position:relative;overflow:hidden;padding:19px 18px;border-radius:15px;
-  background:linear-gradient(145deg,#fff 0%,#f7f9fc 100%);
-  border:1px solid #e2e8f1;box-shadow:0 5px 15px rgba(23,39,71,.035)
-}
-.stat:after{content:"";position:absolute;right:-24px;bottom:-36px;width:100px;height:100px;border-radius:50%;background:rgba(40,101,166,.08)}
-.stat b{font-size:29px;display:block;color:var(--navy);letter-spacing:-.7px;position:relative;z-index:1}
-.stat span{font-size:12px;color:var(--muted);font-weight:650;position:relative;z-index:1}
-table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;overflow:hidden;border:1px solid var(--line);border-radius:12px}
-th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line)}
-th{color:#43516a;background:#f3f6fa;font-size:11px;text-transform:uppercase;letter-spacing:.55px}
-tr:last-child td{border-bottom:0}
-tbody tr:hover td{background:#F4F8FD}
-.table-wrap{overflow-x:auto;border-radius:12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .notice{padding:13px 15px;background:#EEF5FD;border:1px solid #D5E5F6;border-left:4px solid #2865A6;border-radius:11px;color:#24496F;font-size:13px;margin-bottom:17px}
 .muted{color:var(--muted);font-size:12px}
@@ -124,17 +102,11 @@ tbody tr:hover td{background:#F4F8FD}
   box-shadow:0 18px 48px rgba(16,27,53,.10)
 }
 .login h2{font-size:22px}
-.pill{display:inline-block;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800}
-.present{background:#dcfce7;color:#166534}
-.absent{background:#fee2e2;color:#991b1b}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.empty{text-align:center;color:var(--muted);padding:25px}
 footer{
   text-align:center;color:#6c7890;font-size:11px;padding:22px 16px 28px;
   border-top:1px solid #e2e7ef;margin-top:30px;background:rgba(255,255,255,.45)
 }
 footer strong{color:#174A83;letter-spacing:.5px}
-.print-title{display:none}
 @media(max-width:600px){
   header{padding:17px 15px}
   .brand-mark{width:40px;height:40px;flex-basis:40px;border-radius:12px}
@@ -142,19 +114,8 @@ footer strong{color:#174A83;letter-spacing:.5px}
   main{margin:17px auto;padding:0 12px}
   .panel{padding:16px;border-radius:15px}
   .login{margin:28px auto}
-  .tabs{gap:6px;padding:6px}
-  .tabs button{padding:9px 11px;font-size:12px}
-  table{min-width:560px}
   #headerUser{width:100%;justify-content:space-between}
 }
-@media print{
-  header,.no-print,.tabs,footer{display:none!important}
-  body{background:white}
-  .panel{box-shadow:none;border:0;padding:0}
-  main{max-width:none;margin:0;padding:0}
-  .print-title{display:block!important}
-}
-
 </style>
 </head>
 <body>
@@ -170,88 +131,155 @@ footer strong{color:#174A83;letter-spacing:.5px}
 <main>
 <section id="loginView" class="panel login">
  <h2>Login to your account</h2>
- <div class="notice">Choose your role and enter your login details.</div>
- <label>Login role</label><select id="role"><option value="admin">Admin / Manager</option><option value="incharge">Bus Incharge</option></select>
- <label>User ID</label><input id="loginId" autocomplete="username" placeholder="Enter user ID" value="admin">
- <label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password">
- <button style="width:100%" onclick="login()">Login</button>
- <p class="muted">Demo admin login: <b>admin</b> / <b>admin123</b></p>
+ <div class="notice" id="roleHint">Choose your role and enter your login details.</div>
+ <label>Login role</label>
+ <select id="role" onchange="updateLoginFields()">
+  <option value="admin">Admin / Manager</option>
+  <option value="incharge">Bus Incharge</option>
+ </select>
+ <label id="idLabel">Email ID</label>
+ <input id="loginId" type="email" autocomplete="username" placeholder="Enter admin email">
+ <label>Password</label>
+ <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password">
+ <button id="loginBtn" style="width:100%" onclick="login()">Login</button>
  <p id="loginError" style="color:#b91c1c;font-size:13px"></p>
 </section>
 </main>
 <footer>Powered by <strong>RRS Flexor HUB</strong></footer>
 
-<!-- Firebase SDKs (for Online Cloud Authentication) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-// Firebase Project Config (Add your Firebase keys here when connecting online)
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBxvGVZDgglgNsK0-03Vsck3eQXaOGnoD0",
+  authDomain: "kit-transports.firebaseapp.com",
+  projectId: "kit-transports",
+  storageBucket: "kit-transports.firebasestorage.app",
+  messagingSenderId: "123230959157",
+  appId: "1:123230959157:web:4437b84c3f28cbf9c2a37c"
 };
 
-const isFirebaseReady = firebaseConfig.apiKey !== "YOUR_API_KEY";
-if (isFirebaseReady) {
-  firebase.initializeApp(firebaseConfig);
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const STORAGE_KEY = 'kitTransportsDB_v1';
+
+function updateLoginFields() {
+  const role = document.getElementById('role').value;
+  const idLabel = document.getElementById('idLabel');
+  const loginId = document.getElementById('loginId');
+  const roleHint = document.getElementById('roleHint');
+  document.getElementById('loginError').textContent = '';
+
+  if (role === 'admin') {
+    idLabel.textContent = 'Email ID';
+    loginId.type = 'email';
+    loginId.placeholder = 'Enter admin email';
+    roleHint.textContent = 'Super Admin: sign in with your Email ID and Password.';
+  } else {
+    idLabel.textContent = 'Bus Username';
+    loginId.type = 'text';
+    loginId.placeholder = 'Enter bus username set by admin';
+    roleHint.textContent = 'Bus Incharge: sign in with the Bus Username and Password set by Admin.';
+  }
 }
 
 async function login() {
   const role = document.getElementById('role').value;
-  const id = document.getElementById('loginId').value.trim();
+  const idInput = document.getElementById('loginId').value.trim();
   const pw = document.getElementById('loginPass').value;
   const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
   errEl.textContent = '';
 
-  if (!id || !pw) {
+  if (!idInput || !pw) {
     errEl.textContent = 'Incorrect user ID or password.';
     return;
   }
 
-  if (isFirebaseReady) {
-    try {
-      const email = id.includes('@') ? id : `${id}@busattendance.app`;
-      const cred = await firebase.auth().signInWithEmailAndPassword(email, pw);
-      const userDoc = await firebase.firestore().collection('users').doc(cred.user.uid).get();
-      if (!userDoc.exists || userDoc.data().role !== role) {
-        await firebase.auth().signOut();
+  btn.disabled = true;
+  try {
+    if (role === 'admin') {
+      const cred = await auth.signInWithEmailAndPassword(idInput, pw);
+      const userDoc = await db.collection('users').doc(cred.user.uid).get();
+      if (!userDoc.exists || userDoc.data().role !== 'admin') {
+        await auth.signOut();
         errEl.textContent = 'Incorrect user ID or password.';
+        btn.disabled = false;
         return;
       }
       sessionStorage.setItem('busSession', JSON.stringify({
         uid: cred.user.uid,
-        role: userDoc.data().role,
-        name: userDoc.data().name || id,
-        busId: userDoc.data().busId || ''
+        role: 'admin',
+        name: userDoc.data().name || 'Admin / Manager',
+        email: idInput
       }));
-      window.location.href = role === 'admin' ? 'admin.html' : 'incharge.html';
-    } catch (e) {
-      errEl.textContent = 'Incorrect user ID or password.';
-    }
-  } else {
-    // Online-ready fallback until Firebase keys are pasted
-    if (role === 'admin' && id === 'admin' && pw === 'admin123') {
-      sessionStorage.setItem('busSession', JSON.stringify({ role: 'admin', name: 'Admin / Manager' }));
       window.location.href = 'admin.html';
       return;
     }
+
+    // Bus Incharge login using Bus Username & Password created by Admin
+    const cleanUser = idInput.toLowerCase();
+    let matchedAccount = null;
+
+    // 1. Check Firestore inchargeAccounts collection
+    const snap = await db.collection('inchargeAccounts').where('username', '==', cleanUser).limit(1).get();
+    if (!snap.empty) {
+      const acc = snap.docs[0].data();
+      if (acc.password === pw) {
+        matchedAccount = { id: snap.docs[0].id, ...acc };
+      }
+    }
+
+    // 2. Fallback check against synced system/transportData users list
+    if (!matchedAccount) {
+      const sysDoc = await db.collection('system').doc('transportData').get();
+      if (sysDoc.exists) {
+        const users = sysDoc.data().users || [];
+        const u = users.find(x => x.role === 'incharge' && String(x.id).toLowerCase() === cleanUser && x.password === pw);
+        if (u) matchedAccount = u;
+      }
+    }
+
+    // 3. Local browser cache check if created on same device
+    if (!matchedAccount) {
+      const localRaw = localStorage.getItem(STORAGE_KEY);
+      if (localRaw) {
+        const localDb = JSON.parse(localRaw);
+        const u = (localDb.users || []).find(x => x.role === 'incharge' && String(x.id).toLowerCase() === cleanUser && x.password === pw);
+        if (u) matchedAccount = u;
+      }
+    }
+
+    if (!matchedAccount) {
+      errEl.textContent = 'Incorrect user ID or password.';
+      btn.disabled = false;
+      return;
+    }
+
+    sessionStorage.setItem('busSession', JSON.stringify({
+      role: 'incharge',
+      username: matchedAccount.username || matchedAccount.id,
+      name: matchedAccount.name || matchedAccount.id,
+      busId: matchedAccount.busId || '',
+      busName: matchedAccount.busName || ''
+    }));
+    window.location.href = 'incharge.html';
+  } catch (err) {
     errEl.textContent = 'Incorrect user ID or password.';
+    btn.disabled = false;
   }
 }
 
 function logout() {
   sessionStorage.removeItem('busSession');
-  if (isFirebaseReady && firebase.auth().currentUser) {
-    firebase.auth().signOut();
-  }
+  if (auth.currentUser) auth.signOut();
   location.reload();
 }
+
+updateLoginFields();
 </script>
 </body>
 </html>
