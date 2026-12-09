@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bus Incharge Panel — Bus Attendance & Report Management</title>
+<style>
+:root{
+  --navy:#123B70;
+  --navy-2:#194A83;
+  --blue:#2865A6;
+  --orange:#2865A6;
+  --orange-soft:#EAF2FC;
+  --light:#f4f6fa;
+  --ink:#172238;
+  --muted:#68758b;
+  --line:#e3e8f0;
+  --green:#16845b;
+  --red:#c24141;
+  --amber:#b45309;
+  --surface:#ffffff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(40,101,166,.07),transparent 32rem),
+    linear-gradient(180deg,#f8fbff 0%,#edf3fa 100%);
+  color:var(--ink);
+}
+header{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(112deg,#10345F 0%,#174A83 68%,#2365A3 100%);
+  color:white;
+  padding:23px clamp(16px,4vw,42px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  box-shadow:0 8px 28px rgba(16,27,53,.18);
+  border-bottom:4px solid #8DB7E6;
+}
+header:after{
+  content:"";
+  position:absolute;
+  width:280px;height:280px;
+  right:8%;top:-205px;
+  border:34px solid rgba(141,183,230,.16);
+  border-radius:50%;
+  pointer-events:none;
+}
+header h1{font-size:clamp(19px,2.4vw,25px);letter-spacing:-.45px;margin:0;font-weight:800}
+header p{margin:6px 0 0;color:#c8d4e5;font-size:12px;letter-spacing:.2px}
+.brand-lockup{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+.brand-mark{
+  width:46px;height:46px;flex:0 0 46px;border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#FFFFFF,#DCEBFA);
+  color:#123B70;font-weight:950;font-size:16px;
+  box-shadow:0 7px 18px rgba(20,68,120,.16);
+  border:1px solid rgba(255,255,255,.25)
+}
+#headerUser{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+#who{color:#e6edf7;font-size:13px;font-weight:600}
+button,.btn{
+  border:0;border-radius:10px;padding:11px 16px;
+  background:linear-gradient(135deg,#2865A6,#174A83);
+  color:#FFFFFF;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 12px rgba(30,91,151,.18);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+  font-size:13px;
+}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(30,91,151,.24);filter:saturate(1.05)}
+button.secondary{background:#e9eef6;color:#243550;box-shadow:none;border:1px solid #dce4ef}
+button.danger{background:#b93838;color:white}
+button.success{background:linear-gradient(135deg,#16845b,#0f6343);color:white}
+button.sm{padding:6px 10px;font-size:11px;border-radius:8px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+main{max-width:1280px;margin:28px auto;padding:0 18px}
+.panel{
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(220,227,238,.95);
+  border-radius:18px;padding:22px;
+  box-shadow:0 8px 26px rgba(23,39,71,.055);
+  margin-bottom:18px
+}
+h2{font-size:19px;letter-spacing:-.3px;margin:0 0 15px;color:var(--navy)}
+h3{font-size:15px;margin:0 0 11px;color:var(--navy-2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+label{display:block;font-size:12px;font-weight:750;color:#47566e;margin:0 0 7px}
+input,select,textarea{
+  width:100%;padding:11px 13px;border:1px solid #d5deea;border-radius:10px;
+  background:#fff;font:inherit;color:var(--ink);margin-bottom:13px;
+  outline:none;transition:border-color .15s,box-shadow .15s;font-size:13px;
+}
+input:focus,select:focus,textarea:focus{border-color:#2865A6;box-shadow:0 0 0 3px rgba(141,183,230,.2)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:8px;background:#e9edf4;border:1px solid #e0e6ef;border-radius:14px}
+.tabs button{background:transparent;color:#43516a;box-shadow:none;border:1px solid transparent;padding:10px 14px}
+.tabs button:hover{background:#fff;transform:none;box-shadow:none}
+.tabs button.active{background:var(--navy);color:white;border-color:var(--navy);box-shadow:0 4px 10px rgba(16,27,53,.15)}
+.stat{
+  position:relative;overflow:hidden;padding:19px 18px;border-radius:15px;
+  background:linear-gradient(145deg,#fff 0%,#f7f9fc 100%);
+  border:1px solid #e2e8f1;box-shadow:0 5px 15px rgba(23,39,71,.035)
+}
+.stat:after{content:"";position:absolute;right:-24px;bottom:-36px;width:100px;height:100px;border-radius:50%;background:rgba(40,101,166,.08)}
+.stat b{font-size:28px;display:block;color:var(--navy);letter-spacing:-.7px;position:relative;z-index:1}
+.stat span{font-size:12px;color:var(--muted);font-weight:650;position:relative;z-index:1}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;overflow:hidden;border:1px solid var(--line);border-radius:12px}
+th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line)}
+th{color:#43516a;background:#f3f6fa;font-size:11px;text-transform:uppercase;letter-spacing:.45px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#F4F8FD}
+.table-wrap{overflow-x:auto;border-radius:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.notice{padding:13px 15px;background:#EEF5FD;border:1px solid #D5E5F6;border-left:4px solid #2865A6;border-radius:11px;color:#24496F;font-size:13px;margin-bottom:17px}
+.notice.warn{background:#FEF6EC;border-color:#F6DFC1;border-left-color:#D97706;color:#7C3F06}
+.notice.holiday{background:#FEF3C7;border-color:#FCD34D;border-left-color:#D97706;color:#78350F;font-weight:600}
+.muted{color:var(--muted);font-size:12px}
+.hidden{display:none!important}
+.pill{display:inline-block;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}
+.present{background:#dcfce7;color:#166534}
+.absent{background:#fee2e2;color:#991b1b}
+.holiday-pill{background:#fef3c7;color:#92400e}
+.locked-pill{background:#e0e7ff;color:#1e40af}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.empty{text-align:center;color:var(--muted);padding:25px}
+
+/* Present / Absent Signal Buttons */
+.signal-group{display:inline-flex;gap:6px;align-items:center}
+.sig-btn{
+  padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;
+  border:1.5px solid #cbd5e1;background:#fff;color:#475569;box-shadow:none;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.sig-btn:hover{transform:none;box-shadow:none;background:#f8fafc}
+.sig-btn.p-on{background:#16845b;border-color:#16845b;color:#fff}
+.sig-btn.a-on{background:#c24141;border-color:#c24141;color:#fff}
+
+/* Monthly Matrix Cells */
+.matrix-cell{text-align:center;font-weight:800;font-size:11px;padding:6px 5px!important}
+.m-p{color:#166534;background:#dcfce7}
+.m-a{color:#991b1b;background:#fee2e2}
+.m-h{color:#92400e;background:#fef3c7}
+.spacer-col{background:#f8fafc!important;min-width:14px}
+.summary-row td{background:#EEF5FD!important;font-weight:800;color:#123B70;border-top:2px solid #8DB7E6}
+
+/* Modal */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(16,27,53,.48);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;z-index:1000;
+}
+.modal{
+  background:#fff;border-radius:18px;max-width:560px;width:100%;
+  max-height:88vh;overflow-y:auto;padding:22px;
+  box-shadow:0 24px 60px rgba(16,27,53,.28);border-top:4px solid #2865A6;
+}
+
+footer{
+  text-align:center;color:#6c7890;font-size:11px;padding:22px 16px 28px;
+  border-top:1px solid #e2e7ef;margin-top:30px;background:rgba(255,255,255,.45)
+}
+footer strong{color:#174A83;letter-spacing:.5px}
+.print-title{display:none}
+@media(max-width:600px){
+  header{padding:17px 15px}
+  .brand-mark{width:40px;height:40px;flex-basis:40px;border-radius:12px}
+  header h1{font-size:18px}
+  main{margin:17px auto;padding:0 12px}
+  .panel{padding:16px;border-radius:15px}
+  .tabs{gap:6px;padding:6px}
+  .tabs button{padding:9px 11px;font-size:12px}
+  #headerUser{width:100%;justify-content:space-between}
+}
+@media print{
+  header,.no-print,.tabs,footer,.modal-backdrop{display:none!important}
+  body{background:white}
+  .panel{box-shadow:none;border:0;padding:0}
+  main{max-width:none;margin:0;padding:0}
+  .print-title{display:block!important}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand-lockup">
+  <div class="brand-mark">🚌</div>
+  <div>
+   <h1>Bus Attendance & Report Management</h1>
+   <p id="busHeaderSub">Bus Incharge Panel</p>
+  </div>
+ </div>
+ <div id="headerUser">
+  <span id="who">Bus Incharge</span>
+  <button class="secondary sm" onclick="logout()">Logout</button>
+ </div>
+</header>
+
+<main>
+ <!-- BUS SELECTOR BAR (When switching sample buses or multi-bus preview) -->
+ <div class="panel no-print" style="padding:14px 18px">
+  <div class="row">
+   <div>
+    <span class="muted">Assigned Bus:</span>
+    <b id="activeBusTitle" style="color:var(--navy);font-size:15px;margin-left:6px">Bus 1110</b>
+   </div>
+   <div class="actions">
+    <label style="margin:0;font-size:12px">Switch Bus:</label>
+    <select id="busSwitchSelect" style="margin:0;width:auto;padding:7px 11px" onchange="switchActiveBus()"></select>
+   </div>
+  </div>
+ </div>
+
+ <!-- INCHARGE TABS -->
+ <div id="inchargeTabs" class="tabs no-print">
+  <button class="active" data-tab="mark" onclick="showTab('mark')">Mark Student Attendance</button>
+  <button data-tab="daily" onclick="showTab('daily')">Daily Report</button>
+  <button data-tab="monthly" onclick="showTab('monthly')">Monthly Summary</button>
+  <button data-tab="students" onclick="showTab('students')">Students</button>
+ </div>
+
+ <!-- 1. MARK STUDENT ATTENDANCE TAB -->
+ <section id="tab-mark" class="tab-panel">
+  <div class="row">
+   <h2>Mark Student Attendance</h2>
+   <span id="markStatusPill"></span>
+  </div>
+
+  <div class="grid">
+   <div>
+    <label>Attendance Date</label>
+    <input type="date" id="attDate" onchange="renderMarkAttendance()">
+   </div>
+   <div>
+    <label>Bus Number & Route</label>
+    <input id="attBusDisplay" readonly style="background:#f3f6fa;font-weight:700;color:var(--navy)">
+   </div>
+  </div>
+
+  <div id="markAlertBox" class="notice">
+   Mark each student as <b>Present</b> or <b>Absent</b>, then click <b>Final Submit & Lock Attendance</b>.
+  </div>
+
+  <div class="row no-print" style="margin-bottom:12px">
+   <div class="actions">
+    <button class="secondary sm" id="btnAllPresent" onclick="setAllMarks('Present')">🟢 Mark All Present</button>
+    <button class="secondary sm" id="btnAllAbsent" onclick="setAllMarks('Absent')">🔴 Mark All Absent</button>
+   </div>
+   <div id="liveCountPreview" style="font-weight:800;font-size:13px;color:var(--navy)"></div>
+  </div>
+
+  <div id="markTableWrap"></div>
+
+  <div class="actions no-print" style="margin-top:18px">
+   <button id="finalSubmitBtn" class="success" onclick="openConfirmSubmitModal()">🔒 Final Submit & Lock Attendance</button>
+  </div>
+ </section>
+
+ <!-- 2. DAILY REPORT TAB -->
+ <section id="tab-daily" class="tab-panel hidden">
+  <div class="row">
+   <h2>Bus Daily Attendance Report</h2>
+   <div class="actions no-print">
+    <button class="secondary sm" onclick="exportDailyCSV()">⬇ Save CSV</button>
+    <button class="sm" onclick="printReport('dailyReportArea')">🖨 Print / Save PDF</button>
+   </div>
+  </div>
+  <div class="grid no-print">
+   <div>
+    <label>Select Date</label>
+    <input type="date" id="dailyDate" onchange="renderDailyReport()">
+   </div>
+   <div>
+    <label>Stored Dates History (Quick Jump)</label>
+    <select id="storedDatesDropdown" onchange="if(this.value){document.getElementById('dailyDate').value=this.value;renderDailyReport();}"></select>
+   </div>
+  </div>
+  <div id="dailyReportArea"></div>
+ </section>
+
+ <!-- 3. MONTHLY SUMMARY TAB -->
+ <section id="tab-monthly" class="tab-panel hidden">
+  <div class="row">
+   <h2>Monthly Attendance Summary</h2>
+   <div class="actions no-print">
+    <button class="sm" onclick="printReport('monthlyReportArea')">🖨 Print / Save Monthly Report</button>
+   </div>
+  </div>
+  <div class="grid no-print">
+   <div>
+    <label>Select Month</label>
+    <input type="month" id="monthPick" onchange="renderMonthlySummary()">
+   </div>
+   <div style="display:flex;align-items:flex-end">
+    <button style="margin-bottom:13px" onclick="renderMonthlySummary()">Load Monthly Report</button>
+   </div>
+  </div>
+  <div id="monthlyReportArea"></div>
+ </section>
+
+ <!-- 4. STUDENTS MANAGEMENT TAB (Add, View, Edit, Delete with Auto Student ID) -->
+ <section id="tab-students" class="tab-panel hidden">
+  <h2>Bus Students Roster (Add / View / Edit / Delete)</h2>
+  <div class="grid-2">
+   <div class="panel">
+    <h3>Add Student to <span id="addStuBusLabel"></span></h3>
+    <label>Auto-Generated Student ID</label>
+    <input id="newStuId" readonly style="background:#f3f6fa;font-weight:800;color:var(--navy)">
+    <label>Student Name</label>
+    <input id="newStuName" placeholder="e.g. Rohith / Gokul / Isakki">
+    <label>Boarding Point (Stop)</label>
+    <input id="newStuStop" placeholder="e.g. Pudhuroad">
+    <label>Mobile Number / Email ID</label>
+    <input id="newStuContact" placeholder="e.g. 9876543210 or student@mail.com">
+    <button onclick="addStudentToBus()">+ Add Student</button>
+   </div>
+
+   <div class="panel">
+    <h3>Student ID Series Info</h3>
+    <div class="notice">
+     Every student automatically gets a unique Bus-Series ID (for example: <code>BUS_1110_01</code>, <code>BUS_1110_02</code>) so duplicate names or initials never conflict across attendance logs and Admin reports.
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <div class="row">
+    <h3>Registered Students in This Bus (<span id="busStuCount">0</span>)</h3>
+    <span class="muted">Changes sync directly with Admin Dashboard</span>
+   </div>
+   <div id="studentsRosterTable"></div>
+  </div>
+ </section>
+</main>
+
+<!-- MODAL (CONFIRM SUBMIT / VIEW STUDENT / EDIT STUDENT) -->
+<div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
+ <div class="modal" id="modalContent"></div>
+</div>
+
+<footer>Powered by <strong>RRS Flexor HUB</strong></footer>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+// ============================================================================
+// 1. FIREBASE & SHARED DATABASE CONFIG (Matches admin.html & index.html)
+// ============================================================================
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const isFirebaseReady = firebaseConfig.apiKey !== "YOUR_API_KEY";
+let fbDb = null;
+if (isFirebaseReady) {
+  firebase.initializeApp(firebaseConfig);
+  fbDb = firebase.firestore();
+}
+
+const STORAGE_KEY = 'kitTransportsDB_v1';
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const monthStr = () => todayStr().slice(0, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Session Check
+const rawSession = sessionStorage.getItem('busSession');
+let session = rawSession ? JSON.parse(rawSession) : { role: 'incharge', name: 'Bus Incharge', busId: 'BUS_1110' };
+if (session.role === 'admin') {
+  window.location.href = 'admin.html';
+}
+
+function logout() {
+  sessionStorage.removeItem('busSession');
+  if (isFirebaseReady && firebase.auth().currentUser) {
+    firebase.auth().signOut();
+  }
+  window.location.href = 'index.html';
+}
+
+// ============================================================================
+// 2. DATA INITIALIZATION & SAMPLE BUS 1110 SEEDER
+// ============================================================================
+let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+  buses: [],
+  drivers: [],
+  students: [],
+  users: [],
+  driverAttendance: [],
+  studentAttendance: [],
+  lockedSubmissions: [], // { date, busId, submittedBy, submittedAt, presentCount, absentCount }
+  holidays: []
+};
+
+async function persistDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  if (isFirebaseReady && fbDb) {
+    try {
+      await fbDb.collection('system').doc('transportData').set(db);
+    } catch (e) {
+      console.error('Firestore sync error:', e);
+    }
+  }
+}
+
+function ensureSampleBus1110() {
+  if (!db.buses.some(b => b.id === 'BUS_1110')) {
+    db.buses.unshift({
+      id: 'BUS_1110',
+      name: 'Bus 1110',
+      route: 'Pollachi - KIT Campus',
+      incharge: 'Incharge 1110'
+    });
+  }
+  if (!db.users.some(u => u.id === 'bus1110')) {
+    db.users.push({ id: 'bus1110', password: '123', name: 'Incharge 1110', role: 'incharge', busId: 'BUS_1110' });
+  }
+  const bus1110Students = db.students.filter(s => s.busId === 'BUS_1110');
+  if (!bus1110Students.length) {
+    const sampleRoster = [
+      { name: 'Rohith', stop: 'Pudhuroad', contact: '9876501101' },
+      { name: 'Ramesh', stop: 'Pollachi Main', contact: '9876501102' },
+      { name: 'Rajesh', stop: 'Vellampatti Tollgate', contact: '9876501103' },
+      { name: 'Suresh', stop: 'Negamam', contact: '9876501104' },
+      { name: 'Gokul', stop: 'Kovilpalayam', contact: '9876501105' },
+      { name: 'Isakki', stop: 'Terf\'s College', contact: '9876501106' },
+      { name: 'Divya', stop: 'Palladam', contact: '9876501107' },
+      { name: 'Tharnika', stop: 'Kangayam', contact: '9876501108' },
+      { name: 'Karthika', stop: 'Sulur', contact: '9876501109' },
+      { name: 'Arun Kumar', stop: 'Kinathukadavu', contact: '9876501110' }
+    ];
+    sampleRoster.forEach((st, idx) => {
+      const code = String(idx + 1).padStart(2, '0');
+      db.students.push({
+        id: `BUS_1110_${code}`,
+        busId: 'BUS_1110',
+        name: st.name,
+        stop: st.stop,
+        contact: st.contact
+      });
+    });
+  }
+  if (!db.lockedSubmissions) db.lockedSubmissions = [];
+  persistDB();
+}
+
+let activeBusId = session.busId || 'BUS_1110';
+let draftMarks = {}; // { studentId: 'Present' | 'Absent' }
+
+async function initPage() {
+  if (isFirebaseReady && fbDb) {
+    try {
+      const snap = await fbDb.collection('system').doc('transportData').get();
+      if (snap.exists) {
+        db = snap.data();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      }
+    } catch (e) {
+      console.error('Firestore load error:', e);
+    }
+  }
+  ensureSampleBus1110();
+
+  if (!db.buses.some(b => b.id === activeBusId)) {
+    activeBusId = db.buses[0]?.id || 'BUS_1110';
+  }
+
+  const sel = document.getElementById('busSwitchSelect');
+  sel.innerHTML = db.buses.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+  sel.value = activeBusId;
+
+  const t = todayStr();
+  document.getElementById('attDate').value = t;
+  document.getElementById('dailyDate').value = t;
+  document.getElementById('monthPick').value = monthStr();
+
+  updateBusContextUI();
+  renderMarkAttendance();
+}
+
+function switchActiveBus() {
+  activeBusId = document.getElementById('busSwitchSelect').value;
+  updateBusContextUI();
+  renderMarkAttendance();
+  renderDailyReport();
+  renderMonthlySummary();
+  renderStudentsRoster();
+}
+
+function updateBusContextUI() {
+  const bus = db.buses.find(b => b.id === activeBusId) || { id: activeBusId, name: activeBusId, route: '' };
+  document.getElementById('who').textContent = `${session.name || 'Bus Incharge'} • ${bus.name}`;
+  document.getElementById('busHeaderSub').textContent = `Bus Incharge Panel — ${bus.name}`;
+  document.getElementById('activeBusTitle').textContent = `${bus.name}${bus.route ? ' (' + bus.route + ')' : ''}`;
+  document.getElementById('attBusDisplay').value = `${bus.name}${bus.route ? ' — ' + bus.route : ''}`;
+  document.getElementById('addStuBusLabel').textContent = bus.name;
+  document.getElementById('newStuId').value = generateNextStudentId(activeBusId);
+}
+
+function isHoliday(date) {
+  return (db.holidays || []).find(h => h.date === date) || null;
+}
+
+function getLockRecord(date, busId) {
+  return (db.lockedSubmissions || []).find(x => x.date === date && x.busId === busId) || null;
+}
+
+// ============================================================================
+// 3. TAB NAVIGATION
+// ============================================================================
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(x => x.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+
+  if (name === 'mark') renderMarkAttendance();
+  if (name === 'daily') renderDailyReport();
+  if (name === 'monthly') renderMonthlySummary();
+  if (name === 'students') renderStudentsRoster();
+}
+
+// ============================================================================
+// 4. MARK STUDENT ATTENDANCE (Present / Absent Signals + Confirm & Lock)
+// ============================================================================
+function renderMarkAttendance() {
+  const date = document.getElementById('attDate').value || todayStr();
+  const students = db.students.filter(s => s.busId === activeBusId);
+  const hol = isHoliday(date);
+  const lock = getLockRecord(date, activeBusId);
+
+  const pillEl = document.getElementById('markStatusPill');
+  const alertEl = document.getElementById('markAlertBox');
+  const submitBtn = document.getElementById('finalSubmitBtn');
+  const btnAllP = document.getElementById('btnAllPresent');
+  const btnAllA = document.getElementById('btnAllAbsent');
+  const wrap = document.getElementById('markTableWrap');
+
+  if (hol) {
+    pillEl.innerHTML = `<span class="pill holiday-pill">🏖️ CAMPUS HOLIDAY</span>`;
+    alertEl.className = 'notice holiday';
+    alertEl.innerHTML = `<b>Campus Holiday (${esc(date)}):</b> ${esc(hol.reason)} — Attendance marking is disabled on holidays.`;
+    submitBtn.disabled = true;
+    btnAllP.disabled = true;
+    btnAllA.disabled = true;
+    wrap.innerHTML = `<div class="empty">🏖️ ${esc(date)} is marked as a Campus Holiday (${esc(hol.reason)}). No attendance required.</div>`;
+    document.getElementById('liveCountPreview').textContent = 'Status: HOLIDAY';
+    return;
+  }
+
+  const isLocked = Boolean(lock);
+  if (isLocked) {
+    pillEl.innerHTML = `<span class="pill locked-pill">🔒 SUBMITTED & LOCKED</span>`;
+    alertEl.className = 'notice warn';
+    alertEl.innerHTML = `<b>Attendance Submitted & Locked:</b> Submitted by <b>${esc(lock.submittedBy)}</b> at ${new Date(lock.submittedAt).toLocaleTimeString()}. Present: <b>${lock.presentCount}</b> | Absent: <b>${lock.absentCount}</b>.`;
+    submitBtn.disabled = true;
+    btnAllP.disabled = true;
+    btnAllA.disabled = true;
+  } else {
+    pillEl.innerHTML = `<span class="pill present">OPEN FOR MARKING</span>`;
+    alertEl.className = 'notice';
+    alertEl.innerHTML = `Mark <b>Present</b> or <b>Absent</b> for each student (${students.length} students), then click <b>Final Submit & Lock Attendance</b>.`;
+    submitBtn.disabled = !students.length;
+    btnAllP.disabled = !students.length;
+    btnAllA.disabled = !students.length;
+  }
+
+  if (!students.length) {
+    wrap.innerHTML = '<div class="empty">No students assigned to this bus yet. Add students in the "Students" tab.</div>';
+    document.getElementById('liveCountPreview').textContent = '';
+    return;
+  }
+
+  // Load existing marks or default to Present
+  draftMarks = {};
+  students.forEach(s => {
+    const rec = db.studentAttendance.find(a => a.studentId === s.id && a.date === date && a.busId === activeBusId);
+    draftMarks[s.id] = rec?.status || 'Present';
+  });
+
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr>
+      <th>S.No</th>
+      <th>Student ID</th>
+      <th>Student Name</th>
+      <th>Boarding Point</th>
+      <th>Attendance Signal (Present / Absent)</th>
+    </tr>
+    ${students.map((s, idx) => {
+      const st = draftMarks[s.id];
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><code>${esc(s.id)}</code></td>
+        <td><b>${esc(s.name)}</b></td>
+        <td>${esc(s.stop)}</td>
+        <td>
+          <div class="signal-group">
+            <button type="button" class="sig-btn ${st === 'Present' ? 'p-on' : ''}" ${isLocked ? 'disabled' : ''} onclick="toggleSignal('${s.id}','Present',this)">🟢 Present</button>
+            <button type="button" class="sig-btn ${st === 'Absent' ? 'a-on' : ''}" ${isLocked ? 'disabled' : ''} onclick="toggleSignal('${s.id}','Absent',this)">🔴 Absent</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('')}
+  </table></div>`;
+
+  updateLivePreview();
+}
+
+function toggleSignal(stuId, status, btn) {
+  draftMarks[stuId] = status;
+  const grp = btn.parentElement;
+  grp.children[0].className = 'sig-btn' + (status === 'Present' ? ' p-on' : '');
+  grp.children[1].className = 'sig-btn' + (status === 'Absent' ? ' a-on' : '');
+  updateLivePreview();
+}
+
+function setAllMarks(status) {
+  Object.keys(draftMarks).forEach(k => draftMarks[k] = status);
+  renderMarkAttendance();
+}
+
+function updateLivePreview() {
+  const vals = Object.values(draftMarks);
+  const p = vals.filter(v => v === 'Present').length;
+  const a = vals.filter(v => v === 'Absent').length;
+  document.getElementById('liveCountPreview').textContent = `Present: ${p}  |  Absent: ${a}  |  Total: ${vals.length}`;
+}
+
+// Confirmation Popup before Final Submit & Lock
+function openConfirmSubmitModal() {
+  const date = document.getElementById('attDate').value || todayStr();
+  if (isHoliday(date)) return alert('Cannot submit attendance on a Campus Holiday.');
+  if (getLockRecord(date, activeBusId)) return alert('Attendance is already submitted and locked for this date.');
+
+  const students = db.students.filter(s => s.busId === activeBusId);
+  if (!students.length) return alert('No students to submit.');
+
+  let pCount = 0, aCount = 0;
+  const absentNames = [];
+  students.forEach(s => {
+    const st = draftMarks[s.id] || 'Present';
+    if (st === 'Present') pCount++;
+    else {
+      aCount++;
+      absentNames.push(s.name);
+    }
+  });
+
+  const bus = db.buses.find(b => b.id === activeBusId);
+  openModal(`
+    <h2>Confirm Attendance Submission</h2>
+    <div class="notice">
+      <b>Bus:</b> ${esc(bus?.name || activeBusId)} &nbsp;|&nbsp; <b>Date:</b> ${esc(date)}
+    </div>
+    <div class="grid" style="margin-bottom:14px">
+      <div class="stat"><b style="color:var(--green)">${pCount}</b><span>Total Present</span></div>
+      <div class="stat"><b style="color:var(--red)">${aCount}</b><span>Total Absent</span></div>
+      <div class="stat"><b>${students.length}</b><span>Total Students</span></div>
+    </div>
+    ${absentNames.length ? `<p class="muted"><b>Absent Students:</b> ${esc(absentNames.join(', '))}</p>` : '<p class="muted">All students are marked Present.</p>'}
+    <p style="font-size:13px;color:var(--ink);font-weight:600">Once confirmed, this attendance record will be locked for ${esc(date)}.</p>
+    <div class="actions" style="margin-top:16px">
+      <button class="success" onclick="confirmAndLockAttendance()">✓ Confirm to Submit the Attendance</button>
+      <button class="secondary" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+
+async function confirmAndLockAttendance() {
+  const date = document.getElementById('attDate').value || todayStr();
+  const students = db.students.filter(s => s.busId === activeBusId);
+  if (getLockRecord(date, activeBusId)) {
+    closeModal();
+    renderMarkAttendance();
+    return;
+  }
+
+  let pCount = 0, aCount = 0;
+  // Remove any old un-locked entries for this date+bus
+  db.studentAttendance = db.studentAttendance.filter(a => !(a.date === date && a.busId === activeBusId));
+
+  students.forEach(s => {
+    const status = draftMarks[s.id] || 'Present';
+    if (status === 'Present') pCount++; else aCount++;
+    db.studentAttendance.push({
+      id: `SA_${date}_${s.id}`,
+      date,
+      busId: activeBusId,
+      studentId: s.id,
+      status
+    });
+  });
+
+  db.lockedSubmissions.push({
+    date,
+    busId: activeBusId,
+    submittedBy: session.name || 'Bus Incharge',
+    submittedAt: new Date().toISOString(),
+    presentCount: pCount,
+    absentCount: aCount
+  });
+
+  await persistDB();
+  closeModal();
+  renderMarkAttendance();
+  renderDailyReport();
+  renderMonthlySummary();
+  alert(`✅ Attendance Submitted & Locked!\nPresent: ${pCount} | Absent: ${aCount}`);
+}
+
+// ============================================================================
+// 5. DAILY REPORT TAB (Stored Dates History + Particular Date Report)
+// ============================================================================
+function renderDailyReport() {
+  const dateInput = document.getElementById('dailyDate');
+  const date = dateInput.value || todayStr();
+  const students = db.students.filter(s => s.busId === activeBusId);
+  const bus = db.buses.find(b => b.id === activeBusId);
+  const hol = isHoliday(date);
+
+  // Populate stored dates dropdown for this bus
+  const uniqueDates = [...new Set(
+    db.studentAttendance.filter(a => a.busId === activeBusId).map(a => a.date)
+  )].sort((a, b) => b.localeCompare(a));
+
+  const drop = document.getElementById('storedDatesDropdown');
+  drop.innerHTML = `<option value="">-- Select from ${uniqueDates.length} stored date(s) --</option>` +
+    uniqueDates.map(d => `<option value="${d}" ${d === date ? 'selected' : ''}>${d}</option>`).join('');
+
+  const area = document.getElementById('dailyReportArea');
+
+  if (hol) {
+    area.innerHTML = `
+      <div class="print-title"><h2>Daily Bus Attendance Report — ${esc(bus?.name)}</h2><p>Date: ${esc(date)}</p></div>
+      <div class="notice holiday">🏖️ <b>Campus Holiday (${esc(date)}):</b> ${esc(hol.reason)}</div>`;
+    return;
+  }
+
+  const dayEntries = db.studentAttendance.filter(a => a.busId === activeBusId && a.date === date);
+  if (!dayEntries.length) {
+    area.innerHTML = `<div class="empty">No attendance submitted for <b>${esc(bus?.name)}</b> on <b>${esc(date)}</b>.</div>`;
+    return;
+  }
+
+  let pCount = 0, aCount = 0;
+  const rows = students.map((s, idx) => {
+    const rec = dayEntries.find(x => x.studentId === s.id);
+    const st = rec?.status || 'Absent';
+    if (st === 'Present') pCount++; else aCount++;
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td><code>${esc(s.id)}</code></td>
+      <td><b>${esc(s.name)}</b></td>
+      <td>${esc(s.stop)}</td>
+      <td><span class="pill ${st === 'Present' ? 'present' : 'absent'}">${esc(st)}</span></td>
+    </tr>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="print-title"><h2>Daily Bus Attendance Report — ${esc(bus?.name)}</h2><p>Date: ${esc(date)}</p></div>
+    <div class="grid">
+      <div class="stat"><b>${pCount}</b><span>Present Count</span></div>
+      <div class="stat"><b>${aCount}</b><span>Absent Count</span></div>
+      <div class="stat"><b>${students.length}</b><span>Total Students</span></div>
+    </div><br>
+    <div class="table-wrap"><table>
+      <tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>Status (${esc(date)})</th></tr>
+      ${rows}
+    </table></div>`;
+}
+
+function exportDailyCSV() {
+  const date = document.getElementById('dailyDate').value || todayStr();
+  const students = db.students.filter(s => s.busId === activeBusId);
+  const dayEntries = db.studentAttendance.filter(a => a.busId === activeBusId && a.date === date);
+  if (!dayEntries.length) return alert('No attendance data for selected date.');
+
+  let csv = 'S.No,Student ID,Student Name,Boarding Point,Date,Status\n';
+  students.forEach((s, i) => {
+    const rec = dayEntries.find(x => x.studentId === s.id);
+    csv += `${i + 1},"${s.id}","${s.name}","${s.stop}",${date},${rec?.status || 'Absent'}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${activeBusId}_Daily_${date}.csv`;
+  a.click();
+}
+
+// ============================================================================
+// 6. MONTHLY SUMMARY TAB (Exact Format Requested:
+//    S.No | Student Name | Boarding Point | Day 1..N | Present | Absent | [Blank Col] | Present % | Absent %
+//    + 1 Blank Row + Bottom Total Attendance / Present Count / Absent Count Row)
+// ============================================================================
+function renderMonthlySummary() {
+  const month = document.getElementById('monthPick').value || monthStr();
+  const bus = db.buses.find(b => b.id === activeBusId);
+  const students = db.students.filter(s => s.busId === activeBusId);
+  const area = document.getElementById('monthlyReportArea');
+
+  const [yr, mo] = month.split('-').map(Number);
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const dayDates = Array.from({ length: daysInMonth }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
+
+  let totalPresentAll = 0;
+  let totalAbsentAll = 0;
+  let totalWorkingEntries = 0;
+
+  const dayHeaders = dayDates.map((_, i) => `<th>${i + 1}</th>`).join('');
+
+  const studentRows = students.map((s, idx) => {
+    let stuP = 0, stuA = 0;
+    const cells = dayDates.map(d => {
+      if (isHoliday(d)) {
+        return `<td class="matrix-cell m-h" title="Holiday">H</td>`;
+      }
+      const rec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === activeBusId);
+      if (rec?.status === 'Present') {
+        stuP++;
+        totalPresentAll++;
+        totalWorkingEntries++;
+        return `<td class="matrix-cell m-p">P</td>`;
+      }
+      if (rec?.status === 'Absent') {
+        stuA++;
+        totalAbsentAll++;
+        totalWorkingEntries++;
+        return `<td class="matrix-cell m-a">A</td>`;
+      }
+      return `<td class="matrix-cell muted">-</td>`;
+    }).join('');
+
+    const markedDays = stuP + stuA;
+    const pPct = markedDays ? ((stuP / markedDays) * 100).toFixed(1) + '%' : '0.0%';
+    const aPct = markedDays ? ((stuA / markedDays) * 100).toFixed(1) + '%' : '0.0%';
+
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td style="white-space:nowrap"><b>${esc(s.name)}</b></td>
+      <td style="white-space:nowrap">${esc(s.stop)}</td>
+      ${cells}
+      <td><span class="pill present">${stuP}</span></td>
+      <td><span class="pill absent">${stuA}</span></td>
+      <td class="spacer-col"></td>
+      <td><b>${pPct}</b></td>
+      <td><b>${aPct}</b></td>
+    </tr>`;
+  }).join('');
+
+  const totalCols = 3 + daysInMonth + 5;
+  const overallPPct = totalWorkingEntries ? ((totalPresentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
+  const overallAPct = totalWorkingEntries ? ((totalAbsentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
+
+  area.innerHTML = `
+    <div class="print-title"><h2>Monthly Bus Attendance Report — ${esc(bus?.name)} (${esc(month)})</h2></div>
+    <div class="grid">
+      <div class="stat"><b>${students.length}</b><span>Total Students</span></div>
+      <div class="stat"><b>${totalPresentAll}</b><span>Present Count</span></div>
+      <div class="stat"><b>${totalAbsentAll}</b><span>Absent Count</span></div>
+      <div class="stat"><b>${totalWorkingEntries}</b><span>Total Attendance</span></div>
+    </div><br>
+    <p class="muted">Legend: <b>P</b> = Present &nbsp;|&nbsp; <b>A</b> = Absent &nbsp;|&nbsp; <b>H</b> = Campus Holiday</p>
+    <div class="table-wrap"><table>
+      <tr>
+        <th>S.No</th>
+        <th>Student Name</th>
+        <th>Boarding Point</th>
+        ${dayHeaders}
+        <th>Present</th>
+        <th>Absent</th>
+        <th class="spacer-col"></th>
+        <th>Present %</th>
+        <th>Absent %</th>
+      </tr>
+      ${studentRows || `<tr><td colspan="${totalCols}" class="empty">No students registered in this bus.</td></tr>`}
+      <!-- Blank Separator Row -->
+      <tr><td colspan="${totalCols}" style="height:16px;background:#f8fafc"></td></tr>
+      <!-- Bottom Summary Row -->
+      <tr class="summary-row">
+        <td colspan="3">TOTAL ATTENDANCE SUMMARY</td>
+        <td colspan="${daysInMonth}">Total Attendance Entries: ${totalWorkingEntries}</td>
+        <td>Present Count: ${totalPresentAll}</td>
+        <td>Absent Count: ${totalAbsentAll}</td>
+        <td class="spacer-col"></td>
+        <td>${overallPPct}</td>
+        <td>${overallAPct}</td>
+      </tr>
+    </table></div>`;
+}
+
+// ============================================================================
+// 7. STUDENTS TAB (Auto Bus-Series ID + View, Edit, Delete Synced to Admin)
+// ============================================================================
+function generateNextStudentId(busId) {
+  const cleanBus = busId.replace(/[^A-Za-z0-9_]/g, '_').toUpperCase();
+  const existing = db.students.filter(s => s.busId === busId);
+  let num = existing.length + 1;
+  let candidate = `${cleanBus}_${String(num).padStart(2, '0')}`;
+  while (db.students.some(s => s.id === candidate)) {
+    num++;
+    candidate = `${cleanBus}_${String(num).padStart(2, '0')}`;
+  }
+  return candidate;
+}
+
+async function addStudentToBus() {
+  const name = document.getElementById('newStuName').value.trim();
+  const stop = document.getElementById('newStuStop').value.trim();
+  const contact = document.getElementById('newStuContact').value.trim();
+  const id = generateNextStudentId(activeBusId);
+
+  if (!name || !stop) {
+    return alert('Please enter Student Name and Boarding Point.');
+  }
+
+  db.students.push({
+    id,
+    busId: activeBusId,
+    name,
+    stop,
+    contact: contact || '-'
+  });
+
+  document.getElementById('newStuName').value = '';
+  document.getElementById('newStuStop').value = '';
+  document.getElementById('newStuContact').value = '';
+  document.getElementById('newStuId').value = generateNextStudentId(activeBusId);
+
+  await persistDB();
+  renderStudentsRoster();
+  renderMarkAttendance();
+  alert(`Student added with ID: ${id}`);
+}
+
+function renderStudentsRoster() {
+  const students = db.students.filter(s => s.busId === activeBusId);
+  document.getElementById('busStuCount').textContent = students.length;
+  document.getElementById('newStuId').value = generateNextStudentId(activeBusId);
+
+  const wrap = document.getElementById('studentsRosterTable');
+  if (!students.length) {
+    wrap.innerHTML = '<div class="empty">No students registered for this bus yet.</div>';
+    return;
+  }
+
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr>
+      <th>S.No</th>
+      <th>Student ID</th>
+      <th>Student Name</th>
+      <th>Boarding Point</th>
+      <th>Mobile / Email</th>
+      <th>Actions</th>
+    </tr>
+    ${students.map((s, idx) => `<tr>
+      <td>${idx + 1}</td>
+      <td><code><b>${esc(s.id)}</b></code></td>
+      <td><b>${esc(s.name)}</b></td>
+      <td>${esc(s.stop)}</td>
+      <td>${esc(s.contact || '-')}</td>
+      <td>
+        <div class="actions">
+          <button class="secondary sm" onclick="viewStudentDetail('${s.id}')">View</button>
+          <button class="secondary sm" onclick="editStudentModal('${s.id}')">Edit</button>
+          <button class="danger sm" onclick="deleteStudentFromBus('${s.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+
+function viewStudentDetail(stuId) {
+  const s = db.students.find(x => x.id === stuId);
+  if (!s) return;
+  const bus = db.buses.find(b => b.id === s.busId);
+  const logs = db.studentAttendance.filter(a => a.studentId === stuId);
+  const p = logs.filter(a => a.status === 'Present').length;
+  const a = logs.filter(a => a.status === 'Absent').length;
+
+  openModal(`
+    <div class="row">
+      <h2>Student Details</h2>
+      <button class="secondary sm" onclick="closeModal()">Close</button>
+    </div>
+    <div class="notice">
+      <b>Student ID:</b> <code>${esc(s.id)}</code> &nbsp;|&nbsp; <b>Bus:</b> ${esc(bus?.name || s.busId)}
+    </div>
+    <p><b>Student Name:</b> ${esc(s.name)}</p>
+    <p><b>Boarding Point:</b> ${esc(s.stop)}</p>
+    <p><b>Mobile / Email:</b> ${esc(s.contact || '-')}</p>
+    <p><b>Attendance Record:</b> <span class="pill present">Present: ${p}</span> &nbsp; <span class="pill absent">Absent: ${a}</span></p>
+  `);
+}
+
+function editStudentModal(stuId) {
+  const s = db.students.find(x => x.id === stuId);
+  if (!s) return;
+  openModal(`
+    <div class="row">
+      <h2>Edit Student — ${esc(s.id)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Cancel</button>
+    </div>
+    <label>Student ID (Fixed Series)</label>
+    <input value="${esc(s.id)}" readonly style="background:#f3f6fa">
+    <label>Student Name</label>
+    <input id="editStuName" value="${esc(s.name)}">
+    <label>Boarding Point</label>
+    <input id="editStuStop" value="${esc(s.stop)}">
+    <label>Mobile Number / Email ID</label>
+    <input id="editStuContact" value="${esc(s.contact || '')}">
+    <div class="actions" style="margin-top:14px">
+      <button onclick="saveStudentEdit('${stuId}')">Save Changes</button>
+    </div>
+  `);
+}
+
+async function saveStudentEdit(stuId) {
+  const s = db.students.find(x => x.id === stuId);
+  if (!s) return;
+  const name = document.getElementById('editStuName').value.trim();
+  const stop = document.getElementById('editStuStop').value.trim();
+  const contact = document.getElementById('editStuContact').value.trim();
+  if (!name || !stop) return alert('Name and Boarding Point are required.');
+
+  s.name = name;
+  s.stop = stop;
+  s.contact = contact || '-';
+
+  await persistDB();
+  closeModal();
+  renderStudentsRoster();
+  renderMarkAttendance();
+  renderDailyReport();
+  renderMonthlySummary();
+  alert('Student details updated.');
+}
+
+async function deleteStudentFromBus(stuId) {
+  if (!confirm('Remove this student from the bus roster?')) return;
+  db.students = db.students.filter(s => s.id !== stuId);
+  db.studentAttendance = db.studentAttendance.filter(a => a.studentId !== stuId);
+  await persistDB();
+  renderStudentsRoster();
+  renderMarkAttendance();
+  renderDailyReport();
+  renderMonthlySummary();
+}
+
+// ============================================================================
+// 8. MODAL & PRINT HELPERS
+// ============================================================================
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.add('hidden');
+}
+
+function printReport(id) {
+  const content = document.getElementById(id).innerHTML;
+  const old = document.body.innerHTML;
+  document.body.innerHTML = `<main>${content}</main>`;
+  window.print();
+  document.body.innerHTML = old;
+  location.reload();
+}
+
+initPage();
+</script>
+</body>
+</html>
