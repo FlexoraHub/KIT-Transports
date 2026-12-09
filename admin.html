@@ -128,7 +128,6 @@ tbody tr:hover td{background:#F4F8FD}
 .actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .empty{text-align:center;color:var(--muted);padding:25px}
 
-/* Collapsible Bus Section Accordion in Overall Students Report */
 details.bus-accordion{
   border:1px solid var(--line);border-radius:14px;margin-bottom:12px;
   background:#fff;overflow:hidden;box-shadow:0 3px 10px rgba(23,39,71,.03);
@@ -142,7 +141,6 @@ details.bus-accordion summary::-webkit-details-marker{display:none}
 details.bus-accordion[open] summary{border-bottom:1px solid var(--line);background:#EAF2FC}
 .accordion-body{padding:14px}
 
-/* Modal */
 .modal-backdrop{
   position:fixed;inset:0;background:rgba(16,27,53,.48);
   display:flex;align-items:center;justify-content:center;
@@ -201,7 +199,6 @@ footer strong{color:#174A83;letter-spacing:.5px}
 <main>
  <div id="todayHolidayAlert" class="notice holiday hidden no-print"></div>
 
- <!-- ADMIN NAVIGATION TABS -->
  <div id="adminTabs" class="tabs no-print">
   <button class="active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard</button>
   <button data-tab="buses" onclick="showTab('buses')">Manage Buses</button>
@@ -211,39 +208,35 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <button data-tab="holidays" onclick="showTab('holidays')">Mark Campus Holidays</button>
  </div>
 
- <!-- 1. ADMIN DASHBOARD TAB -->
  <section id="tab-dashboard" class="tab-panel">
   <div class="row">
    <h2>Admin Dashboard</h2>
    <div class="actions no-print">
     <input type="date" id="dashDate" style="margin:0;width:auto;padding:8px 12px" onchange="renderDashboard()">
-    <button class="secondary sm" onclick="syncLatestFromStorage()">🔄 Sync Incharge Data</button>
+    <button class="secondary sm" onclick="syncLatestFromCloud()">🔄 Sync Live Data</button>
    </div>
   </div>
   <div class="grid" style="margin-top:14px">
    <div class="stat"><b id="busCount">0</b><span>Total Buses</span></div>
-   <div class="stat"><b id="totalStudentDash">0</b><span>Total Students Synced</span></div>
+   <div class="stat"><b id="totalStudentDash">0</b><span>Total Students</span></div>
    <div class="stat"><b id="todayPresent">0</b><span>Students Present Today</span></div>
    <div class="stat"><b id="todayAbsent">0</b><span>Students Absent Today</span></div>
   </div>
 
-  <!-- BUS ROUTE & INCHARGE DIRECTORY TABLE (Synced with Incharge Roster) -->
   <div class="panel" style="margin-top:18px">
    <div class="row">
-    <h3>Bus Route & Incharge Overview (Synced with Bus Incharges)</h3>
+    <h3>Bus Route & Incharge Overview</h3>
     <span class="muted" id="todayLabel"></span>
    </div>
    <div id="dashBusDirectoryTable"></div>
   </div>
  </section>
 
- <!-- 2. MANAGE BUSES TAB (Add Bus & Add Driver — Add Students moved to Students Report) -->
  <section id="tab-buses" class="tab-panel hidden">
   <h2>Manage Buses & Incharges</h2>
   <div class="grid-2">
-   <!-- Add Bus & Incharge -->
    <div class="panel">
-    <h3>Add a Bus</h3>
+    <h3>Add a Bus & Set Incharge Login</h3>
     <label>Bus Number / Name</label>
     <input id="busName" placeholder="e.g. Bus 111 (TN 78 J 5204)">
     <label>Route Number</label>
@@ -252,14 +245,13 @@ footer strong{color:#174A83;letter-spacing:.5px}
     <input id="busRoute" placeholder="e.g. Pollachi - KIT Campus">
     <label>Assigned Bus Incharge Name</label>
     <input id="inName" placeholder="Incharge Name">
-    <label>Incharge User ID</label>
+    <label>Incharge Bus Username</label>
     <input id="inUser" placeholder="e.g. bus111">
     <label>Incharge Password</label>
     <input id="inPass" placeholder="Set Password">
     <button onclick="addBus()">Save Bus & Incharge</button>
    </div>
 
-   <!-- Add Driver to a Bus -->
    <div class="panel">
     <h3>Add a Driver to a Bus</h3>
     <label>Select Bus</label>
@@ -267,11 +259,10 @@ footer strong{color:#174A83;letter-spacing:.5px}
     <label>Driver Name</label>
     <input id="driverName" placeholder="Driver Full Name">
     <button onclick="addDriver()">Add Driver</button>
-    <p class="muted">Need to add, edit, or delete students? Open the <b>Students Report</b> tab.</p>
+    <p class="muted">Create Bus Incharge usernames & passwords here so incharges can sign in to their portal.</p>
    </div>
   </div>
 
-  <!-- Registered Buses Table with View, Edit, Delete -->
   <div class="panel">
    <div class="row">
     <h3>Registered Buses (<span id="regBusTotal">0</span>)</h3>
@@ -281,7 +272,6 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
  </section>
 
- <!-- 3. OVERALL STUDENTS REPORT TAB (30-Bus / ~1500 Students Section-Wise + Add/View/Edit/Delete Sync) -->
  <section id="tab-studentsReport" class="tab-panel hidden">
   <div class="row">
    <h2>Overall Students Report (All Buses & Section-Wise)</h2>
@@ -292,9 +282,8 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
   </div>
 
-  <!-- Add Students to a Bus (Moved here for centralized Student Management & Fault Correction) -->
   <div class="panel no-print">
-   <h3>Add Student to a Bus (Syncs Directly with Bus Incharge)</h3>
+   <h3>Add Student to a Bus</h3>
    <div class="grid">
     <div>
      <label>Select Bus</label>
@@ -320,7 +309,6 @@ footer strong{color:#174A83;letter-spacing:.5px}
    <button onclick="addStudent()">+ Add Student to Bus</button>
   </div>
 
-  <!-- Filter & Search Bar -->
   <div class="panel no-print" style="padding:15px 18px">
    <div class="grid">
     <div>
@@ -331,7 +319,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
     </div>
     <div>
      <label>Search Student Name / ID / Boarding Point</label>
-     <input id="stuReportSearch" placeholder="Type name, ID (e.g. BUS_111_01), or stop..." oninput="renderStudentsReport()">
+     <input id="stuReportSearch" placeholder="Type name, ID, or stop..." oninput="renderStudentsReport()">
     </div>
    </div>
   </div>
@@ -346,7 +334,6 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
  </section>
 
- <!-- 4. DAILY REPORTS TAB -->
  <section id="tab-daily" class="tab-panel hidden">
   <div class="row">
    <h2>Daily Reports</h2>
@@ -373,7 +360,6 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <div id="dailyReportArea"></div>
  </section>
 
- <!-- 5. MONTHLY REPORTS TAB -->
  <section id="tab-monthly" class="tab-panel hidden">
   <div class="row">
    <h2>Monthly Reports</h2>
@@ -399,7 +385,6 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <div id="monthlyReportArea"></div>
  </section>
 
- <!-- 6. MARK CAMPUS HOLIDAYS TAB -->
  <section id="tab-holidays" class="tab-panel hidden">
   <h2>Mark Campus Holidays</h2>
   <div class="grid-2">
@@ -423,39 +408,30 @@ footer strong{color:#174A83;letter-spacing:.5px}
  </section>
 </main>
 
-<!-- UNIVERSAL VIEW / EDIT MODAL -->
 <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
  <div class="modal" id="modalContent"></div>
 </div>
 
 <footer>Powered by <strong>RRS Flexor HUB</strong></footer>
 
-<!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-// ============================================================================
-// 1. FIREBASE & SESSION CONFIGURATION (Shared with index.html & incharge.html)
-// ============================================================================
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBxvGVZDgglgNsK0-03Vsck3eQXaOGnoD0",
+  authDomain: "kit-transports.firebaseapp.com",
+  projectId: "kit-transports",
+  storageBucket: "kit-transports.firebasestorage.app",
+  messagingSenderId: "123230959157",
+  appId: "1:123230959157:web:4437b84c3f28cbf9c2a37c"
 };
 
-const isFirebaseReady = firebaseConfig.apiKey !== "YOUR_API_KEY";
-let fbDb = null;
-if (isFirebaseReady) {
-  firebase.initializeApp(firebaseConfig);
-  fbDb = firebase.firestore();
-}
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const fbDb = firebase.firestore();
 
-// Verify Admin Login Session
 const rawSession = sessionStorage.getItem('busSession');
 if (!rawSession) {
   window.location.href = 'index.html';
@@ -468,15 +444,10 @@ document.getElementById('who').textContent = `${session.name} • Admin`;
 
 function logout() {
   sessionStorage.removeItem('busSession');
-  if (isFirebaseReady && firebase.auth().currentUser) {
-    firebase.auth().signOut();
-  }
+  if (auth.currentUser) auth.signOut();
   window.location.href = 'index.html';
 }
 
-// ============================================================================
-// 2. SHARED DATA STORE & REAL-TIME SYNC WITH INCHARGE PAGE
-// ============================================================================
 const STORAGE_KEY = 'kitTransportsDB_v1';
 const todayStr = () => new Date().toISOString().slice(0, 10);
 const monthStr = () => todayStr().slice(0, 7);
@@ -495,16 +466,30 @@ let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
 
 async function persistDB() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  if (isFirebaseReady && fbDb) {
-    try {
-      await fbDb.collection('system').doc('transportData').set(db);
-    } catch (e) {
-      console.error('Firestore sync error:', e);
-    }
+  try {
+    await fbDb.collection('system').doc('transportData').set(db);
+  } catch (e) {
+    console.error('Firestore sync error:', e);
   }
 }
 
-// Live sync whenever Incharge updates students or attendance in another tab/device
+async function syncInchargeCredential(username, password, name, busId, busName) {
+  const cleanUser = String(username || '').trim().toLowerCase();
+  if (!cleanUser) return;
+  try {
+    await fbDb.collection('inchargeAccounts').doc(cleanUser).set({
+      username: cleanUser,
+      password,
+      name,
+      role: 'incharge',
+      busId,
+      busName: busName || busId
+    });
+  } catch (e) {
+    console.error('Incharge account sync error:', e);
+  }
+}
+
 window.addEventListener('storage', e => {
   if (e.key === STORAGE_KEY && e.newValue) {
     db = JSON.parse(e.newValue);
@@ -512,39 +497,36 @@ window.addEventListener('storage', e => {
   }
 });
 
-async function syncLatestFromStorage() {
-  if (isFirebaseReady && fbDb) {
+async function syncLatestFromCloud() {
+  try {
     const snap = await fbDb.collection('system').doc('transportData').get();
     if (snap.exists) {
       db = snap.data();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
-  } else {
-    const latest = localStorage.getItem(STORAGE_KEY);
-    if (latest) db = JSON.parse(latest);
+    refreshAll();
+    alert('Synced latest records from Cloud Firestore.');
+  } catch (e) {
+    alert('Unable to sync from Firestore.');
   }
-  refreshAll();
-  alert('✅ Synced latest student lists & attendance from Bus Incharges.');
 }
 
 async function initData() {
-  if (isFirebaseReady && fbDb) {
-    try {
-      // Real-time listener so Incharge edits/deletes reflect immediately in Admin
-      fbDb.collection('system').doc('transportData').onSnapshot(snap => {
-        if (snap.exists) {
-          db = snap.data();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-          refreshAll();
-        }
-      });
-    } catch (e) {
-      console.error('Firestore listener error:', e);
+  try {
+    const snap = await fbDb.collection('system').doc('transportData').get();
+    if (snap.exists) {
+      db = snap.data();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
-  }
-
-  if (!db.buses.length) {
-    seedDefaultSample();
+    fbDb.collection('system').doc('transportData').onSnapshot(docSnap => {
+      if (docSnap.exists) {
+        db = docSnap.data();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        refreshAll();
+      }
+    });
+  } catch (e) {
+    console.error('Firestore listener error:', e);
   }
 
   const t = todayStr();
@@ -560,43 +542,6 @@ function isHoliday(date) {
   return (db.holidays || []).find(h => h.date === date) || null;
 }
 
-function seedDefaultSample() {
-  const t = todayStr();
-  db.buses = [
-    { id: 'BUS_111', name: 'Bus 111', routeNo: 'R-111', route: 'Pollachi - KIT Campus', incharge: 'Suresh K' },
-    { id: 'BUS_115', name: 'Bus 115', routeNo: 'R-115', route: 'Udumalpet - KIT Campus', incharge: 'Ramesh M' }
-  ];
-  db.users = [
-    { id: 'bus111', password: '123', name: 'Suresh K', role: 'incharge', busId: 'BUS_111' },
-    { id: 'bus115', password: '123', name: 'Ramesh M', role: 'incharge', busId: 'BUS_115' }
-  ];
-  db.drivers = [
-    { id: 'DRV_01', busId: 'BUS_111', name: 'Murugan S' },
-    { id: 'DRV_02', busId: 'BUS_115', name: 'Karuppusamy R' }
-  ];
-  db.students = [
-    { id: 'BUS_111_01', busId: 'BUS_111', name: 'Rohith', stop: 'Pudhuroad', contact: '9876501111' },
-    { id: 'BUS_111_02', busId: 'BUS_111', name: 'Suresh', stop: 'Pollachi Main', contact: '9876501112' },
-    { id: 'BUS_111_03', busId: 'BUS_111', name: 'Divya', stop: 'Vellampatti Tollgate', contact: '9876501113' },
-    { id: 'BUS_111_04', busId: 'BUS_111', name: 'Tharnika', stop: 'Negamam', contact: '9876501114' },
-    { id: 'BUS_111_05', busId: 'BUS_111', name: 'Karthika', stop: 'Kovilpalayam', contact: '9876501115' },
-    { id: 'BUS_115_01', busId: 'BUS_115', name: 'Gokul', stop: 'Udumalpet', contact: '9876501151' },
-    { id: 'BUS_115_02', busId: 'BUS_115', name: 'Isakki', stop: 'Gudimangalam', contact: '9876501152' },
-    { id: 'BUS_115_03', busId: 'BUS_115', name: 'Kavya', stop: 'Palladam', contact: '9876501153' }
-  ];
-  db.studentAttendance = db.students.map((s, idx) => ({
-    id: `SA_${t}_${s.id}`,
-    date: t,
-    busId: s.busId,
-    studentId: s.id,
-    status: idx % 4 === 2 ? 'Absent' : 'Present'
-  }));
-  persistDB();
-}
-
-// ============================================================================
-// 3. NAVIGATION & GLOBAL REFRESH
-// ============================================================================
 function showTab(name) {
   document.querySelectorAll('.tab-panel').forEach(x => x.classList.add('hidden'));
   document.getElementById('tab-' + name).classList.remove('hidden');
@@ -649,10 +594,6 @@ function refreshAll() {
   renderHolidays();
 }
 
-// ============================================================================
-// 4. ADMIN DASHBOARD (Bus Number, Route Number, Route Name,
-//    View Students Name List, View/Assign Bus Incharge)
-// ============================================================================
 function renderDashboard() {
   const date = document.getElementById('dashDate').value || todayStr();
   const hol = isHoliday(date);
@@ -674,7 +615,7 @@ function renderDashboard() {
 
   const wrap = document.getElementById('dashBusDirectoryTable');
   if (!db.buses.length) {
-    wrap.innerHTML = '<div class="empty">No buses registered yet.</div>';
+    wrap.innerHTML = '<div class="empty">No buses registered yet. Go to "Manage Buses" to add a bus and Bus Incharge.</div>';
     return;
   }
 
@@ -714,7 +655,6 @@ function renderDashboard() {
   </table></div>`;
 }
 
-// Modal 1: View Students Name List for a specific bus (Synced directly with Incharge uploads)
 function viewBusStudentsListModal(busId) {
   const b = db.buses.find(x => x.id === busId);
   if (!b) return;
@@ -727,8 +667,7 @@ function viewBusStudentsListModal(busId) {
     </div>
     <div class="notice">
       <b>Route:</b> ${esc(b.route || '-')} &nbsp;|&nbsp;
-      <b>Total Travelling Students:</b> ${students.length} &nbsp;|&nbsp;
-      <b>Synced Live with Bus Incharge</b>
+      <b>Total Travelling Students:</b> ${students.length}
     </div>
     ${students.length ? `
       <div class="table-wrap"><table>
@@ -747,11 +686,10 @@ function viewBusStudentsListModal(busId) {
           </td>
         </tr>`).join('')}
       </table></div>
-    ` : '<div class="empty">No students uploaded by Bus Incharge or Admin for this bus yet.</div>'}
+    ` : '<div class="empty">No students registered for this bus yet.</div>'}
   `);
 }
 
-// Modal 2: View Bus Incharge Details
 function viewBusInchargeModal(busId) {
   const b = db.buses.find(x => x.id === busId);
   if (!b) return;
@@ -769,7 +707,7 @@ function viewBusInchargeModal(busId) {
     <h3>Assigned Bus Incharge(s)</h3>
     ${incharges.length ? `
       <table>
-        <tr><th>S.No</th><th>Incharge Name</th><th>Login User ID</th><th>Password</th></tr>
+        <tr><th>S.No</th><th>Incharge Name</th><th>Bus Username</th><th>Password</th></tr>
         ${incharges.map((u, i) => `<tr>
           <td>${i + 1}</td>
           <td><b>${esc(u.name)}</b></td>
@@ -782,12 +720,11 @@ function viewBusInchargeModal(busId) {
     <h3>Assigned Driver(s)</h3>
     <p>${drivers.length ? drivers.map(d => esc(d.name)).join(', ') : '<span class="muted">No drivers assigned.</span>'}</p>
     <div class="actions" style="margin-top:14px">
-      <button onclick="assignBusInchargeModal('${busId}')">Assign / Update Bus Incharge</button>
+      <button onclick="assignBusInchargeModal('${busId}')">Assign / Add Bus Incharge</button>
     </div>
   `);
 }
 
-// Modal 3: Assign Bus Incharge
 function assignBusInchargeModal(busId) {
   const b = db.buses.find(x => x.id === busId);
   if (!b) return;
@@ -798,19 +735,19 @@ function assignBusInchargeModal(busId) {
       <h2>Assign Bus Incharge — ${esc(b.name)}</h2>
       <button class="secondary sm" onclick="closeModal()">Cancel</button>
     </div>
-    <p class="muted">Assign or add a Bus Incharge login for <b>${esc(b.name)} (${esc(b.routeNo || b.id)})</b>.</p>
+    <p class="muted">Set Bus Incharge Username & Password for <b>${esc(b.name)}</b>.</p>
     <label>Bus Incharge Full Name</label>
     <input id="assignIncName" placeholder="e.g. Suresh K">
-    <label>Incharge Login User ID</label>
-    <input id="assignIncUser" placeholder="e.g. bus111_a">
-    <label>Incharge Password</label>
+    <label>Bus Username</label>
+    <input id="assignIncUser" placeholder="e.g. bus111">
+    <label>Password</label>
     <input id="assignIncPass" placeholder="Set password">
     <button onclick="saveAssignedIncharge('${busId}')">Save & Assign Incharge</button>
     ${incharges.length ? `
       <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
       <h3>Currently Assigned Incharges</h3>
       <table>
-        <tr><th>Name</th><th>User ID</th><th>Action</th></tr>
+        <tr><th>Name</th><th>Bus Username</th><th>Action</th></tr>
         ${incharges.map(u => `<tr>
           <td>${esc(u.name)}</td>
           <td><code>${esc(u.id)}</code></td>
@@ -821,48 +758,51 @@ function assignBusInchargeModal(busId) {
   `);
 }
 
-function saveAssignedIncharge(busId) {
+async function saveAssignedIncharge(busId) {
   const b = db.buses.find(x => x.id === busId);
   const name = document.getElementById('assignIncName').value.trim();
-  const uid = document.getElementById('assignIncUser').value.trim();
+  const uid = document.getElementById('assignIncUser').value.trim().toLowerCase();
   const pw = document.getElementById('assignIncPass').value;
 
-  if (!name || !uid || !pw) return alert('Please fill Incharge Name, User ID, and Password.');
-  if (db.users.some(u => u.id === uid) || uid === 'admin') return alert('This User ID already exists.');
+  if (!name || !uid || !pw) return alert('Please fill Incharge Name, Bus Username, and Password.');
+  if (db.users.some(u => u.id.toLowerCase() === uid)) return alert('This Bus Username already exists.');
 
   db.users.push({ id: uid, password: pw, name, role: 'incharge', busId });
   if (b) b.incharge = name;
 
-  persistDB();
+  await persistDB();
+  await syncInchargeCredential(uid, pw, name, busId, b?.name || busId);
   refreshAll();
   assignBusInchargeModal(busId);
-  alert(`Bus Incharge "${name}" assigned to ${b?.name}.`);
+  alert(`Bus Incharge "${name}" assigned with username "${uid}".`);
 }
 
-function removeInchargeUser(uid, busId) {
+async function removeInchargeUser(uid, busId) {
   if (!confirm('Remove this Bus Incharge login?')) return;
   db.users = db.users.filter(u => u.id !== uid);
-  persistDB();
+  try {
+    await fbDb.collection('inchargeAccounts').doc(uid.toLowerCase()).delete();
+  } catch (e) {
+    console.error(e);
+  }
+  await persistDB();
   refreshAll();
   assignBusInchargeModal(busId);
 }
 
-// ============================================================================
-// 5. MANAGE BUSES & DRIVERS
-// ============================================================================
-function addBus() {
+async function addBus() {
   const name = document.getElementById('busName').value.trim();
   const routeNo = document.getElementById('busRouteNo').value.trim();
   const route = document.getElementById('busRoute').value.trim();
   const incharge = document.getElementById('inName').value.trim();
-  const userId = document.getElementById('inUser').value.trim();
+  const userId = document.getElementById('inUser').value.trim().toLowerCase();
   const pass = document.getElementById('inPass').value;
 
   if (!name || !incharge || !userId || !pass) {
-    return alert('Please fill Bus Name, Incharge Name, User ID, and Password.');
+    return alert('Please fill Bus Name, Incharge Name, Bus Username, and Password.');
   }
-  if (db.users.some(u => u.id === userId) || userId === 'admin') {
-    return alert('This User ID already exists.');
+  if (db.users.some(u => u.id.toLowerCase() === userId)) {
+    return alert('This Bus Username already exists.');
   }
 
   const busId = 'BUS_' + name.replace(/[^A-Za-z0-9]/g, '_').toUpperCase() + '_' + Date.now().toString().slice(-3);
@@ -870,19 +810,20 @@ function addBus() {
   db.users.push({ id: userId, password: pass, name: incharge, role: 'incharge', busId });
 
   ['busName', 'busRouteNo', 'busRoute', 'inName', 'inUser', 'inPass'].forEach(id => document.getElementById(id).value = '');
-  persistDB();
+  await persistDB();
+  await syncInchargeCredential(userId, pass, incharge, busId, name);
   refreshAll();
-  alert('Bus & Incharge saved successfully.');
+  alert('Bus & Incharge login saved.');
 }
 
-function addDriver() {
+async function addDriver() {
   const busId = document.getElementById('driverBus').value;
   const name = document.getElementById('driverName').value.trim();
   if (!busId || !name) return alert('Select a bus and enter Driver Name.');
 
   db.drivers.push({ id: 'DRV_' + Date.now(), busId, name });
   document.getElementById('driverName').value = '';
-  persistDB();
+  await persistDB();
   refreshAll();
   alert('Driver added to bus.');
 }
@@ -953,11 +894,11 @@ function editBusModal(busId) {
         <input id="editInName" value="${esc(b.incharge)}">
       </div>
       <div>
-        <label>Incharge Login ID</label>
+        <label>Bus Username</label>
         <input id="editInUser" value="${esc(usr.id)}">
       </div>
       <div>
-        <label>Incharge Password</label>
+        <label>Password</label>
         <input id="editInPass" value="${esc(usr.password)}">
       </div>
     </div>
@@ -974,7 +915,7 @@ function editBusModal(busId) {
   `);
 }
 
-function saveBusEdits(busId) {
+async function saveBusEdits(busId) {
   const b = db.buses.find(x => x.id === busId);
   if (!b) return;
   b.name = document.getElementById('editBusName').value.trim() || b.name;
@@ -982,13 +923,18 @@ function saveBusEdits(busId) {
   b.route = document.getElementById('editBusRoute').value.trim();
   b.incharge = document.getElementById('editInName').value.trim() || b.incharge;
 
-  const newUid = document.getElementById('editInUser').value.trim();
+  const newUid = document.getElementById('editInUser').value.trim().toLowerCase();
   const newPass = document.getElementById('editInPass').value;
   let usr = db.users.find(u => u.busId === busId);
   if (usr) {
+    const oldUid = usr.id;
     usr.id = newUid || usr.id;
     usr.password = newPass || usr.password;
     usr.name = b.incharge;
+    if (oldUid && oldUid !== usr.id) {
+      try { await fbDb.collection('inchargeAccounts').doc(oldUid).delete(); } catch (e) {}
+    }
+    await syncInchargeCredential(usr.id, usr.password, usr.name, busId, b.name);
   }
 
   document.querySelectorAll('[data-edit-drv]').forEach(inp => {
@@ -996,33 +942,34 @@ function saveBusEdits(busId) {
     if (d && inp.value.trim()) d.name = inp.value.trim();
   });
 
-  persistDB();
+  await persistDB();
   closeModal();
   refreshAll();
   alert('Bus details updated.');
 }
 
-function deleteDriver(drvId, busId) {
+async function deleteDriver(drvId, busId) {
   db.drivers = db.drivers.filter(d => d.id !== drvId);
-  persistDB();
+  await persistDB();
   editBusModal(busId);
   refreshAll();
 }
 
-function deleteBus(busId) {
+async function deleteBus(busId) {
   if (!confirm('Delete this bus along with its drivers, students, and attendance records?')) return;
+  const busIncharges = db.users.filter(u => u.busId === busId && u.role === 'incharge');
+  for (const u of busIncharges) {
+    try { await fbDb.collection('inchargeAccounts').doc(u.id.toLowerCase()).delete(); } catch (e) {}
+  }
   db.buses = db.buses.filter(b => b.id !== busId);
   db.users = db.users.filter(u => u.busId !== busId);
   db.drivers = db.drivers.filter(d => d.busId !== busId);
   db.students = db.students.filter(s => s.busId !== busId);
   db.studentAttendance = db.studentAttendance.filter(a => a.busId !== busId);
-  persistDB();
+  await persistDB();
   refreshAll();
 }
 
-// ============================================================================
-// 6. OVERALL STUDENTS REPORT TAB (Section-Wise Bus List + Add/View/Edit/Delete Sync)
-// ============================================================================
 function generateNextStudentId(busId) {
   const cleanBus = (busId || 'BUS').replace(/[^A-Za-z0-9_]/g, '_').toUpperCase();
   const existing = db.students.filter(s => s.busId === busId);
@@ -1054,13 +1001,7 @@ async function addStudent() {
   }
 
   const stuId = generateNextStudentId(busId);
-  db.students.push({
-    id: stuId,
-    busId,
-    name,
-    stop,
-    contact: contact || '-'
-  });
+  db.students.push({ id: stuId, busId, name, stop, contact: contact || '-' });
 
   document.getElementById('studentName').value = '';
   document.getElementById('studentStop').value = '';
@@ -1068,7 +1009,7 @@ async function addStudent() {
 
   await persistDB();
   refreshAll();
-  alert(`Student "${name}" added (${stuId}) and synced with Bus Incharge.`);
+  alert(`Student "${name}" added (${stuId}).`);
 }
 
 function renderStudentsReport() {
@@ -1078,10 +1019,7 @@ function renderStudentsReport() {
   document.getElementById('srTotalBuses').textContent = db.buses.length;
   document.getElementById('srTotalStudents').textContent = db.students.length;
 
-  const targetBuses = filterBus === 'all'
-    ? db.buses
-    : db.buses.filter(b => b.id === filterBus);
-
+  const targetBuses = filterBus === 'all' ? db.buses : db.buses.filter(b => b.id === filterBus);
   const container = document.getElementById('busSectionAccordions');
   if (!targetBuses.length) {
     container.innerHTML = '<div class="empty">No buses available.</div>';
@@ -1136,16 +1074,14 @@ function renderStudentsReport() {
                 </td>
               </tr>`).join('')}
             </table></div>
-          ` : '<div class="empty">No students matching filter in this bus section.</div>'}
+          ` : '<div class="empty">No students in this bus section.</div>'}
         </div>
       </details>`;
   }).join('');
 }
 
 function toggleAllAccordions(openState) {
-  document.querySelectorAll('details.bus-accordion').forEach(d => {
-    d.open = openState;
-  });
+  document.querySelectorAll('details.bus-accordion').forEach(d => { d.open = openState; });
 }
 
 function viewStudentModal(stuId) {
@@ -1182,7 +1118,7 @@ function editStudentModal(stuId, afterCallback = null) {
       <h2>Edit Student — ${esc(s.id)}</h2>
       <button class="secondary sm" onclick="closeModal()">Cancel</button>
     </div>
-    <label>Student ID (Synced with Incharge)</label>
+    <label>Student ID</label>
     <input value="${esc(s.id)}" readonly style="background:#f3f6fa">
     <label>Assigned Bus</label>
     <select id="editStuBus">
@@ -1222,7 +1158,7 @@ async function saveStudentEdit(stuId) {
     window._afterStudentEdit = null;
     fn();
   }
-  alert('Student record updated & synced with Bus Incharge.');
+  alert('Student record updated.');
 }
 
 async function deleteStudentSynced(stuId, afterCallback = null) {
@@ -1231,14 +1167,9 @@ async function deleteStudentSynced(stuId, afterCallback = null) {
   db.studentAttendance = db.studentAttendance.filter(a => a.studentId !== stuId);
   await persistDB();
   refreshAll();
-  if (typeof afterCallback === 'function') {
-    afterCallback();
-  }
+  if (typeof afterCallback === 'function') afterCallback();
 }
 
-// ============================================================================
-// 7. DAILY REPORTS (Date Range + All Buses or Particular Bus Student Sheet)
-// ============================================================================
 function getDatesInRange(from, to) {
   const list = [];
   let cur = new Date(from + 'T00:00:00');
@@ -1364,7 +1295,7 @@ function renderDaily() {
   }
 }
 
-function toggleStudentDailyStatus(stuId, busId, date) {
+async function toggleStudentDailyStatus(stuId, busId, date) {
   if (isHoliday(date)) return alert('Cannot edit attendance on a marked Campus Holiday.');
   let rec = db.studentAttendance.find(x => x.studentId === stuId && x.date === date);
   if (rec) {
@@ -1372,13 +1303,10 @@ function toggleStudentDailyStatus(stuId, busId, date) {
   } else {
     db.studentAttendance.push({ id: 'SA_' + Date.now(), date, busId, studentId: stuId, status: 'Absent' });
   }
-  persistDB();
+  await persistDB();
   renderDaily();
 }
 
-// ============================================================================
-// 8. MONTHLY REPORTS
-// ============================================================================
 function renderMonthly() {
   const month = document.getElementById('monthPick').value || monthStr();
   const busFilter = document.getElementById('monthlyBus').value || 'all';
@@ -1434,18 +1362,10 @@ function renderMonthly() {
     const stuRows = students.map((s, idx) => {
       let stuP = 0, stuA = 0;
       const cells = dayDates.map(d => {
-        if (isHoliday(d)) {
-          return `<td class="matrix-cell m-h" title="Holiday">H</td>`;
-        }
+        if (isHoliday(d)) return `<td class="matrix-cell m-h" title="Holiday">H</td>`;
         const rec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d);
-        if (rec?.status === 'Present') {
-          stuP++; busMonthP++;
-          return `<td class="matrix-cell m-p">P</td>`;
-        }
-        if (rec?.status === 'Absent') {
-          stuA++; busMonthA++;
-          return `<td class="matrix-cell m-a">A</td>`;
-        }
+        if (rec?.status === 'Present') { stuP++; busMonthP++; return `<td class="matrix-cell m-p">P</td>`; }
+        if (rec?.status === 'Absent') { stuA++; busMonthA++; return `<td class="matrix-cell m-a">A</td>`; }
         return `<td class="matrix-cell muted">-</td>`;
       }).join('');
 
@@ -1484,10 +1404,7 @@ function renderMonthly() {
   }
 }
 
-// ============================================================================
-// 9. MARK CAMPUS HOLIDAYS
-// ============================================================================
-function addHoliday() {
+async function addHoliday() {
   const date = document.getElementById('holidayDate').value;
   const reason = document.getElementById('holidayReason').value.trim() || 'Campus Holiday';
   if (!date) return alert('Select a holiday date.');
@@ -1496,7 +1413,7 @@ function addHoliday() {
   db.holidays.push({ id: 'HOL_' + Date.now(), date, reason });
   db.holidays.sort((a, b) => a.date.localeCompare(b.date));
   document.getElementById('holidayReason').value = '';
-  persistDB();
+  await persistDB();
   refreshAll();
   alert(`Date ${date} marked as Campus Holiday.`);
 }
@@ -1523,27 +1440,24 @@ function renderHolidays() {
   </table></div>`;
 }
 
-function editHoliday(id) {
+async function editHoliday(id) {
   const h = db.holidays.find(x => x.id === id);
   if (!h) return;
   const nextReason = prompt('Update Holiday Reason:', h.reason);
   if (nextReason !== null && nextReason.trim()) {
     h.reason = nextReason.trim();
-    persistDB();
+    await persistDB();
     refreshAll();
   }
 }
 
-function deleteHoliday(id) {
+async function deleteHoliday(id) {
   if (!confirm('Remove this Campus Holiday?')) return;
   db.holidays = db.holidays.filter(h => h.id !== id);
-  persistDB();
+  await persistDB();
   refreshAll();
 }
 
-// ============================================================================
-// 10. MODAL & PRINT HELPERS
-// ============================================================================
 function openModal(html) {
   document.getElementById('modalContent').innerHTML = html;
   document.getElementById('modalBackdrop').classList.remove('hidden');
