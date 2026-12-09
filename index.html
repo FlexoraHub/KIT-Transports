@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bus Attendance & Report Management</title>
+<style>
+
+:root{
+  --navy:#123B70;
+  --navy-2:#194A83;
+  --blue:#2865A6;
+  --orange:#2865A6;
+  --orange-soft:#EAF2FC;
+  --light:#f4f6fa;
+  --ink:#172238;
+  --muted:#68758b;
+  --line:#e3e8f0;
+  --green:#16845b;
+  --red:#c24141;
+  --surface:#ffffff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(40,101,166,.07),transparent 32rem),
+    linear-gradient(180deg,#f8fbff 0%,#edf3fa 100%);
+  color:var(--ink);
+}
+header{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(112deg,#10345F 0%,#174A83 68%,#2365A3 100%);
+  color:white;
+  padding:23px clamp(16px,4vw,42px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  box-shadow:0 8px 28px rgba(16,27,53,.18);
+  border-bottom:4px solid #8DB7E6;
+}
+header:after{
+  content:"";
+  position:absolute;
+  width:280px;height:280px;
+  right:8%;top:-205px;
+  border:34px solid rgba(141,183,230,.16);
+  border-radius:50%;
+  pointer-events:none;
+}
+header h1{font-size:clamp(19px,2.4vw,25px);letter-spacing:-.45px;margin:0;font-weight:800}
+header p{margin:6px 0 0;color:#c8d4e5;font-size:12px;letter-spacing:.2px}
+.brand-lockup{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+.brand-mark{
+  width:46px;height:46px;flex:0 0 46px;border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#FFFFFF,#DCEBFA);
+  color:#123B70;font-weight:950;font-size:16px;
+  box-shadow:0 7px 18px rgba(20,68,120,.16);
+  border:1px solid rgba(255,255,255,.25)
+}
+.brand-kicker{display:block;color:#D7E9FC;font-size:10px;font-weight:850;letter-spacing:1.8px;margin-bottom:4px}
+.brand-tagline{color:#dbe5f2;font-size:10px;letter-spacing:.55px;margin-top:5px}
+#headerUser{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+#who{color:#e6edf7}
+button,.btn{
+  border:0;border-radius:10px;padding:11px 16px;
+  background:linear-gradient(135deg,#2865A6,#174A83);
+  color:#FFFFFF;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 12px rgba(30,91,151,.18);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
+}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(30,91,151,.24);filter:saturate(1.05)}
+button.secondary{background:#e9eef6;color:#243550;box-shadow:none;border:1px solid #dce4ef}
+button.danger{background:#b93838;color:white}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+main{max-width:1220px;margin:28px auto;padding:0 18px}
+.panel{
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(220,227,238,.95);
+  border-radius:18px;padding:22px;
+  box-shadow:0 8px 26px rgba(23,39,71,.055);
+  margin-bottom:18px
+}
+h2{font-size:19px;letter-spacing:-.3px;margin:0 0 15px;color:var(--navy)}
+h3{font-size:15px;margin:0 0 11px;color:var(--navy-2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+label{display:block;font-size:12px;font-weight:750;color:#47566e;margin:0 0 7px}
+input,select{
+  width:100%;padding:12px 13px;border:1px solid #d5deea;border-radius:10px;
+  background:#fff;font:inherit;color:var(--ink);margin-bottom:13px;
+  outline:none;transition:border-color .15s,box-shadow .15s
+}
+input:focus,select:focus{border-color:#e99a4b;box-shadow:0 0 0 3px rgba(141,183,230,.16)}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px;padding:8px;background:#e9edf4;border:1px solid #e0e6ef;border-radius:14px}
+.tabs button{background:transparent;color:#43516a;box-shadow:none;border:1px solid transparent;padding:10px 15px}
+.tabs button:hover{background:#fff;transform:none;box-shadow:none}
+.tabs button.active{background:var(--navy);color:white;border-color:var(--navy);box-shadow:0 4px 10px rgba(16,27,53,.15)}
+.stat{
+  position:relative;overflow:hidden;padding:19px 18px;border-radius:15px;
+  background:linear-gradient(145deg,#fff 0%,#f7f9fc 100%);
+  border:1px solid #e2e8f1;box-shadow:0 5px 15px rgba(23,39,71,.035)
+}
+.stat:after{content:"";position:absolute;right:-24px;bottom:-36px;width:100px;height:100px;border-radius:50%;background:rgba(40,101,166,.08)}
+.stat b{font-size:29px;display:block;color:var(--navy);letter-spacing:-.7px;position:relative;z-index:1}
+.stat span{font-size:12px;color:var(--muted);font-weight:650;position:relative;z-index:1}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;overflow:hidden;border:1px solid var(--line);border-radius:12px}
+th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line)}
+th{color:#43516a;background:#f3f6fa;font-size:11px;text-transform:uppercase;letter-spacing:.55px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#F4F8FD}
+.table-wrap{overflow-x:auto;border-radius:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.notice{padding:13px 15px;background:#EEF5FD;border:1px solid #D5E5F6;border-left:4px solid #2865A6;border-radius:11px;color:#24496F;font-size:13px;margin-bottom:17px}
+.muted{color:var(--muted);font-size:12px}
+.hidden{display:none!important}
+.login{
+  max-width:450px;margin:54px auto;
+  border-top:4px solid #2865A6;
+  box-shadow:0 18px 48px rgba(16,27,53,.10)
+}
+.login h2{font-size:22px}
+.pill{display:inline-block;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800}
+.present{background:#dcfce7;color:#166534}
+.absent{background:#fee2e2;color:#991b1b}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--muted);padding:25px}
+footer{
+  text-align:center;color:#6c7890;font-size:11px;padding:22px 16px 28px;
+  border-top:1px solid #e2e7ef;margin-top:30px;background:rgba(255,255,255,.45)
+}
+footer strong{color:#174A83;letter-spacing:.5px}
+.print-title{display:none}
+@media(max-width:600px){
+  header{padding:17px 15px}
+  .brand-mark{width:40px;height:40px;flex-basis:40px;border-radius:12px}
+  header h1{font-size:18px}
+  main{margin:17px auto;padding:0 12px}
+  .panel{padding:16px;border-radius:15px}
+  .login{margin:28px auto}
+  .tabs{gap:6px;padding:6px}
+  .tabs button{padding:9px 11px;font-size:12px}
+  table{min-width:560px}
+  #headerUser{width:100%;justify-content:space-between}
+}
+@media print{
+  header,.no-print,.tabs,footer{display:none!important}
+  body{background:white}
+  .panel{box-shadow:none;border:0;padding:0}
+  main{max-width:none;margin:0;padding:0}
+  .print-title{display:block!important}
+}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="brand-lockup">
+  <div class="brand-mark">🚌</div>
+  <div>
+   <h1>Bus Attendance & Report Management</h1>
+  </div>
+ </div>
+ <div id="headerUser" class="hidden"><span id="who" style="margin-right:12px;font-size:13px"></span><button class="secondary" onclick="logout()">Logout</button></div>
+</header>
+<main>
+<section id="loginView" class="panel login">
+ <h2>Login to your account</h2>
+ <div class="notice">Choose your role and enter your login details.</div>
+ <label>Login role</label><select id="role"><option value="admin">Admin / Manager</option><option value="incharge">Bus Incharge</option></select>
+ <label>User ID</label><input id="loginId" autocomplete="username" placeholder="Enter user ID" value="admin">
+ <label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password">
+ <button style="width:100%" onclick="login()">Login</button>
+ <p class="muted">Demo admin login: <b>admin</b> / <b>admin123</b></p>
+ <p id="loginError" style="color:#b91c1c;font-size:13px"></p>
+</section>
+</main>
+<footer>Powered by <strong>RRS Flexor HUB</strong></footer>
+
+<!-- Firebase SDKs (for Online Cloud Authentication) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+// Firebase Project Config (Add your Firebase keys here when connecting online)
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const isFirebaseReady = firebaseConfig.apiKey !== "YOUR_API_KEY";
+if (isFirebaseReady) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+async function login() {
+  const role = document.getElementById('role').value;
+  const id = document.getElementById('loginId').value.trim();
+  const pw = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+
+  if (!id || !pw) {
+    errEl.textContent = 'Incorrect user ID or password.';
+    return;
+  }
+
+  if (isFirebaseReady) {
+    try {
+      const email = id.includes('@') ? id : `${id}@busattendance.app`;
+      const cred = await firebase.auth().signInWithEmailAndPassword(email, pw);
+      const userDoc = await firebase.firestore().collection('users').doc(cred.user.uid).get();
+      if (!userDoc.exists || userDoc.data().role !== role) {
+        await firebase.auth().signOut();
+        errEl.textContent = 'Incorrect user ID or password.';
+        return;
+      }
+      sessionStorage.setItem('busSession', JSON.stringify({
+        uid: cred.user.uid,
+        role: userDoc.data().role,
+        name: userDoc.data().name || id,
+        busId: userDoc.data().busId || ''
+      }));
+      window.location.href = role === 'admin' ? 'admin.html' : 'incharge.html';
+    } catch (e) {
+      errEl.textContent = 'Incorrect user ID or password.';
+    }
+  } else {
+    // Online-ready fallback until Firebase keys are pasted
+    if (role === 'admin' && id === 'admin' && pw === 'admin123') {
+      sessionStorage.setItem('busSession', JSON.stringify({ role: 'admin', name: 'Admin / Manager' }));
+      window.location.href = 'admin.html';
+      return;
+    }
+    errEl.textContent = 'Incorrect user ID or password.';
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('busSession');
+  if (isFirebaseReady && firebase.auth().currentUser) {
+    firebase.auth().signOut();
+  }
+  location.reload();
+}
+</script>
+</body>
+</html>
