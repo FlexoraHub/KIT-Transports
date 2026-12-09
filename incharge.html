@@ -742,6 +742,12 @@ async function confirmAndLockAttendance() {
     return;
   }
 
+  const confirmBtn = document.querySelector('#modalContent button.success');
+  if (confirmBtn) {
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = '⏳ Saving & Locking...';
+  }
+
   let pCount = 0, aCount = 0;
   db.studentAttendance = db.studentAttendance.filter(a => !(a.date === date && a.busId === activeBusId));
 
@@ -757,6 +763,7 @@ async function confirmAndLockAttendance() {
     });
   });
 
+  db.lockedSubmissions = (db.lockedSubmissions || []).filter(x => !(x.date === date && x.busId === activeBusId));
   db.lockedSubmissions.push({
     date,
     busId: activeBusId,
@@ -766,7 +773,19 @@ async function confirmAndLockAttendance() {
     absentCount: aCount
   });
 
-  await persistDB();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  if (typeof fbDb !== 'undefined' && fbDb) {
+    try {
+      await Promise.race([
+        fbDb.collection('system').doc('transportData').set(db),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 6000))
+      ]);
+    } catch (e) {
+      console.warn('Firestore sync warning:', e);
+    }
+  }
+
   closeModal();
   renderMarkAttendance();
   renderDailyReport();
