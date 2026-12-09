@@ -355,12 +355,12 @@ footer strong{color:#174A83;letter-spacing:.5px}
 // 1. FIREBASE & SHARED DATABASE CONFIG (Matches admin.html & index.html)
 // ============================================================================
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBxvGVZDgglgNsK0-03Vsck3eQXaOGnoD0",
+  authDomain: "kit-transports.firebaseapp.com",
+  projectId: "kit-transports",
+  storageBucket: "kit-transports.firebasestorage.app",
+  messagingSenderId: "123230959157",
+  appId: "1:123230959157:web:4437b84c3f28cbf9c2a37c"
 };
 
 const isFirebaseReady = firebaseConfig.apiKey !== "YOUR_API_KEY";
@@ -416,44 +416,7 @@ async function persistDB() {
 }
 
 function ensureSampleBus1110() {
-  if (!db.buses.some(b => b.id === 'BUS_1110')) {
-    db.buses.unshift({
-      id: 'BUS_1110',
-      name: 'Bus 1110',
-      route: 'Pollachi - KIT Campus',
-      incharge: 'Incharge 1110'
-    });
-  }
-  if (!db.users.some(u => u.id === 'bus1110')) {
-    db.users.push({ id: 'bus1110', password: '123', name: 'Incharge 1110', role: 'incharge', busId: 'BUS_1110' });
-  }
-  const bus1110Students = db.students.filter(s => s.busId === 'BUS_1110');
-  if (!bus1110Students.length) {
-    const sampleRoster = [
-      { name: 'Rohith', stop: 'Pudhuroad', contact: '9876501101' },
-      { name: 'Ramesh', stop: 'Pollachi Main', contact: '9876501102' },
-      { name: 'Rajesh', stop: 'Vellampatti Tollgate', contact: '9876501103' },
-      { name: 'Suresh', stop: 'Negamam', contact: '9876501104' },
-      { name: 'Gokul', stop: 'Kovilpalayam', contact: '9876501105' },
-      { name: 'Isakki', stop: 'Terf\'s College', contact: '9876501106' },
-      { name: 'Divya', stop: 'Palladam', contact: '9876501107' },
-      { name: 'Tharnika', stop: 'Kangayam', contact: '9876501108' },
-      { name: 'Karthika', stop: 'Sulur', contact: '9876501109' },
-      { name: 'Arun Kumar', stop: 'Kinathukadavu', contact: '9876501110' }
-    ];
-    sampleRoster.forEach((st, idx) => {
-      const code = String(idx + 1).padStart(2, '0');
-      db.students.push({
-        id: `BUS_1110_${code}`,
-        busId: 'BUS_1110',
-        name: st.name,
-        stop: st.stop,
-        contact: st.contact
-      });
-    });
-  }
   if (!db.lockedSubmissions) db.lockedSubmissions = [];
-  persistDB();
 }
 
 let activeBusId = session.busId || 'BUS_1110';
