@@ -426,7 +426,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
     </div>
    </div>
    <label>Google Apps Script Web App URL</label>
-   <input id="appsScriptWebhookUrl" placeholder="Paste deployed Apps Script Web App URL (https://script.google.com/macros/s/.../exec)">
+   <input id="appsScriptWebhookUrl" value="https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec" placeholder="Paste deployed Apps Script Web App URL (https://script.google.com/macros/s/.../exec)">
    <div class="actions">
     <button onclick="saveAutoReportSettings()">💾 Save Auto-Report Settings</button>
     <button class="success" id="btnGenerateNow" onclick="triggerGenerateReportNow()">🚀 Generate & Email Report Now</button>
@@ -1823,7 +1823,7 @@ function loadAutoReportFields() {
   if (document.activeElement !== timeEl && cfg.reportTime) timeEl.value = cfg.reportTime;
   if (document.activeElement !== emailEl && cfg.recipientEmail) emailEl.value = cfg.recipientEmail;
   if (document.activeElement !== scopeEl && cfg.busId && [...scopeEl.options].some(o => o.value === cfg.busId)) scopeEl.value = cfg.busId;
-  if (document.activeElement !== urlEl && cfg.webhookUrl) urlEl.value = cfg.webhookUrl;
+  if (document.activeElement !== urlEl) urlEl.value = cfg.webhookUrl || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
   updateAutoBadge();
 }
 
@@ -1832,7 +1832,7 @@ async function saveAutoReportSettings() {
   const reportTime = document.getElementById('autoReportTime').value || '09:30';
   const recipientEmail = document.getElementById('autoReportEmail').value.trim();
   const busId = document.getElementById('autoReportScope').value || 'all';
-  const webhookUrl = document.getElementById('appsScriptWebhookUrl').value.trim();
+  const webhookUrl = document.getElementById('appsScriptWebhookUrl').value.trim() || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
 
   if (enabled && !recipientEmail) {
     return alert('Please enter the Recipient Email ID before enabling Auto Report.');
@@ -1870,7 +1870,7 @@ async function saveAutoReportSettings() {
 }
 
 async function triggerGenerateReportNow() {
-  const webhookUrl = document.getElementById('appsScriptWebhookUrl').value.trim() || db.autoReportConfig?.webhookUrl;
+  const webhookUrl = document.getElementById('appsScriptWebhookUrl').value.trim() || db.autoReportConfig?.webhookUrl || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
   const recipientEmail = document.getElementById('autoReportEmail').value.trim() || db.autoReportConfig?.recipientEmail;
   const targetDate = document.getElementById('dailyFromDate').value || todayStr();
   const dailySelectedBus = document.getElementById('dailyBus').value;
