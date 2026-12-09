@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard — Bus Attendance & Report Management</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{
   --navy:#123B70;
@@ -77,9 +78,10 @@ button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(30
 button.secondary{background:#e9eef6;color:#243550;box-shadow:none;border:1px solid #dce4ef}
 button.danger{background:#b93838;color:white}
 button.warn{background:#d97706;color:white}
+button.success{background:linear-gradient(135deg,#16845b,#0f6343);color:white}
 button.sm{padding:6px 10px;font-size:11px;border-radius:8px}
 button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-main{max-width:1260px;margin:28px auto;padding:0 18px}
+main{max-width:1280px;margin:28px auto;padding:0 18px}
 .panel{
   background:rgba(255,255,255,.96);
   border:1px solid rgba(220,227,238,.95);
@@ -89,7 +91,7 @@ main{max-width:1260px;margin:28px auto;padding:0 18px}
 }
 h2{font-size:19px;letter-spacing:-.3px;margin:0 0 15px;color:var(--navy)}
 h3{font-size:15px;margin:0 0 11px;color:var(--navy-2)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
 label{display:block;font-size:12px;font-weight:750;color:#47566e;margin:0 0 7px}
 input,select,textarea{
@@ -98,6 +100,7 @@ input,select,textarea{
   outline:none;transition:border-color .15s,box-shadow .15s;font-size:13px;
 }
 input:focus,select:focus,textarea:focus{border-color:#2865A6;box-shadow:0 0 0 3px rgba(141,183,230,.2)}
+.inline-edit{margin:0!important;padding:6px 8px!important;font-size:12px!important;border-radius:7px!important}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:8px;background:#e9edf4;border:1px solid #e0e6ef;border-radius:14px}
 .tabs button{background:transparent;color:#43516a;box-shadow:none;border:1px solid transparent;padding:10px 14px}
 .tabs button:hover{background:#fff;transform:none;box-shadow:none}
@@ -147,7 +150,7 @@ details.bus-accordion[open] summary{border-bottom:1px solid var(--line);backgrou
   padding:16px;z-index:1000;
 }
 .modal{
-  background:#fff;border-radius:18px;max-width:740px;width:100%;
+  background:#fff;border-radius:18px;max-width:780px;width:100%;
   max-height:88vh;overflow-y:auto;padding:22px;
   box-shadow:0 24px 60px rgba(16,27,53,.28);border-top:4px solid #2865A6;
 }
@@ -187,7 +190,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <div class="brand-mark">🚌</div>
   <div>
    <h1>Bus Attendance & Report Management</h1>
-   <p>Super Admin Control Panel</p>
+   <p>Admin Control Panel</p>
   </div>
  </div>
  <div id="headerUser">
@@ -238,15 +241,15 @@ footer strong{color:#174A83;letter-spacing:.5px}
    <div class="panel">
     <h3>Add a Bus & Set Incharge Login</h3>
     <label>Bus Number / Name</label>
-    <input id="busName" placeholder="e.g. Bus 111 (TN 78 J 5204)">
-    <label>Route Number</label>
-    <input id="busRouteNo" placeholder="e.g. R-111">
+    <input id="busName" placeholder="e.g. Bus 110 (TN 78 J 5204)">
+    <label>Route Number (Used for Student ID Series e.g. 110 → BUS_110_001)</label>
+    <input id="busRouteNo" placeholder="e.g. 110">
     <label>Route Name</label>
     <input id="busRoute" placeholder="e.g. Pollachi - KIT Campus">
     <label>Assigned Bus Incharge Name</label>
     <input id="inName" placeholder="Incharge Name">
     <label>Incharge Bus Username</label>
-    <input id="inUser" placeholder="e.g. bus111">
+    <input id="inUser" placeholder="e.g. bus110">
     <label>Incharge Password</label>
     <input id="inPass" placeholder="Set Password">
     <button onclick="addBus()">Save Bus & Incharge</button>
@@ -282,31 +285,81 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
   </div>
 
-  <div class="panel no-print">
-   <h3>Add Student to a Bus</h3>
-   <div class="grid">
-    <div>
-     <label>Select Bus</label>
-     <select id="studentBus" onchange="previewNextAdminStuId()"></select>
+  <div class="grid-2 no-print">
+   <div class="panel">
+    <h3>Add Student Manually to a Bus</h3>
+    <div class="grid">
+     <div>
+      <label>Select Bus</label>
+      <select id="studentBus" onchange="previewNextAdminStuId();clearAdminBulkPreview();"></select>
+     </div>
+     <div>
+      <label>Auto Student ID</label>
+      <input id="adminAutoStuId" readonly style="background:#f3f6fa;font-weight:800;color:var(--navy)">
+     </div>
+     <div>
+      <label>Student Name</label>
+      <input id="studentName" placeholder="e.g. Rohith">
+     </div>
+     <div>
+      <label>Year of Study</label>
+      <select id="studentYear">
+       <option value="I Year">I Year</option>
+       <option value="II Year">II Year</option>
+       <option value="III Year">III Year</option>
+       <option value="IV Year">IV Year</option>
+      </select>
+     </div>
+     <div>
+      <label>Boarding Point (Stop)</label>
+      <input id="studentStop" placeholder="e.g. Chettipalayam">
+     </div>
+     <div>
+      <label>Email ID / Mobile Number</label>
+      <input id="studentContact" placeholder="e.g. rohith@mail.com">
+     </div>
     </div>
-    <div>
-     <label>Auto Student ID</label>
-     <input id="adminAutoStuId" readonly style="background:#f3f6fa;font-weight:800;color:var(--navy)">
+    <button onclick="addStudent()">+ Add Student to Bus</button>
+   </div>
+
+   <div class="panel">
+    <h3>📥 Bulk Student Entry (Import Google Form Excel / CSV)</h3>
+    <div class="notice" style="margin-bottom:12px">
+     Select the target bus above and upload the Google Form exported Excel (<code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>). Rows will auto-sort A→Z by <b>Boarding Point</b> and generate sequential IDs like <code>BUS_110_001</code>.
     </div>
-    <div>
-     <label>Student Name</label>
-     <input id="studentName" placeholder="e.g. Rohith / Divya">
-    </div>
-    <div>
-     <label>Boarding Point (Stop)</label>
-     <input id="studentStop" placeholder="e.g. Pudhuroad">
-    </div>
-    <div>
-     <label>Mobile / Email</label>
-     <input id="studentContact" placeholder="e.g. 9876543210">
+    <label>Choose Excel / CSV File</label>
+    <input type="file" id="adminExcelInput" accept=".xlsx,.xls,.csv" onchange="handleAdminExcelUpload(event)">
+    <div class="actions">
+     <button class="secondary sm" onclick="downloadSampleStudentTemplate()">⬇ Download Sample Excel Format</button>
     </div>
    </div>
-   <button onclick="addStudent()">+ Add Student to Bus</button>
+  </div>
+
+  <!-- ADMIN BULK IMPORT PREVIEW & EDIT PANEL -->
+  <div id="adminBulkPreviewPanel" class="panel hidden no-print" style="border:2px solid #2865A6">
+   <div class="row">
+    <h3>📋 Excel Import Preview & Edit (<span id="adminBulkCount">0</span> Students — Sorted Stop-Wise A→Z)</h3>
+    <div class="actions">
+     <button class="secondary sm" onclick="clearAdminBulkPreview()">Cancel Import</button>
+     <button class="success sm" onclick="saveAdminBulkStudents()">✅ Save & Import All Students</button>
+    </div>
+   </div>
+
+   <div class="grid" style="background:#f3f6fa;padding:12px;border-radius:12px;margin:12px 0">
+    <div>
+     <label>Find Misspelled Boarding Point</label>
+     <select id="adminFindStopSelect"></select>
+    </div>
+    <div>
+     <label>Replace With Correct Boarding Point Name</label>
+     <input id="adminReplaceStopInput" style="margin:0" placeholder="e.g. Chettipalayam">
+    </div>
+    <div style="display:flex;align-items:flex-end">
+     <button class="secondary" style="width:100%" onclick="bulkRenameAdminStop()">✏️ Fix Boarding Point & Re-Sort</button>
+    </div>
+   </div>
+
+   <div id="adminBulkPreviewTable"></div>
   </div>
 
   <div class="panel no-print" style="padding:15px 18px">
@@ -318,8 +371,8 @@ footer strong{color:#174A83;letter-spacing:.5px}
      </select>
     </div>
     <div>
-     <label>Search Student Name / ID / Boarding Point</label>
-     <input id="stuReportSearch" placeholder="Type name, ID, or stop..." oninput="renderStudentsReport()">
+     <label>Search Student Name / ID / Year / Boarding Point</label>
+     <input id="stuReportSearch" placeholder="Type name, ID, year, or stop..." oninput="renderStudentsReport()">
     </div>
    </div>
   </div>
@@ -463,6 +516,90 @@ let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
   lockedSubmissions: [],
   holidays: []
 };
+
+
+function getBusNumberToken(busObj, fallbackBusId) {
+  const b = busObj || (db.buses || []).find(x => x.id === fallbackBusId) || {};
+  const routeDigits = String(b.routeNo || '').match(/\d+/);
+  if (routeDigits) return routeDigits[0];
+  const nameDigits = String(b.name || '').match(/\d+/);
+  if (nameDigits) return nameDigits[0];
+  const idDigits = String(b.id || fallbackBusId || '').match(/\d+/);
+  if (idDigits) return idDigits[0];
+  return String(b.id || fallbackBusId || '100').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+}
+
+function getNextStudentSequence(busId) {
+  const busObj = (db.buses || []).find(x => x.id === busId);
+  const token = getBusNumberToken(busObj, busId);
+  const prefix = `BUS_${token}_`;
+  let maxSeq = 0;
+  (db.students || []).filter(s => s.busId === busId).forEach(s => {
+    const m = String(s.id || '').match(/_(\d+)$/);
+    if (m) {
+      const val = parseInt(m[1], 10);
+      if (val > maxSeq) maxSeq = val;
+    }
+  });
+  return { prefix, nextSeq: maxSeq + 1 };
+}
+
+function formatStudentSeriesId(prefix, seqNum) {
+  return `${prefix}${String(seqNum).padStart(3, '0')}`;
+}
+
+function generateNextStudentId(busId) {
+  const { prefix, nextSeq } = getNextStudentSequence(busId);
+  let seq = nextSeq;
+  let candidate = formatStudentSeriesId(prefix, seq);
+  while ((db.students || []).some(s => s.id === candidate)) {
+    seq++;
+    candidate = formatStudentSeriesId(prefix, seq);
+  }
+  return candidate;
+}
+
+function normalizeHeaderKey(k) {
+  return String(k || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function mapExcelRowToStudent(row) {
+  const mapped = {};
+  Object.keys(row || {}).forEach(origKey => {
+    const nk = normalizeHeaderKey(origKey);
+    const val = String(row[origKey] ?? '').trim();
+    if (!val) return;
+    if (!mapped.name && (nk.includes('studentname') || nk === 'name' || nk.includes('fullname'))) {
+      mapped.name = val;
+    } else if (!mapped.year && (nk.includes('year') || nk.includes('class') || nk.includes('sem'))) {
+      mapped.year = val;
+    } else if (!mapped.stop && (nk.includes('boarding') || nk.includes('stop') || nk.includes('stage') || nk.includes('place') || nk.includes('pickup'))) {
+      mapped.stop = val;
+    } else if (!mapped.email && (nk.includes('email') || nk.includes('mail'))) {
+      mapped.email = val;
+    } else if (!mapped.mobile && (nk.includes('mobile') || nk.includes('phone') || nk.includes('contact') || nk.includes('whatsapp'))) {
+      mapped.mobile = val;
+    }
+  });
+
+  // Fallback positional mapping if headers are custom
+  const vals = Object.values(row || {}).map(v => String(v ?? '').trim()).filter(Boolean);
+  if (!mapped.name && vals[0]) mapped.name = vals[0];
+  if (!mapped.year && vals[1]) mapped.year = vals[1];
+  if (!mapped.stop && vals[2]) mapped.stop = vals[2];
+  if (!mapped.email && !mapped.mobile && vals[3]) {
+    if (vals[3].includes('@')) mapped.email = vals[3];
+    else mapped.mobile = vals[3];
+  }
+
+  return {
+    name: mapped.name || '',
+    year: mapped.year || '-',
+    stop: mapped.stop || 'Unspecified Stop',
+    contact: mapped.email || mapped.mobile || '-'
+  };
+}
+
 
 async function persistDB() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -671,11 +808,12 @@ function viewBusStudentsListModal(busId) {
     </div>
     ${students.length ? `
       <div class="table-wrap"><table>
-        <tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>Mobile / Email</th><th>Actions</th></tr>
+        <tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Year</th><th>Boarding Point</th><th>Email / Mobile</th><th>Actions</th></tr>
         ${students.map((s, i) => `<tr>
           <td>${i + 1}</td>
           <td><code><b>${esc(s.id)}</b></code></td>
           <td><b>${esc(s.name)}</b></td>
+          <td>${esc(s.year || '-')}</td>
           <td>${esc(s.stop)}</td>
           <td>${esc(s.contact || '-')}</td>
           <td>
@@ -739,7 +877,7 @@ function assignBusInchargeModal(busId) {
     <label>Bus Incharge Full Name</label>
     <input id="assignIncName" placeholder="e.g. Suresh K">
     <label>Bus Username</label>
-    <input id="assignIncUser" placeholder="e.g. bus111">
+    <input id="assignIncUser" placeholder="e.g. bus110">
     <label>Password</label>
     <input id="assignIncPass" placeholder="Set password">
     <button onclick="saveAssignedIncharge('${busId}')">Save & Assign Incharge</button>
@@ -805,8 +943,8 @@ async function addBus() {
     return alert('This Bus Username already exists.');
   }
 
-  const busId = 'BUS_' + name.replace(/[^A-Za-z0-9]/g, '_').toUpperCase() + '_' + Date.now().toString().slice(-3);
-  db.buses.push({ id: busId, name, routeNo: routeNo || 'R-' + (db.buses.length + 1), route: route || 'General Route', incharge });
+  const busId = 'BUS_' + (routeNo || name).replace(/[^A-Za-z0-9]/g, '_').toUpperCase() + '_' + Date.now().toString().slice(-3);
+  db.buses.push({ id: busId, name, routeNo: routeNo || name, route: route || 'General Route', incharge });
   db.users.push({ id: userId, password: pass, name: incharge, role: 'incharge', busId });
 
   ['busName', 'busRouteNo', 'busRoute', 'inName', 'inUser', 'inPass'].forEach(id => document.getElementById(id).value = '');
@@ -884,7 +1022,7 @@ function editBusModal(busId) {
     </div>
     <label>Bus Number / Name</label>
     <input id="editBusName" value="${esc(b.name)}">
-    <label>Route Number</label>
+    <label>Route Number (Student ID Prefix e.g. 110)</label>
     <input id="editBusRouteNo" value="${esc(b.routeNo || '')}">
     <label>Route Name</label>
     <input id="editBusRoute" value="${esc(b.route || '')}">
@@ -970,18 +1108,6 @@ async function deleteBus(busId) {
   refreshAll();
 }
 
-function generateNextStudentId(busId) {
-  const cleanBus = (busId || 'BUS').replace(/[^A-Za-z0-9_]/g, '_').toUpperCase();
-  const existing = db.students.filter(s => s.busId === busId);
-  let num = existing.length + 1;
-  let candidate = `${cleanBus}_${String(num).padStart(2, '0')}`;
-  while (db.students.some(s => s.id === candidate)) {
-    num++;
-    candidate = `${cleanBus}_${String(num).padStart(2, '0')}`;
-  }
-  return candidate;
-}
-
 function previewNextAdminStuId() {
   const busId = document.getElementById('studentBus')?.value;
   const inp = document.getElementById('adminAutoStuId');
@@ -993,6 +1119,7 @@ function previewNextAdminStuId() {
 async function addStudent() {
   const busId = document.getElementById('studentBus').value;
   const name = document.getElementById('studentName').value.trim();
+  const year = document.getElementById('studentYear').value;
   const stop = document.getElementById('studentStop').value.trim();
   const contact = document.getElementById('studentContact').value.trim();
 
@@ -1001,7 +1128,7 @@ async function addStudent() {
   }
 
   const stuId = generateNextStudentId(busId);
-  db.students.push({ id: stuId, busId, name, stop, contact: contact || '-' });
+  db.students.push({ id: stuId, busId, name, year, stop, contact: contact || '-' });
 
   document.getElementById('studentName').value = '';
   document.getElementById('studentStop').value = '';
@@ -1010,6 +1137,149 @@ async function addStudent() {
   await persistDB();
   refreshAll();
   alert(`Student "${name}" added (${stuId}).`);
+}
+
+// ============================================================================
+// BULK STUDENT ENTRY (EXCEL / CSV IMPORT WITH STOP-WISE SORT & INLINE EDIT)
+// ============================================================================
+let adminBulkDraft = [];
+
+function downloadSampleStudentTemplate() {
+  const sampleRows = [
+    { 'Student Name': 'Rohith', 'Year': 'III Year', 'Boarding Point': 'Chettipalayam', 'Email ID': 'rohith@kit.edu', 'Mobile Number': '9876543210' },
+    { 'Student Name': 'Gokul', 'Year': 'II Year', 'Boarding Point': 'Kovilvazhi', 'Email ID': 'gokul@kit.edu', 'Mobile Number': '9876543211' },
+    { 'Student Name': 'Divya', 'Year': 'I Year', 'Boarding Point': 'Chettipalayam', 'Email ID': 'divya@kit.edu', 'Mobile Number': '9876543212' }
+  ];
+  const ws = XLSX.utils.json_to_sheet(sampleRows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Students');
+  XLSX.writeFile(wb, 'KIT_Bus_Students_GoogleForm_Template.xlsx');
+}
+
+function handleAdminExcelUpload(evt) {
+  const file = evt.target.files?.[0];
+  const busId = document.getElementById('studentBus')?.value;
+  if (!file) return;
+  if (!busId) {
+    evt.target.value = '';
+    return alert('Please select a Bus first.');
+  }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const firstSheet = wb.Sheets[wb.SheetNames[0]];
+      const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+      const parsed = rawRows.map(mapExcelRowToStudent).filter(r => r.name);
+      if (!parsed.length) {
+        return alert('No valid student rows found in the uploaded file.');
+      }
+      adminBulkDraft = parsed;
+      sortAndRenderAdminBulkPreview();
+    } catch (err) {
+      alert('Error reading Excel/CSV file. Please upload a valid .xlsx, .xls, or .csv file.');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function sortAndRenderAdminBulkPreview() {
+  const busId = document.getElementById('studentBus')?.value;
+  const panel = document.getElementById('adminBulkPreviewPanel');
+  if (!adminBulkDraft.length || !busId) {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  // Sort alphabetically A -> Z by Boarding Point, then Student Name
+  adminBulkDraft.sort((a, b) => {
+    const sCmp = String(a.stop || '').localeCompare(String(b.stop || ''), undefined, { sensitivity: 'base' });
+    return sCmp !== 0 ? sCmp : String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+  });
+
+  const { prefix, nextSeq } = getNextStudentSequence(busId);
+  let seq = nextSeq;
+  adminBulkDraft.forEach(item => {
+    let cand = formatStudentSeriesId(prefix, seq);
+    while ((db.students || []).some(s => s.id === cand)) {
+      seq++;
+      cand = formatStudentSeriesId(prefix, seq);
+    }
+    item.previewId = cand;
+    seq++;
+  });
+
+  // Populate distinct stops dropdown for quick typo fixing
+  const distinctStops = [...new Set(adminBulkDraft.map(r => r.stop).filter(Boolean))];
+  const stopSel = document.getElementById('adminFindStopSelect');
+  stopSel.innerHTML = distinctStops.map(st => `<option value="${esc(st)}">${esc(st)} (${adminBulkDraft.filter(x => x.stop === st).length})</option>`).join('');
+
+  document.getElementById('adminBulkCount').textContent = adminBulkDraft.length;
+  document.getElementById('adminBulkPreviewTable').innerHTML = `<div class="table-wrap"><table>
+    <tr>
+      <th>S.No</th>
+      <th>Auto Student ID</th>
+      <th>Student Name</th>
+      <th>Year</th>
+      <th>Boarding Point (Stop)</th>
+      <th>Email ID / Mobile</th>
+      <th>Remove</th>
+    </tr>
+    ${adminBulkDraft.map((r, i) => `<tr>
+      <td>${i + 1}</td>
+      <td><code><b>${esc(r.previewId)}</b></code></td>
+      <td><input class="inline-edit" value="${esc(r.name)}" onchange="adminBulkDraft[${i}].name=this.value.trim()"></td>
+      <td><input class="inline-edit" value="${esc(r.year)}" onchange="adminBulkDraft[${i}].year=this.value.trim()"></td>
+      <td><input class="inline-edit" value="${esc(r.stop)}" onchange="adminBulkDraft[${i}].stop=this.value.trim();sortAndRenderAdminBulkPreview();"></td>
+      <td><input class="inline-edit" value="${esc(r.contact)}" onchange="adminBulkDraft[${i}].contact=this.value.trim()"></td>
+      <td><button class="danger sm" onclick="adminBulkDraft.splice(${i},1);sortAndRenderAdminBulkPreview();">✕</button></td>
+    </tr>`).join('')}
+  </table></div>`;
+
+  panel.classList.remove('hidden');
+}
+
+function bulkRenameAdminStop() {
+  const targetStop = document.getElementById('adminFindStopSelect').value;
+  const fixedStop = document.getElementById('adminReplaceStopInput').value.trim();
+  if (!targetStop || !fixedStop) return alert('Select a boarding point and enter the corrected name.');
+  adminBulkDraft.forEach(r => {
+    if (r.stop === targetStop) r.stop = fixedStop;
+  });
+  document.getElementById('adminReplaceStopInput').value = '';
+  sortAndRenderAdminBulkPreview();
+}
+
+function clearAdminBulkPreview() {
+  adminBulkDraft = [];
+  const inp = document.getElementById('adminExcelInput');
+  if (inp) inp.value = '';
+  document.getElementById('adminBulkPreviewPanel')?.classList.add('hidden');
+}
+
+async function saveAdminBulkStudents() {
+  const busId = document.getElementById('studentBus')?.value;
+  if (!busId || !adminBulkDraft.length) return;
+
+  sortAndRenderAdminBulkPreview();
+  adminBulkDraft.forEach(item => {
+    if (!item.name) return;
+    db.students.push({
+      id: item.previewId,
+      busId,
+      name: item.name,
+      year: item.year || '-',
+      stop: item.stop || 'Unspecified Stop',
+      contact: item.contact || '-'
+    });
+  });
+
+  const count = adminBulkDraft.length;
+  clearAdminBulkPreview();
+  await persistDB();
+  refreshAll();
+  alert(`✅ ${count} students imported with sequential IDs!`);
 }
 
 function renderStudentsReport() {
@@ -1032,6 +1302,7 @@ function renderStudentsReport() {
       busStudents = busStudents.filter(s =>
         s.name.toLowerCase().includes(query) ||
         s.id.toLowerCase().includes(query) ||
+        String(s.year || '').toLowerCase().includes(query) ||
         s.stop.toLowerCase().includes(query)
       );
     }
@@ -1055,14 +1326,16 @@ function renderStudentsReport() {
                 <th>S.No</th>
                 <th>Student ID</th>
                 <th>Student Name</th>
+                <th>Year</th>
                 <th>Boarding Point</th>
-                <th>Mobile / Email</th>
+                <th>Email / Mobile</th>
                 <th class="no-print">Actions</th>
               </tr>
               ${busStudents.map((s, idx) => `<tr>
                 <td>${idx + 1}</td>
                 <td><code><b>${esc(s.id)}</b></code></td>
                 <td><b>${esc(s.name)}</b></td>
+                <td>${esc(s.year || '-')}</td>
                 <td>${esc(s.stop)}</td>
                 <td>${esc(s.contact || '-')}</td>
                 <td class="no-print">
@@ -1102,8 +1375,9 @@ function viewStudentModal(stuId) {
       <b>Bus:</b> ${esc(b?.name || s.busId)} (${esc(b?.routeNo || '')})
     </div>
     <p><b>Student Name:</b> ${esc(s.name)}</p>
+    <p><b>Year of Study:</b> ${esc(s.year || '-')}</p>
     <p><b>Boarding Point:</b> ${esc(s.stop)}</p>
-    <p><b>Mobile / Email:</b> ${esc(s.contact || '-')}</p>
+    <p><b>Email / Mobile:</b> ${esc(s.contact || '-')}</p>
     <p><b>Attendance Summary:</b> <span class="pill present">Present: ${p}</span> &nbsp; <span class="pill absent">Absent: ${a}</span></p>
   `);
 }
@@ -1126,9 +1400,11 @@ function editStudentModal(stuId, afterCallback = null) {
     </select>
     <label>Student Name</label>
     <input id="editStuName" value="${esc(s.name)}">
+    <label>Year of Study</label>
+    <input id="editStuYear" value="${esc(s.year || '')}">
     <label>Boarding Point</label>
     <input id="editStuStop" value="${esc(s.stop)}">
-    <label>Mobile / Email</label>
+    <label>Email / Mobile</label>
     <input id="editStuContact" value="${esc(s.contact || '')}">
     <div class="actions" style="margin-top:14px">
       <button onclick="saveStudentEdit('${stuId}')">Save & Sync</button>
@@ -1141,12 +1417,14 @@ async function saveStudentEdit(stuId) {
   if (!s) return;
   const newBusId = document.getElementById('editStuBus').value;
   const name = document.getElementById('editStuName').value.trim();
+  const year = document.getElementById('editStuYear').value.trim();
   const stop = document.getElementById('editStuStop').value.trim();
   const contact = document.getElementById('editStuContact').value.trim();
   if (!name || !stop) return alert('Name and Boarding Point are required.');
 
   s.busId = newBusId;
   s.name = name;
+  s.year = year || '-';
   s.stop = stop;
   s.contact = contact || '-';
 
@@ -1250,6 +1528,7 @@ function renderDaily() {
       if (hol) {
         return `<tr>
           <td>${idx + 1}</td>
+          <td><code>${esc(s.id)}</code></td>
           <td><b>${esc(s.name)}</b></td>
           <td>${esc(s.stop)}</td>
           <td><span class="pill holiday-pill">HOLIDAY</span></td>
@@ -1262,6 +1541,7 @@ function renderDaily() {
 
       return `<tr>
         <td>${idx + 1}</td>
+        <td><code>${esc(s.id)}</code></td>
         <td><b>${esc(s.name)}</b></td>
         <td>${esc(s.stop)}</td>
         <td><span class="pill ${st === 'Present' ? 'present' : 'absent'}">${esc(st)}</span></td>
@@ -1285,12 +1565,13 @@ function renderDaily() {
       <div class="table-wrap"><table>
         <tr>
           <th>S.No</th>
+          <th>Student ID</th>
           <th>Student Name</th>
           <th>Boarding Point</th>
           <th>Morning Status (${esc(targetDate)})</th>
           <th class="no-print">Actions</th>
         </tr>
-        ${stuRows || '<tr><td colspan="5" class="empty">No students registered for this bus.</td></tr>'}
+        ${stuRows || '<tr><td colspan="6" class="empty">No students registered for this bus.</td></tr>'}
       </table></div>`;
   }
 }
@@ -1371,6 +1652,7 @@ function renderMonthly() {
 
       return `<tr>
         <td>${idx + 1}</td>
+        <td><code>${esc(s.id)}</code></td>
         <td style="white-space:nowrap"><b>${esc(s.name)}</b></td>
         <td style="white-space:nowrap">${esc(s.stop)}</td>
         ${cells}
@@ -1392,6 +1674,7 @@ function renderMonthly() {
       <div class="table-wrap"><table>
         <tr>
           <th>S.No</th>
+          <th>Student ID</th>
           <th>Student Name</th>
           <th>Boarding Point</th>
           ${dayHeaders}
@@ -1399,7 +1682,7 @@ function renderMonthly() {
           <th>Absent</th>
           <th>Total</th>
         </tr>
-        ${stuRows || `<tr><td colspan="${daysInMonth + 6}" class="empty">No students registered for this bus.</td></tr>`}
+        ${stuRows || `<tr><td colspan="${daysInMonth + 7}" class="empty">No students registered for this bus.</td></tr>`}
       </table></div>`;
   }
 }
