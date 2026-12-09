@@ -946,7 +946,44 @@ function renderMonthlySummary() {
 
   let totalPresentAll = 0;
   let totalAbsentAll = 0;
+  let totalFnPAll = 0;
+  let totalFnAAll = 0;
+  let totalAnPAll = 0;
+  let totalAnAAll = 0;
   let totalWorkingEntries = 0;
+
+  // Per-column (each FN and AN slot) Present & Absent tallies across all students
+  const colStats = dayDates.map(d => {
+    const hol = isHoliday(d);
+    if (hol) {
+      return {
+        fn: { p: 'H', a: 'H', hasEntries: false, isHoliday: true },
+        an: { p: 'H', a: 'H', hasEntries: false, isHoliday: true }
+      };
+    }
+    let fnP = 0, fnA = 0, fnHas = false;
+    let anP = 0, anA = 0, anHas = false;
+
+    students.forEach(s => {
+      const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === activeBusId && (x.period || 'FN') === 'FN');
+      const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === activeBusId && (x.period || 'FN') === 'AN');
+      if (fnRec) {
+        fnHas = true;
+        if (fnRec.status === 'Present') fnP++;
+        else if (fnRec.status === 'Absent') fnA++;
+      }
+      if (anRec) {
+        anHas = true;
+        if (anRec.status === 'Present') anP++;
+        else if (anRec.status === 'Absent') anA++;
+      }
+    });
+
+    return {
+      fn: { p: fnP, a: fnA, hasEntries: fnHas, isHoliday: false },
+      an: { p: anP, a: anA, hasEntries: anHas, isHoliday: false }
+    };
+  });
 
   const dayHeaders = dayDates.map((_, i) => `
     <th>${i + 1} FN</th>
@@ -954,7 +991,7 @@ function renderMonthlySummary() {
   `).join('');
 
   const studentRows = students.map((s, idx) => {
-    let stuP = 0, stuA = 0;
+    let stuFnP = 0, stuFnA = 0, stuAnP = 0, stuAnA = 0;
     const cells = dayDates.map(d => {
       if (isHoliday(d)) {
         return `<td class="matrix-cell m-h" title="Holiday">H</td><td class="matrix-cell m-h" title="Holiday">H</td>`;
@@ -962,28 +999,32 @@ function renderMonthlySummary() {
       const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === activeBusId && (x.period || 'FN') === 'FN');
       const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === activeBusId && (x.period || 'FN') === 'AN');
 
-      const renderSlot = (rec) => {
-        if (rec?.status === 'Present') {
-          stuP++;
-          totalPresentAll++;
-          totalWorkingEntries++;
-          return `<td class="matrix-cell m-p">P</td>`;
-        }
-        if (rec?.status === 'Absent') {
-          stuA++;
-          totalAbsentAll++;
-          totalWorkingEntries++;
-          return `<td class="matrix-cell m-a">A</td>`;
-        }
-        return `<td class="matrix-cell muted">-</td>`;
-      };
+      let fnHtml = `<td class="matrix-cell muted">-</td>`;
+      if (fnRec?.status === 'Present') {
+        stuFnP++; totalFnPAll++; totalPresentAll++; totalWorkingEntries++;
+        fnHtml = `<td class="matrix-cell m-p">P</td>`;
+      } else if (fnRec?.status === 'Absent') {
+        stuFnA++; totalFnAAll++; totalAbsentAll++; totalWorkingEntries++;
+        fnHtml = `<td class="matrix-cell m-a">A</td>`;
+      }
 
-      return renderSlot(fnRec) + renderSlot(anRec);
+      let anHtml = `<td class="matrix-cell muted">-</td>`;
+      if (anRec?.status === 'Present') {
+        stuAnP++; totalAnPAll++; totalPresentAll++; totalWorkingEntries++;
+        anHtml = `<td class="matrix-cell m-p">P</td>`;
+      } else if (anRec?.status === 'Absent') {
+        stuAnA++; totalAnAAll++; totalAbsentAll++; totalWorkingEntries++;
+        anHtml = `<td class="matrix-cell m-a">A</td>`;
+      }
+
+      return fnHtml + anHtml;
     }).join('');
 
-    const markedSlots = stuP + stuA;
-    const pPct = markedSlots ? ((stuP / markedSlots) * 100).toFixed(1) + '%' : '0.0%';
-    const aPct = markedSlots ? ((stuA / markedSlots) * 100).toFixed(1) + '%' : '0.0%';
+    const stuTotalP = stuFnP + stuAnP;
+    const stuTotalA = stuFnA + stuAnA;
+    const markedSlots = stuTotalP + stuTotalA;
+    const pPct = markedSlots ? ((stuTotalP / markedSlots) * 100).toFixed(1) + '%' : '0.0%';
+    const aPct = markedSlots ? ((stuTotalA / markedSlots) * 100).toFixed(1) + '%' : '0.0%';
 
     return `<tr>
       <td>${idx + 1}</td>
@@ -991,16 +1032,47 @@ function renderMonthlySummary() {
       <td style="white-space:nowrap"><b>${esc(s.name)}</b></td>
       <td style="white-space:nowrap">${esc(s.stop)}</td>
       ${cells}
-      <td><span class="pill present">${stuP}</span></td>
-      <td><span class="pill absent">${stuA}</span></td>
+      <td style="white-space:nowrap"><span class="pill present">P:${stuFnP}</span> <span class="pill absent">A:${stuFnA}</span></td>
+      <td style="white-space:nowrap"><span class="pill present">P:${stuAnP}</span> <span class="pill absent">A:${stuAnA}</span></td>
+      <td><span class="pill present">${stuTotalP}</span></td>
+      <td><span class="pill absent">${stuTotalA}</span></td>
       <td class="spacer-col"></td>
       <td><b>${pPct}</b></td>
       <td><b>${aPct}</b></td>
     </tr>`;
   }).join('');
 
+  // Bottom column summary cells: Present count & Absent count per FN/AN column
+  const colPresentCells = colStats.map(cs => {
+    const fnCell = cs.fn.isHoliday
+      ? `<td class="matrix-cell m-h">H</td>`
+      : cs.fn.hasEntries
+        ? `<td class="matrix-cell m-p" title="FN Present">${cs.fn.p}</td>`
+        : `<td class="matrix-cell muted">-</td>`;
+    const anCell = cs.an.isHoliday
+      ? `<td class="matrix-cell m-h">H</td>`
+      : cs.an.hasEntries
+        ? `<td class="matrix-cell m-p" title="AN Present">${cs.an.p}</td>`
+        : `<td class="matrix-cell muted">-</td>`;
+    return fnCell + anCell;
+  }).join('');
+
+  const colAbsentCells = colStats.map(cs => {
+    const fnCell = cs.fn.isHoliday
+      ? `<td class="matrix-cell m-h">H</td>`
+      : cs.fn.hasEntries
+        ? `<td class="matrix-cell m-a" title="FN Absent">${cs.fn.a}</td>`
+        : `<td class="matrix-cell muted">-</td>`;
+    const anCell = cs.an.isHoliday
+      ? `<td class="matrix-cell m-h">H</td>`
+      : cs.an.hasEntries
+        ? `<td class="matrix-cell m-a" title="AN Absent">${cs.an.a}</td>`
+        : `<td class="matrix-cell muted">-</td>`;
+    return fnCell + anCell;
+  }).join('');
+
   const slotCols = daysInMonth * 2;
-  const totalCols = 4 + slotCols + 5;
+  const totalCols = 4 + slotCols + 7;
   const overallPPct = totalWorkingEntries ? ((totalPresentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
   const overallAPct = totalWorkingEntries ? ((totalAbsentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
 
@@ -1008,9 +1080,9 @@ function renderMonthlySummary() {
     <div class="print-title"><h2>Monthly Bus Attendance Report — ${esc(bus?.name)} (${esc(month)})</h2></div>
     <div class="grid">
       <div class="stat"><b>${students.length}</b><span>Total Students</span></div>
-      <div class="stat"><b>${totalPresentAll}</b><span>Present Count</span></div>
-      <div class="stat"><b>${totalAbsentAll}</b><span>Absent Count</span></div>
-      <div class="stat"><b>${totalWorkingEntries}</b><span>Total Attendance (FN + AN)</span></div>
+      <div class="stat"><b>${totalPresentAll}</b><span>Total Present (FN: ${totalFnPAll} | AN: ${totalAnPAll})</span></div>
+      <div class="stat"><b>${totalAbsentAll}</b><span>Total Absent (FN: ${totalFnAAll} | AN: ${totalAnAAll})</span></div>
+      <div class="stat"><b>${overallPPct} / ${overallAPct}</b><span>Present % / Absent %</span></div>
     </div><br>
     <p class="muted">Legend: <b>FN</b> = Morning &nbsp;|&nbsp; <b>AN</b> = Evening &nbsp;|&nbsp; <b>P</b> = Present &nbsp;|&nbsp; <b>A</b> = Absent &nbsp;|&nbsp; <b>H</b> = Campus Holiday</p>
     <div class="table-wrap"><table>
@@ -1020,22 +1092,37 @@ function renderMonthlySummary() {
         <th>Student Name</th>
         <th>Boarding Point</th>
         ${dayHeaders}
-        <th>Present</th>
-        <th>Absent</th>
+        <th>FN (P / A)</th>
+        <th>AN (P / A)</th>
+        <th>Total Present</th>
+        <th>Total Absent</th>
         <th class="spacer-col"></th>
         <th>Present %</th>
         <th>Absent %</th>
       </tr>
       ${studentRows || `<tr><td colspan="${totalCols}" class="empty">No students registered in this bus.</td></tr>`}
-      <tr><td colspan="${totalCols}" style="height:16px;background:#f8fafc"></td></tr>
+      <tr><td colspan="${totalCols}" style="height:12px;background:#f8fafc"></td></tr>
       <tr class="summary-row">
-        <td colspan="4">TOTAL ATTENDANCE SUMMARY (FN + AN)</td>
-        <td colspan="${slotCols}">Total Period Entries: ${totalWorkingEntries}</td>
-        <td>Present Count: ${totalPresentAll}</td>
-        <td>Absent Count: ${totalAbsentAll}</td>
+        <td colspan="4">DAY-WISE PRESENT COUNT (FN / AN)</td>
+        ${colPresentCells}
+        <td style="white-space:nowrap">FN P: ${totalFnPAll}</td>
+        <td style="white-space:nowrap">AN P: ${totalAnPAll}</td>
+        <td><b>${totalPresentAll}</b></td>
+        <td>-</td>
         <td class="spacer-col"></td>
-        <td>${overallPPct}</td>
-        <td>${overallAPct}</td>
+        <td><b>${overallPPct}</b></td>
+        <td>-</td>
+      </tr>
+      <tr class="summary-row">
+        <td colspan="4">DAY-WISE ABSENT COUNT (FN / AN)</td>
+        ${colAbsentCells}
+        <td style="white-space:nowrap">FN A: ${totalFnAAll}</td>
+        <td style="white-space:nowrap">AN A: ${totalAnAAll}</td>
+        <td>-</td>
+        <td><b>${totalAbsentAll}</b></td>
+        <td class="spacer-col"></td>
+        <td>-</td>
+        <td><b>${overallAPct}</b></td>
       </tr>
     </table></div>`;
 }
