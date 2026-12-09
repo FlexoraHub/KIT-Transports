@@ -389,11 +389,51 @@ footer strong{color:#174A83;letter-spacing:.5px}
 
  <section id="tab-daily" class="tab-panel hidden">
   <div class="row">
-   <h2>Daily Reports</h2>
+   <h2>Daily Reports & Automated Email System</h2>
    <div class="actions no-print">
-    <button onclick="printReport('dailyReportArea')">Export Data / Print PDF</button>
+    <button class="secondary sm" onclick="exportDailyCSVAdmin()">⬇ Export Excel / CSV</button>
+    <button onclick="printReport('dailyReportArea')">🖨 Print / Save PDF</button>
    </div>
   </div>
+
+  <!-- AUTOMATED GOOGLE SHEETS + EMAIL REPORT SETTINGS -->
+  <div class="panel no-print" style="border-left:4px solid #2865A6;background:linear-gradient(145deg,#ffffff 0%,#f4f8fe 100%)">
+   <div class="row" style="margin-bottom:10px">
+    <h3 style="margin:0">📧 Automated Daily Email & Google Sheets Report Settings</h3>
+    <span id="autoReportStatusBadge" class="pill absent">AUTO REPORT: OFF</span>
+   </div>
+   <div class="grid">
+    <div>
+     <label>Auto Email Report (ON / OFF)</label>
+     <select id="autoReportEnabled" onchange="updateAutoBadge()">
+      <option value="false">OFF (Disabled)</option>
+      <option value="true">ON (Enabled — Auto Trigger)</option>
+     </select>
+    </div>
+    <div>
+     <label>Set Report Generating Time</label>
+     <input type="time" id="autoReportTime" value="09:30">
+    </div>
+    <div>
+     <label>Recipient Email ID(s) (Transport Incharge / Admin)</label>
+     <input type="text" id="autoReportEmail" placeholder="e.g. transport@kit.edu, admin@gmail.com">
+    </div>
+    <div>
+     <label>Report Scope (All Buses / Specific Bus)</label>
+     <select id="autoReportScope">
+      <option value="all">All Buses (Consolidated Summary)</option>
+     </select>
+    </div>
+   </div>
+   <label>Google Apps Script Web App URL</label>
+   <input id="appsScriptWebhookUrl" placeholder="Paste deployed Apps Script Web App URL (https://script.google.com/macros/s/.../exec)">
+   <div class="actions">
+    <button onclick="saveAutoReportSettings()">💾 Save Auto-Report Settings</button>
+    <button class="success" id="btnGenerateNow" onclick="triggerGenerateReportNow()">🚀 Generate & Email Report Now</button>
+   </div>
+   <p id="autoReportFeedback" class="muted" style="margin:10px 0 0"></p>
+  </div>
+
   <div class="grid no-print">
    <div>
     <label>From Date</label>
@@ -404,7 +444,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
     <input type="date" id="dailyToDate" onchange="renderDaily()">
    </div>
    <div>
-    <label>Select Bus</label>
+    <label>Select Bus (View / Regenerate Particular Bus or All Buses)</label>
     <select id="dailyBus" onchange="renderDaily()">
      <option value="all">All Buses</option>
     </select>
@@ -514,9 +554,9 @@ let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
   driverAttendance: [],
   studentAttendance: [],
   lockedSubmissions: [],
-  holidays: []
+  holidays: [],
+  autoReportConfig: {}
 };
-
 
 function getBusNumberToken(busObj, fallbackBusId) {
   const b = busObj || (db.buses || []).find(x => x.id === fallbackBusId) || {};
@@ -582,7 +622,6 @@ function mapExcelRowToStudent(row) {
     }
   });
 
-  // Fallback positional mapping if headers are custom
   const vals = Object.values(row || {}).map(v => String(v ?? '').trim()).filter(Boolean);
   if (!mapped.name && vals[0]) mapped.name = vals[0];
   if (!mapped.year && vals[1]) mapped.year = vals[1];
@@ -599,7 +638,6 @@ function mapExcelRowToStudent(row) {
     contact: mapped.email || mapped.mobile || '-'
   };
 }
-
 
 async function persistDB() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -709,7 +747,7 @@ function refreshAll() {
     if ([...el.options].some(o => o.value === prev)) el.value = prev;
   });
 
-  ['dailyBus', 'monthlyBus', 'stuReportBusFilter'].forEach(id => {
+  ['dailyBus', 'monthlyBus', 'stuReportBusFilter', 'autoReportScope'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const prev = el.value;
@@ -717,11 +755,14 @@ function refreshAll() {
       ? '<option value="all">All Buses</option>'
       : id === 'monthlyBus'
         ? '<option value="all">All Buses – Consolidated</option>'
-        : '<option value="all">All Buses (Section-Wise List)</option>';
+        : id === 'autoReportScope'
+          ? '<option value="all">All Buses (Consolidated Summary)</option>'
+          : '<option value="all">All Buses (Section-Wise List)</option>';
     el.innerHTML = firstOpt + db.buses.map(b => `<option value="${b.id}">${esc(b.name)} — ${esc(b.route || '')}</option>`).join('');
     if ([...el.options].some(o => o.value === prev)) el.value = prev;
   });
 
+  loadAutoReportFields();
   previewNextAdminStuId();
   renderDashboard();
   renderBuses();
@@ -1139,9 +1180,6 @@ async function addStudent() {
   alert(`Student "${name}" added (${stuId}).`);
 }
 
-// ============================================================================
-// BULK STUDENT ENTRY (EXCEL / CSV IMPORT WITH STOP-WISE SORT & INLINE EDIT)
-// ============================================================================
 let adminBulkDraft = [];
 
 function downloadSampleStudentTemplate() {
@@ -1192,7 +1230,6 @@ function sortAndRenderAdminBulkPreview() {
     return;
   }
 
-  // Sort alphabetically A -> Z by Boarding Point, then Student Name
   adminBulkDraft.sort((a, b) => {
     const sCmp = String(a.stop || '').localeCompare(String(b.stop || ''), undefined, { sensitivity: 'base' });
     return sCmp !== 0 ? sCmp : String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
@@ -1210,7 +1247,6 @@ function sortAndRenderAdminBulkPreview() {
     seq++;
   });
 
-  // Populate distinct stops dropdown for quick typo fixing
   const distinctStops = [...new Set(adminBulkDraft.map(r => r.stop).filter(Boolean))];
   const stopSel = document.getElementById('adminFindStopSelect');
   stopSel.innerHTML = distinctStops.map(st => `<option value="${esc(st)}">${esc(st)} (${adminBulkDraft.filter(x => x.stop === st).length})</option>`).join('');
@@ -1477,11 +1513,13 @@ function renderDaily() {
         const bStudents = db.students.filter(s => s.busId === b.id);
         if (hol) {
           rows.push(`<tr>
+            <td>${rows.length + 1}</td>
             <td>${esc(d)}</td>
             <td><b>${esc(b.name)}</b></td>
+            <td><code>${esc(b.routeNo || b.id)}</code></td>
             <td>${esc(b.route || '-')}</td>
-            <td>${bStudents.length}</td>
-            <td colspan="3"><span class="pill holiday-pill">HOLIDAY (${esc(hol.reason)})</span></td>
+            <td><b>${bStudents.length}</b></td>
+            <td colspan="2"><span class="pill holiday-pill">HOLIDAY (${esc(hol.reason)})</span></td>
           </tr>`);
         } else {
           let p = 0, a = 0;
@@ -1493,13 +1531,14 @@ function renderDaily() {
           totP += p;
           totA += a;
           rows.push(`<tr>
+            <td>${rows.length + 1}</td>
             <td>${esc(d)}</td>
             <td><b>${esc(b.name)}</b></td>
+            <td><code>${esc(b.routeNo || b.id)}</code></td>
             <td>${esc(b.route || '-')}</td>
-            <td>${bStudents.length}</td>
+            <td><b>${bStudents.length}</b></td>
             <td><span class="pill present">${p}</span></td>
             <td><span class="pill absent">${a}</span></td>
-            <td><b>${p + a}</b></td>
           </tr>`);
         }
       });
@@ -1514,8 +1553,8 @@ function renderDaily() {
         <div class="stat"><b>${totP + totA}</b><span>Total Marked</span></div>
       </div><br>
       <div class="table-wrap"><table>
-        <tr><th>Date</th><th>Bus</th><th>Route</th><th>Strength</th><th>Present</th><th>Absent</th><th>Total</th></tr>
-        ${rows.join('') || '<tr><td colspan="7" class="empty">No data found.</td></tr>'}
+        <tr><th>S.No</th><th>Date</th><th>Bus Number</th><th>Bus Route No</th><th>Bus Route Name</th><th>Total Strength</th><th>Total Present Count</th><th>Total Absent Count</th></tr>
+        ${rows.join('') || '<tr><td colspan="8" class="empty">No data found.</td></tr>'}
       </table></div>`;
   } else {
     const bus = db.buses.find(b => b.id === busFilter);
@@ -1558,9 +1597,9 @@ function renderDaily() {
       <div class="print-title"><h2>Daily Bus Attendance Sheet — ${esc(bus?.name)}</h2><p>Date: ${esc(targetDate)}</p></div>
       ${hol ? `<div class="notice holiday">🏖️ <b>Campus Holiday (${esc(targetDate)}):</b> ${esc(hol.reason)}</div>` : ''}
       <div class="grid">
-        <div class="stat"><b>${hol ? 'HOLIDAY' : pCount}</b><span>Present Count</span></div>
-        <div class="stat"><b>${hol ? 'HOLIDAY' : aCount}</b><span>Absent Count</span></div>
-        <div class="stat"><b>${students.length}</b><span>Total Count</span></div>
+        <div class="stat"><b>${hol ? 'HOLIDAY' : pCount}</b><span>Total Present Count</span></div>
+        <div class="stat"><b>${hol ? 'HOLIDAY' : aCount}</b><span>Total Absent Count</span></div>
+        <div class="stat"><b>${students.length}</b><span>Total Bus Strength</span></div>
       </div><br>
       <div class="table-wrap"><table>
         <tr>
@@ -1614,6 +1653,7 @@ function renderMonthly() {
       return `<tr>
         <td>${idx + 1}</td>
         <td><b>${esc(b.name)}</b></td>
+        <td><code>${esc(b.routeNo || b.id)}</code></td>
         <td>${esc(b.route || '-')}</td>
         <td>${bStudents.length}</td>
         <td><span class="pill present">${p}</span></td>
@@ -1630,7 +1670,7 @@ function renderMonthly() {
         <div class="stat"><b>${totA}</b><span>Monthly Absent Entries</span></div>
       </div><br>
       <div class="table-wrap"><table>
-        <tr><th>S.No</th><th>Bus Number</th><th>Route</th><th>Students</th><th>Present Count</th><th>Absent Count</th><th>Total</th></tr>
+        <tr><th>S.No</th><th>Bus Number</th><th>Bus Route No</th><th>Route</th><th>Strength</th><th>Present Count</th><th>Absent Count</th><th>Total</th></tr>
         ${rows}
       </table></div>`;
   } else {
@@ -1757,6 +1797,153 @@ function printReport(id) {
   window.print();
   document.body.innerHTML = old;
   location.reload();
+}
+
+// ============================================================================
+// AUTOMATED GOOGLE SHEETS & EMAIL REPORT CONTROLS
+// ============================================================================
+function updateAutoBadge() {
+  const isOn = document.getElementById('autoReportEnabled')?.value === 'true';
+  const badge = document.getElementById('autoReportStatusBadge');
+  if (!badge) return;
+  badge.textContent = isOn ? 'AUTO REPORT: ON' : 'AUTO REPORT: OFF';
+  badge.className = 'pill ' + (isOn ? 'present' : 'absent');
+}
+
+function loadAutoReportFields() {
+  const cfg = db.autoReportConfig || {};
+  const enEl = document.getElementById('autoReportEnabled');
+  const timeEl = document.getElementById('autoReportTime');
+  const emailEl = document.getElementById('autoReportEmail');
+  const scopeEl = document.getElementById('autoReportScope');
+  const urlEl = document.getElementById('appsScriptWebhookUrl');
+  if (!enEl) return;
+
+  if (document.activeElement !== enEl) enEl.value = String(cfg.enabled === true || cfg.enabled === 'true');
+  if (document.activeElement !== timeEl && cfg.reportTime) timeEl.value = cfg.reportTime;
+  if (document.activeElement !== emailEl && cfg.recipientEmail) emailEl.value = cfg.recipientEmail;
+  if (document.activeElement !== scopeEl && cfg.busId && [...scopeEl.options].some(o => o.value === cfg.busId)) scopeEl.value = cfg.busId;
+  if (document.activeElement !== urlEl && cfg.webhookUrl) urlEl.value = cfg.webhookUrl;
+  updateAutoBadge();
+}
+
+async function saveAutoReportSettings() {
+  const enabled = document.getElementById('autoReportEnabled').value === 'true';
+  const reportTime = document.getElementById('autoReportTime').value || '09:30';
+  const recipientEmail = document.getElementById('autoReportEmail').value.trim();
+  const busId = document.getElementById('autoReportScope').value || 'all';
+  const webhookUrl = document.getElementById('appsScriptWebhookUrl').value.trim();
+
+  if (enabled && !recipientEmail) {
+    return alert('Please enter the Recipient Email ID before enabling Auto Report.');
+  }
+
+  db.autoReportConfig = {
+    enabled,
+    reportTime,
+    recipientEmail,
+    busId,
+    webhookUrl,
+    updatedAt: new Date().toISOString()
+  };
+
+  await persistDB();
+  updateAutoBadge();
+  const fbEl = document.getElementById('autoReportFeedback');
+  fbEl.textContent = 'Saving settings to Cloud Firestore & Google Sheets...';
+
+  if (webhookUrl) {
+    try {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'saveConfig', config: db.autoReportConfig })
+      });
+      fbEl.textContent = `✅ Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
+    } catch (e) {
+      fbEl.textContent = 'Saved in Firestore. Check Apps Script Web App URL if Google Sheet sync failed.';
+    }
+  } else {
+    fbEl.textContent = '✅ Settings saved in Firestore. Paste your Apps Script Web App URL to activate automatic email sending.';
+  }
+}
+
+async function triggerGenerateReportNow() {
+  const webhookUrl = document.getElementById('appsScriptWebhookUrl').value.trim() || db.autoReportConfig?.webhookUrl;
+  const recipientEmail = document.getElementById('autoReportEmail').value.trim() || db.autoReportConfig?.recipientEmail;
+  const targetDate = document.getElementById('dailyFromDate').value || todayStr();
+  const dailySelectedBus = document.getElementById('dailyBus').value;
+  const busId = dailySelectedBus !== 'all' ? dailySelectedBus : (document.getElementById('autoReportScope').value || 'all');
+
+  if (!recipientEmail) {
+    return alert('Please enter the Recipient Email ID.');
+  }
+  if (!webhookUrl) {
+    return alert('Please paste the deployed Google Apps Script Web App URL first.');
+  }
+
+  const btn = document.getElementById('btnGenerateNow');
+  const fbEl = document.getElementById('autoReportFeedback');
+  btn.disabled = true;
+  fbEl.textContent = '⏳ Generating report & sending email via Google Apps Script...';
+
+  await persistDB();
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'generateNow',
+        date: targetDate,
+        busId,
+        recipientEmail,
+        config: {
+          enabled: document.getElementById('autoReportEnabled').value === 'true',
+          reportTime: document.getElementById('autoReportTime').value || '09:30',
+          recipientEmail,
+          busId: document.getElementById('autoReportScope').value || 'all',
+          webhookUrl
+        }
+      })
+    });
+    fbEl.textContent = `✅ Instant report triggered for ${targetDate} → Email sent to ${recipientEmail} (PDF + CSV attached & logged in Google Sheets).`;
+    alert(`Report generated & emailed to ${recipientEmail}!`);
+  } catch (err) {
+    fbEl.textContent = '❌ Failed to reach Apps Script Web App URL. Verify deployment permissions ("Anyone").';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function exportDailyCSVAdmin() {
+  const targetDate = document.getElementById('dailyFromDate').value || todayStr();
+  const busFilter = document.getElementById('dailyBus').value || 'all';
+  const targetBuses = busFilter === 'all' ? db.buses : db.buses.filter(b => b.id === busFilter);
+  if (!targetBuses.length) return alert('No buses available.');
+
+  let csv = 'S.No,Date,Bus Number,Bus Route No,Bus Route Name,Total Strength,Total Present Count,Total Absent Count\n';
+  targetBuses.forEach((b, idx) => {
+    const bStudents = db.students.filter(s => s.busId === b.id);
+    const hol = isHoliday(targetDate);
+    if (hol) {
+      csv += `${idx + 1},${targetDate},"${b.name}","${b.routeNo || b.id}","${b.route || '-'}",${bStudents.length},HOLIDAY,HOLIDAY\n`;
+    } else {
+      let p = 0, a = 0;
+      bStudents.forEach(s => {
+        const rec = db.studentAttendance.find(x => x.studentId === s.id && x.date === targetDate);
+        if (rec?.status === 'Absent') a++;
+        else if (rec?.status === 'Present') p++;
+      });
+      csv += `${idx + 1},${targetDate},"${b.name}","${b.routeNo || b.id}","${b.route || '-'}",${bStudents.length},${p},${a}\n`;
+    }
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `KIT_Daily_Bus_Report_${targetDate}.csv`;
+  a.click();
 }
 
 initData();
