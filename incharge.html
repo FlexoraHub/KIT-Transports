@@ -348,7 +348,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
    <div>
     <label>Attendance Period (FN - Morning / AN - Evening)</label>
-    <select id="attPeriod" onchange="renderMarkAttendance()">
+    <select id="attPeriod" onchange="onPeriodChange()">
      <option value="FN">FN — Mark Attendance for Morning</option>
      <option value="AN">AN — Mark Attendance for Evening</option>
     </select>
@@ -804,6 +804,10 @@ function showTab(name) {
   if (name === 'busDetails') renderBusDetails();
 }
 
+function onPeriodChange() {
+  renderMarkAttendance();
+}
+
 function renderMarkAttendance() {
   const date = document.getElementById('attDate').value || todayStr();
   const periodSel = document.getElementById('attPeriod');
@@ -831,6 +835,13 @@ function renderMarkAttendance() {
     document.getElementById('liveCountPreview').textContent = 'Status: HOLIDAY';
     return;
   }
+
+  const hasSavedForPeriod = db.studentAttendance.some(
+    a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === period
+  );
+  const fnRecordsForDay = (period === 'AN' && !hasSavedForPeriod)
+    ? db.studentAttendance.filter(a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === 'FN')
+    : [];
 
   const isLocked = Boolean(lock && (lock.period || 'FN') === period);
   if (isLocked) {
@@ -869,12 +880,6 @@ function renderMarkAttendance() {
   }
 
   draftMarks = {};
-  const hasSavedForPeriod = db.studentAttendance.some(
-    a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === period
-  );
-  const fnRecordsForDay = (period === 'AN' && !hasSavedForPeriod)
-    ? db.studentAttendance.filter(a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === 'FN')
-    : [];
 
   students.forEach(s => {
     const rec = db.studentAttendance.find(a => a.studentId === s.id && a.date === date && a.busId === activeBusId && (a.period || 'FN') === period);
