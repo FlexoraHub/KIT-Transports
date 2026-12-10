@@ -250,41 +250,55 @@ footer strong{color:#174A83;letter-spacing:.5px}
  <!-- 2. MANAGE BUSES TAB -->
  <section id="tab-buses" class="tab-panel hidden">
   <h2>Manage Buses & Incharges</h2>
-  <div class="grid-2">
-   <div class="panel">
-    <h3>Add a Bus & Set Incharge Login</h3>
-    <label>Bus Number / Name</label>
-    <input id="busName" placeholder="e.g. TN30AB9010">
-    <label>Route Number (Used for Student ID Series e.g. 110 → BUS_110_001)</label>
-    <input id="busRouteNo" placeholder="e.g. 110">
-    <label>Route Name</label>
-    <input id="busRoute" placeholder="e.g. TIRUPPUR">
-    <label>Assigned Bus Incharge Name</label>
-    <input id="inName" placeholder="Incharge Name">
-    <label>Incharge Bus Username</label>
-    <input id="inUser" placeholder="e.g. bus110">
-    <label>Incharge Password</label>
-    <input id="inPass" placeholder="Set Password">
-    <button onclick="addBus()">Save Bus & Incharge</button>
-   </div>
 
-   <div class="panel">
-    <h3>Add a Driver to a Bus</h3>
-    <label>Select Bus</label>
-    <select id="driverBus"></select>
-    <label>Driver Name</label>
-    <input id="driverName" placeholder="Driver Full Name">
-    <button onclick="addDriver()">Add Driver</button>
-    <p class="muted">Create Bus Incharge usernames & passwords here so incharges can sign in to their portal.</p>
+  <!-- SEGMENT 1: MANAGE BUS & INCHARGE -->
+  <div class="panel" style="border-top:3px solid #2865A6">
+   <h3>Segment 1 — Manage Bus & Incharge</h3>
+   <div class="grid-2" style="margin-bottom:0">
+    <div>
+     <h3>Add a Bus & Set Incharge Login</h3>
+     <label>Bus Number / Name</label>
+     <input id="busName" placeholder="e.g. TN30AB9010">
+     <label>Route Number (Used for Student ID Series e.g. 110 → BUS_110_001)</label>
+     <input id="busRouteNo" placeholder="e.g. 110">
+     <label>Route Name</label>
+     <input id="busRoute" placeholder="e.g. TIRUPPUR">
+     <label>Assigned Bus Incharge Name</label>
+     <input id="inName" placeholder="Incharge Name">
+     <label>Incharge Bus Username</label>
+     <input id="inUser" placeholder="e.g. bus110">
+     <label>Incharge Password</label>
+     <input id="inPass" placeholder="Set Password">
+     <button onclick="addBus()">Save Bus & Incharge</button>
+    </div>
+
+    <div>
+     <h3>Add a Driver to a Bus</h3>
+     <label>Select Bus</label>
+     <select id="driverBus"></select>
+     <label>Driver Name</label>
+     <input id="driverName" placeholder="Driver Full Name">
+     <button onclick="addDriver()">Add Driver</button>
+     <p class="muted">Create Bus Incharge usernames & passwords here so incharges can sign in to their portal.</p>
+    </div>
    </div>
+  </div>
+
+  <!-- SEGMENT 2: REGISTERED BUSES / VIEW ALL BUSES + TIMESTAMPED CHANGE LOG -->
+  <div class="panel" style="border-top:3px solid #16845b">
+   <div class="row">
+    <h3>Segment 2 — Registered Buses / View All Buses (<span id="regBusTotal">0</span>)</h3>
+    <span class="muted">Live synced with Bus Incharge edits • View, Edit, or Delete any bus record</span>
+   </div>
+   <div id="busTable"></div>
   </div>
 
   <div class="panel">
    <div class="row">
-    <h3>Registered Buses (<span id="regBusTotal">0</span>)</h3>
-    <span class="muted">View, Edit, or Delete any bus record</span>
+    <h3>🕒 Incharge Modification & Change History (Timestamped)</h3>
+    <span class="muted">Shows when a Bus Incharge modified bus details or student roster</span>
    </div>
-   <div id="busTable"></div>
+   <div id="inchargeAuditLogTable"></div>
   </div>
  </section>
 
@@ -599,6 +613,34 @@ footer strong{color:#174A83;letter-spacing:.5px}
     <p class="muted">Essential controls for managing daily bus attendance locks, system backups, and fleet readiness.</p>
 
     <div class="panel" style="background:#f8fafc;padding:14px;margin-bottom:14px">
+     <h3 style="margin-bottom:8px">⏰ Attendance Marking Time Window (FN & AN)</h3>
+     <label>Enforce Marking Time Window for Bus Incharges</label>
+     <select id="attWindowEnforce" style="margin-bottom:10px">
+      <option value="false">OFF (Allow Anytime)</option>
+      <option value="true">ON (Restrict to Configured FN/AN Timings)</option>
+     </select>
+     <div class="grid">
+      <div>
+       <label>FN Start</label>
+       <input type="time" id="fnStartTime" value="07:00" style="margin-bottom:8px">
+      </div>
+      <div>
+       <label>FN End</label>
+       <input type="time" id="fnEndTime" value="10:30" style="margin-bottom:8px">
+      </div>
+      <div>
+       <label>AN Start</label>
+       <input type="time" id="anStartTime" value="14:00" style="margin-bottom:8px">
+      </div>
+      <div>
+       <label>AN End</label>
+       <input type="time" id="anEndTime" value="18:30" style="margin-bottom:8px">
+      </div>
+     </div>
+     <button class="sm" onclick="saveAttendanceWindowConfig()">💾 Save Attendance Timing</button>
+    </div>
+
+    <div class="panel" style="background:#f8fafc;padding:14px;margin-bottom:14px">
      <h3 style="margin-bottom:8px">🔓 Unlock Locked Attendance (Correction Tool)</h3>
      <div class="grid">
       <div>
@@ -636,7 +678,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
  <div class="modal" id="modalContent"></div>
 </div>
 
-<footer>Powered by <strong>RRS Flexor HUB</strong></footer>
+<footer>Powered by <strong>RRS FlexoraHUB</strong> | OneHUB Many Solutions</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -690,7 +732,9 @@ let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
   lockedSubmissions: [],
   holidays: [],
   autoReportConfig: {},
-  monthlyAutoConfig: {}
+  monthlyAutoConfig: {},
+  auditLogs: [],
+  attendanceWindowConfig: { enforceWindow: false, fnStart: '07:00', fnEnd: '10:30', anStart: '14:00', anEnd: '18:30' }
 };
 
 function getBusNumberToken(busObj, fallbackBusId) {
@@ -913,6 +957,7 @@ function refreshAll(resetTab = false) {
 
   loadAutoReportFields();
   loadMonthlyAutoFields();
+  loadAttendanceWindowFields();
   previewNextAdminStuId();
 
   // Only re-render the currently visible tab so background updates never interrupt user interaction
@@ -984,7 +1029,53 @@ function renderDashboard() {
       </tr>`;
     }).join('')}
   </table></div>`;
+  renderInchargeAuditLogs();
 }
+
+function renderInchargeAuditLogs() {
+  const wrap = document.getElementById('inchargeAuditLogTable');
+  if (!wrap) return;
+  const logs = db.auditLogs || [];
+  if (!logs.length) {
+    wrap.innerHTML = '<div class="empty">No bus detail or student roster changes logged yet.</div>';
+    return;
+  }
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>Timestamp</th><th>User (Incharge)</th><th>Bus</th><th>Action</th><th>Details</th></tr>
+    ${logs.slice(0, 30).map(l => `<tr>
+      <td style="white-space:nowrap"><b>${esc(l.timestamp)}</b></td>
+      <td><b>${esc(l.user)}</b> <span class="muted">(${esc(l.username || 'incharge')})</span></td>
+      <td><b>${esc(l.busName || l.busId)}</b></td>
+      <td><span class="pill locked-pill">${esc(l.action)}</span></td>
+      <td>${esc(l.details)}</td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+
+function loadAttendanceWindowFields() {
+  const cfg = db.attendanceWindowConfig || {};
+  const enEl = document.getElementById('attWindowEnforce');
+  if (!enEl) return;
+  if (document.activeElement !== enEl) enEl.value = String(Boolean(cfg.enforceWindow));
+  if (document.activeElement !== document.getElementById('fnStartTime') && cfg.fnStart) document.getElementById('fnStartTime').value = cfg.fnStart;
+  if (document.activeElement !== document.getElementById('fnEndTime') && cfg.fnEnd) document.getElementById('fnEndTime').value = cfg.fnEnd;
+  if (document.activeElement !== document.getElementById('anStartTime') && cfg.anStart) document.getElementById('anStartTime').value = cfg.anStart;
+  if (document.activeElement !== document.getElementById('anEndTime') && cfg.anEnd) document.getElementById('anEndTime').value = cfg.anEnd;
+}
+
+async function saveAttendanceWindowConfig() {
+  db.attendanceWindowConfig = {
+    enforceWindow: document.getElementById('attWindowEnforce').value === 'true',
+    fnStart: document.getElementById('fnStartTime').value || '07:00',
+    fnEnd: document.getElementById('fnEndTime').value || '10:30',
+    anStart: document.getElementById('anStartTime').value || '14:00',
+    anEnd: document.getElementById('anEndTime').value || '18:30',
+    updatedAt: new Date().toISOString()
+  };
+  await persistDB();
+  alert('✅ Attendance marking time window saved & synced with Bus Incharge panels!');
+}
+
 
 function viewBusStudentsListModal(busId) {
   const b = db.buses.find(x => x.id === busId);
@@ -1201,7 +1292,53 @@ function renderBuses() {
       </tr>`;
     }).join('')}
   </table></div>`;
+  renderInchargeAuditLogs();
 }
+
+function renderInchargeAuditLogs() {
+  const wrap = document.getElementById('inchargeAuditLogTable');
+  if (!wrap) return;
+  const logs = db.auditLogs || [];
+  if (!logs.length) {
+    wrap.innerHTML = '<div class="empty">No bus detail or student roster changes logged yet.</div>';
+    return;
+  }
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>Timestamp</th><th>User (Incharge)</th><th>Bus</th><th>Action</th><th>Details</th></tr>
+    ${logs.slice(0, 30).map(l => `<tr>
+      <td style="white-space:nowrap"><b>${esc(l.timestamp)}</b></td>
+      <td><b>${esc(l.user)}</b> <span class="muted">(${esc(l.username || 'incharge')})</span></td>
+      <td><b>${esc(l.busName || l.busId)}</b></td>
+      <td><span class="pill locked-pill">${esc(l.action)}</span></td>
+      <td>${esc(l.details)}</td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+
+function loadAttendanceWindowFields() {
+  const cfg = db.attendanceWindowConfig || {};
+  const enEl = document.getElementById('attWindowEnforce');
+  if (!enEl) return;
+  if (document.activeElement !== enEl) enEl.value = String(Boolean(cfg.enforceWindow));
+  if (document.activeElement !== document.getElementById('fnStartTime') && cfg.fnStart) document.getElementById('fnStartTime').value = cfg.fnStart;
+  if (document.activeElement !== document.getElementById('fnEndTime') && cfg.fnEnd) document.getElementById('fnEndTime').value = cfg.fnEnd;
+  if (document.activeElement !== document.getElementById('anStartTime') && cfg.anStart) document.getElementById('anStartTime').value = cfg.anStart;
+  if (document.activeElement !== document.getElementById('anEndTime') && cfg.anEnd) document.getElementById('anEndTime').value = cfg.anEnd;
+}
+
+async function saveAttendanceWindowConfig() {
+  db.attendanceWindowConfig = {
+    enforceWindow: document.getElementById('attWindowEnforce').value === 'true',
+    fnStart: document.getElementById('fnStartTime').value || '07:00',
+    fnEnd: document.getElementById('fnEndTime').value || '10:30',
+    anStart: document.getElementById('anStartTime').value || '14:00',
+    anEnd: document.getElementById('anEndTime').value || '18:30',
+    updatedAt: new Date().toISOString()
+  };
+  await persistDB();
+  alert('✅ Attendance marking time window saved & synced with Bus Incharge panels!');
+}
+
 
 function editBusModal(busId) {
   const b = db.buses.find(x => x.id === busId);
@@ -2114,7 +2251,53 @@ function renderHolidays() {
       </td>
     </tr>`).join('')}
   </table></div>`;
+  renderInchargeAuditLogs();
 }
+
+function renderInchargeAuditLogs() {
+  const wrap = document.getElementById('inchargeAuditLogTable');
+  if (!wrap) return;
+  const logs = db.auditLogs || [];
+  if (!logs.length) {
+    wrap.innerHTML = '<div class="empty">No bus detail or student roster changes logged yet.</div>';
+    return;
+  }
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>Timestamp</th><th>User (Incharge)</th><th>Bus</th><th>Action</th><th>Details</th></tr>
+    ${logs.slice(0, 30).map(l => `<tr>
+      <td style="white-space:nowrap"><b>${esc(l.timestamp)}</b></td>
+      <td><b>${esc(l.user)}</b> <span class="muted">(${esc(l.username || 'incharge')})</span></td>
+      <td><b>${esc(l.busName || l.busId)}</b></td>
+      <td><span class="pill locked-pill">${esc(l.action)}</span></td>
+      <td>${esc(l.details)}</td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+
+function loadAttendanceWindowFields() {
+  const cfg = db.attendanceWindowConfig || {};
+  const enEl = document.getElementById('attWindowEnforce');
+  if (!enEl) return;
+  if (document.activeElement !== enEl) enEl.value = String(Boolean(cfg.enforceWindow));
+  if (document.activeElement !== document.getElementById('fnStartTime') && cfg.fnStart) document.getElementById('fnStartTime').value = cfg.fnStart;
+  if (document.activeElement !== document.getElementById('fnEndTime') && cfg.fnEnd) document.getElementById('fnEndTime').value = cfg.fnEnd;
+  if (document.activeElement !== document.getElementById('anStartTime') && cfg.anStart) document.getElementById('anStartTime').value = cfg.anStart;
+  if (document.activeElement !== document.getElementById('anEndTime') && cfg.anEnd) document.getElementById('anEndTime').value = cfg.anEnd;
+}
+
+async function saveAttendanceWindowConfig() {
+  db.attendanceWindowConfig = {
+    enforceWindow: document.getElementById('attWindowEnforce').value === 'true',
+    fnStart: document.getElementById('fnStartTime').value || '07:00',
+    fnEnd: document.getElementById('fnEndTime').value || '10:30',
+    anStart: document.getElementById('anStartTime').value || '14:00',
+    anEnd: document.getElementById('anEndTime').value || '18:30',
+    updatedAt: new Date().toISOString()
+  };
+  await persistDB();
+  alert('✅ Attendance marking time window saved & synced with Bus Incharge panels!');
+}
+
 
 async function editHoliday(id) {
   const h = db.holidays.find(x => x.id === id);
