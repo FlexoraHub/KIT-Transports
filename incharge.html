@@ -775,8 +775,11 @@ function getPeriodLabel(period) {
   return period === 'AN' ? 'AN (Evening)' : 'FN (Morning)';
 }
 
-function getLockRecord(date, busId, period = 'FN') {
-  return (db.lockedSubmissions || []).find(x => x.date === date && x.busId === busId && (x.period || 'FN') === period) || null;
+function getLockRecord(date, busId, period) {
+  const targetPeriod = period || (document.getElementById('attPeriod')?.value || 'FN');
+  return (db.lockedSubmissions || []).find(
+    x => x.date === date && x.busId === busId && (x.period || 'FN') === targetPeriod
+  ) || null;
 }
 
 
@@ -803,7 +806,8 @@ function showTab(name) {
 
 function renderMarkAttendance() {
   const date = document.getElementById('attDate').value || todayStr();
-  const period = document.getElementById('attPeriod')?.value || 'FN';
+  const periodSel = document.getElementById('attPeriod');
+  const period = (periodSel && periodSel.value) ? periodSel.value : 'FN';
   const periodText = getPeriodLabel(period);
   const students = db.students.filter(s => s.busId === activeBusId);
   const hol = isHoliday(date);
