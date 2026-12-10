@@ -175,12 +175,22 @@ footer strong{color:#174A83;letter-spacing:.5px}
   .tabs button{padding:9px 11px;font-size:12px}
   #headerUser{width:100%;justify-content:space-between}
 }
+@page{
+  size:A4 portrait;
+  margin:10mm;
+}
 @media print{
-  header,.no-print,.tabs,footer,.modal-backdrop{display:none!important}
-  body{background:white}
+  header,.no-print,.tabs,footer,.modal-backdrop,.stat-grid-screen{display:none!important}
+  body{background:white!important;margin:0;padding:0}
   .panel{box-shadow:none;border:0;padding:0}
-  main{max-width:none;margin:0;padding:0}
-  .print-title{display:block!important}
+  main{max-width:none;margin:0;padding:0;width:100%}
+  .print-title{display:block!important;margin-bottom:8px}
+  .print-title h2{font-size:15px;margin:0 0 3px}
+  .print-title p{font-size:11px;margin:0;color:#333}
+  table{font-size:10px;border-radius:0;width:100%}
+  th,td{padding:5px 6px;border:1px solid #cbd5e1}
+  th{background:#f1f5f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pill{padding:1px 4px;font-size:9.5px;background:none!important;color:#000!important}
 }
 </style>
 </head>
@@ -211,6 +221,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <button data-tab="holidays" onclick="showTab('holidays')">Mark Campus Holidays</button>
  </div>
 
+ <!-- 1. DASHBOARD TAB -->
  <section id="tab-dashboard" class="tab-panel">
   <div class="row">
    <h2>Admin Dashboard</h2>
@@ -235,17 +246,18 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
  </section>
 
+ <!-- 2. MANAGE BUSES TAB -->
  <section id="tab-buses" class="tab-panel hidden">
   <h2>Manage Buses & Incharges</h2>
   <div class="grid-2">
    <div class="panel">
     <h3>Add a Bus & Set Incharge Login</h3>
     <label>Bus Number / Name</label>
-    <input id="busName" placeholder="e.g. Bus 110 (TN 78 J 5204)">
+    <input id="busName" placeholder="e.g. TN30AB9010">
     <label>Route Number (Used for Student ID Series e.g. 110 → BUS_110_001)</label>
     <input id="busRouteNo" placeholder="e.g. 110">
     <label>Route Name</label>
-    <input id="busRoute" placeholder="e.g. Pollachi - KIT Campus">
+    <input id="busRoute" placeholder="e.g. TIRUPPUR">
     <label>Assigned Bus Incharge Name</label>
     <input id="inName" placeholder="Incharge Name">
     <label>Incharge Bus Username</label>
@@ -275,13 +287,13 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
  </section>
 
+ <!-- 3. STUDENTS REPORT TAB (No Print/Export Data buttons here as requested) -->
  <section id="tab-studentsReport" class="tab-panel hidden">
   <div class="row">
    <h2>Overall Students Report (All Buses & Section-Wise)</h2>
    <div class="actions no-print">
     <button class="secondary sm" onclick="toggleAllAccordions(true)">Expand All Buses</button>
     <button class="secondary sm" onclick="toggleAllAccordions(false)">Collapse All</button>
-    <button class="sm" onclick="printReport('overallStudentsPrintArea')">🖨 Print / Export Roster</button>
    </div>
   </div>
 
@@ -335,7 +347,6 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
   </div>
 
-  <!-- ADMIN BULK IMPORT PREVIEW & EDIT PANEL -->
   <div id="adminBulkPreviewPanel" class="panel hidden no-print" style="border:2px solid #2865A6">
    <div class="row">
     <h3>📋 Excel Import Preview & Edit (<span id="adminBulkCount">0</span> Students — Sorted Stop-Wise A→Z)</h3>
@@ -377,8 +388,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
   </div>
 
-  <div id="overallStudentsPrintArea">
-   <div class="print-title"><h2>Overall Bus Students Directory</h2></div>
+  <div>
    <div class="grid" style="margin-bottom:16px">
     <div class="stat"><b id="srTotalBuses">0</b><span>Total Buses</span></div>
     <div class="stat"><b id="srTotalStudents">0</b><span>Overall Registered Students</span></div>
@@ -387,16 +397,16 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
  </section>
 
+ <!-- 4. DAILY REPORTS TAB -->
  <section id="tab-daily" class="tab-panel hidden">
   <div class="row">
    <h2>Daily Reports & Automated Email System</h2>
    <div class="actions no-print">
-    <button class="secondary sm" onclick="exportDailyCSVAdmin()">⬇ Export Excel / CSV</button>
-    <button onclick="printReport('dailyReportArea')">🖨 Print / Save PDF</button>
+    <button class="secondary sm" onclick="exportDailyExcelAdmin()">⬇ Export Excel (.xlsx)</button>
+    <button onclick="printSection('dailyReportArea')">🖨 Print / Save PDF</button>
    </div>
   </div>
 
-  <!-- AUTOMATED GOOGLE SHEETS + EMAIL REPORT SETTINGS -->
   <div class="panel no-print" style="border-left:4px solid #2865A6;background:linear-gradient(145deg,#ffffff 0%,#f4f8fe 100%)">
    <div class="row" style="margin-bottom:10px">
     <h3 style="margin:0">📧 Automated Daily Email & Google Sheets Report Settings</h3>
@@ -426,7 +436,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
     </div>
    </div>
    <label>Google Apps Script Web App URL</label>
-   <input id="appsScriptWebhookUrl" value="https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec" placeholder="Paste deployed Apps Script Web App URL (https://script.google.com/macros/s/.../exec)">
+   <input id="appsScriptWebhookUrl" value="https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec" placeholder="Paste deployed Apps Script Web App URL">
    <div class="actions">
     <button onclick="saveAutoReportSettings()">💾 Save Auto-Report Settings</button>
     <button class="success" id="btnGenerateNow" onclick="triggerGenerateReportNow()">🚀 Generate & Email Report Now</button>
@@ -444,7 +454,15 @@ footer strong{color:#174A83;letter-spacing:.5px}
     <input type="date" id="dailyToDate" onchange="renderDaily()">
    </div>
    <div>
-    <label>Select Bus (View / Regenerate Particular Bus or All Buses)</label>
+    <label>Attendance Period (FN / AN)</label>
+    <select id="dailyPeriod" onchange="renderDaily()">
+     <option value="ALL">Both Periods (FN & AN)</option>
+     <option value="FN">FN — Morning Only</option>
+     <option value="AN">AN — Evening Only</option>
+    </select>
+   </div>
+   <div>
+    <label>Select Bus (Particular Bus or All Buses)</label>
     <select id="dailyBus" onchange="renderDaily()">
      <option value="all">All Buses</option>
     </select>
@@ -453,22 +471,61 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <div id="dailyReportArea"></div>
  </section>
 
+ <!-- 5. MONTHLY REPORTS TAB -->
  <section id="tab-monthly" class="tab-panel hidden">
   <div class="row">
-   <h2>Monthly Reports</h2>
+   <h2>Monthly Reports & Automated Monthly Email System</h2>
    <div class="actions no-print">
-    <button onclick="printReport('monthlyReportArea')">Print / Save Monthly PDF</button>
+    <button class="secondary sm" onclick="exportMonthlyExcelAdmin()">⬇ Export Excel (.xlsx)</button>
+    <button onclick="printSection('monthlyReportArea')">🖨 Print / Save PDF</button>
    </div>
   </div>
+
+  <!-- AUTOMATED MONTHLY EMAIL & GOOGLE SHEETS REPORT SETTINGS -->
+  <div class="panel no-print" style="border-left:4px solid #16845b;background:linear-gradient(145deg,#ffffff 0%,#f2fbf7 100%)">
+   <div class="row" style="margin-bottom:10px">
+    <h3 style="margin:0">📆 Automated Monthly Email & Google Sheets Report Settings (Excel + PDF)</h3>
+    <span id="autoMonthlyStatusBadge" class="pill absent">MONTHLY AUTO REPORT: OFF</span>
+   </div>
+   <div class="grid">
+    <div>
+     <label>Auto Monthly Email Trigger (ON / OFF)</label>
+     <select id="autoMonthlyEnabled" onchange="updateMonthlyAutoBadge()">
+      <option value="false">OFF (Disabled)</option>
+      <option value="true">ON (Enabled — Auto Trigger)</option>
+     </select>
+    </div>
+    <div>
+     <label>Set Report Generating Time</label>
+     <input type="time" id="autoMonthlyTime" value="17:00">
+    </div>
+    <div>
+     <label>Recipient Email ID(s)</label>
+     <input type="text" id="autoMonthlyEmail" placeholder="e.g. transport@kit.edu, admin@gmail.com">
+    </div>
+    <div>
+     <label>Monthly Report Scope (All Buses / Specific Bus)</label>
+     <select id="autoMonthlyScope">
+      <option value="all">All Buses (30 Buses Percentage Summary)</option>
+     </select>
+    </div>
+   </div>
+   <div class="actions">
+    <button onclick="saveMonthlyAutoSettings()">💾 Save Monthly Report Settings</button>
+    <button class="success" id="btnGenerateMonthlyNow" onclick="triggerGenerateMonthlyNow()">🚀 Generate & Email Report Now (Excel + PDF)</button>
+   </div>
+   <p id="autoMonthlyFeedback" class="muted" style="margin:10px 0 0"></p>
+  </div>
+
   <div class="grid no-print">
    <div>
     <label>Select Month</label>
-    <input type="month" id="monthPick">
+    <input type="month" id="monthPick" onchange="renderMonthly()">
    </div>
    <div>
-    <label>Report Type (All Buses / Specific Bus)</label>
-    <select id="monthlyBus">
-     <option value="all">All Buses – Consolidated</option>
+    <label>Select Bus (All Buses / Specific Bus)</label>
+    <select id="monthlyBus" onchange="renderMonthly()">
+     <option value="all">All Buses – Percentage Summary</option>
     </select>
    </div>
    <div style="display:flex;align-items:flex-end">
@@ -478,6 +535,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <div id="monthlyReportArea"></div>
  </section>
 
+ <!-- 6. MARK CAMPUS HOLIDAYS TAB -->
  <section id="tab-holidays" class="tab-panel hidden">
   <h2>Mark Campus Holidays</h2>
   <div class="grid-2">
@@ -546,6 +604,9 @@ const todayStr = () => new Date().toISOString().slice(0, 10);
 const monthStr = () => todayStr().slice(0, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// Keep active tab locked so background Firestore updates NEVER redirect user back to Dashboard
+let currentActiveTab = sessionStorage.getItem('adminActiveTab') || 'dashboard';
+
 let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
   buses: [],
   drivers: [],
@@ -555,7 +616,8 @@ let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
   studentAttendance: [],
   lockedSubmissions: [],
   holidays: [],
-  autoReportConfig: {}
+  autoReportConfig: {},
+  monthlyAutoConfig: {}
 };
 
 function getBusNumberToken(busObj, fallbackBusId) {
@@ -642,7 +704,10 @@ function mapExcelRowToStudent(row) {
 async function persistDB() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   try {
-    await fbDb.collection('system').doc('transportData').set(db);
+    await Promise.race([
+      fbDb.collection('system').doc('transportData').set(db),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 6000))
+    ]);
   } catch (e) {
     console.error('Firestore sync error:', e);
   }
@@ -668,7 +733,7 @@ async function syncInchargeCredential(username, password, name, busId, busName) 
 window.addEventListener('storage', e => {
   if (e.key === STORAGE_KEY && e.newValue) {
     db = JSON.parse(e.newValue);
-    refreshAll();
+    refreshAll(false);
   }
 });
 
@@ -679,7 +744,7 @@ async function syncLatestFromCloud() {
       db = snap.data();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
-    refreshAll();
+    refreshAll(false);
     alert('Synced latest records from Cloud Firestore.');
   } catch (e) {
     alert('Unable to sync from Firestore.');
@@ -687,49 +752,59 @@ async function syncLatestFromCloud() {
 }
 
 async function initData() {
-  try {
-    const snap = await fbDb.collection('system').doc('transportData').get();
-    if (snap.exists) {
-      db = snap.data();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
-    fbDb.collection('system').doc('transportData').onSnapshot(docSnap => {
-      if (docSnap.exists) {
-        db = docSnap.data();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        refreshAll();
-      }
-    });
-  } catch (e) {
-    console.error('Firestore listener error:', e);
-  }
-
   const t = todayStr();
   document.getElementById('dashDate').value = t;
   document.getElementById('dailyFromDate').value = t;
   document.getElementById('dailyToDate').value = t;
   document.getElementById('monthPick').value = monthStr();
   document.getElementById('holidayDate').value = t;
-  refreshAll();
+
+  // Restore user's currently selected tab immediately
+  showTab(currentActiveTab, false);
+  refreshAll(false);
+
+  try {
+    const snap = await fbDb.collection('system').doc('transportData').get();
+    if (snap.exists) {
+      db = snap.data();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      refreshAll(false);
+    }
+    fbDb.collection('system').doc('transportData').onSnapshot(docSnap => {
+      if (docSnap.exists) {
+        db = docSnap.data();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        refreshAll(false);
+      }
+    });
+  } catch (e) {
+    console.error('Firestore listener error:', e);
+  }
 }
 
 function isHoliday(date) {
   return (db.holidays || []).find(h => h.date === date) || null;
 }
 
-function showTab(name) {
+function showTab(name, shouldRender = true) {
+  if (!document.getElementById('tab-' + name)) name = 'dashboard';
+  currentActiveTab = name;
+  sessionStorage.setItem('adminActiveTab', name);
   document.querySelectorAll('.tab-panel').forEach(x => x.classList.add('hidden'));
   document.getElementById('tab-' + name).classList.remove('hidden');
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-  if (name === 'dashboard') renderDashboard();
-  if (name === 'buses') renderBuses();
-  if (name === 'studentsReport') renderStudentsReport();
-  if (name === 'daily') renderDaily();
-  if (name === 'monthly') renderMonthly();
-  if (name === 'holidays') renderHolidays();
+  if (shouldRender) {
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'buses') renderBuses();
+    if (name === 'studentsReport') renderStudentsReport();
+    if (name === 'daily') renderDaily();
+    if (name === 'monthly') renderMonthly();
+    if (name === 'holidays') renderHolidays();
+  }
 }
 
-function refreshAll() {
+function refreshAll(resetTab = false) {
+  if (resetTab) showTab('dashboard', false);
   const hol = isHoliday(todayStr());
   const alertEl = document.getElementById('todayHolidayAlert');
   if (hol) {
@@ -747,15 +822,15 @@ function refreshAll() {
     if ([...el.options].some(o => o.value === prev)) el.value = prev;
   });
 
-  ['dailyBus', 'monthlyBus', 'stuReportBusFilter', 'autoReportScope'].forEach(id => {
+  ['dailyBus', 'monthlyBus', 'stuReportBusFilter', 'autoReportScope', 'autoMonthlyScope'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const prev = el.value;
     const firstOpt = id === 'dailyBus'
       ? '<option value="all">All Buses</option>'
       : id === 'monthlyBus'
-        ? '<option value="all">All Buses – Consolidated</option>'
-        : id === 'autoReportScope'
+        ? '<option value="all">All Buses – Percentage Summary</option>'
+        : (id === 'autoReportScope' || id === 'autoMonthlyScope')
           ? '<option value="all">All Buses (Consolidated Summary)</option>'
           : '<option value="all">All Buses (Section-Wise List)</option>';
     el.innerHTML = firstOpt + db.buses.map(b => `<option value="${b.id}">${esc(b.name)} — ${esc(b.route || '')}</option>`).join('');
@@ -763,13 +838,16 @@ function refreshAll() {
   });
 
   loadAutoReportFields();
+  loadMonthlyAutoFields();
   previewNextAdminStuId();
-  renderDashboard();
-  renderBuses();
-  renderStudentsReport();
-  renderDaily();
-  renderMonthly();
-  renderHolidays();
+
+  // Only re-render the currently visible tab so background updates never interrupt user interaction
+  if (currentActiveTab === 'dashboard') renderDashboard();
+  else if (currentActiveTab === 'buses') renderBuses();
+  else if (currentActiveTab === 'studentsReport') renderStudentsReport();
+  else if (currentActiveTab === 'daily') renderDaily();
+  else if (currentActiveTab === 'monthly') renderMonthly();
+  else if (currentActiveTab === 'holidays') renderHolidays();
 }
 
 function renderDashboard() {
@@ -951,7 +1029,7 @@ async function saveAssignedIncharge(busId) {
 
   await persistDB();
   await syncInchargeCredential(uid, pw, name, busId, b?.name || busId);
-  refreshAll();
+  refreshAll(false);
   assignBusInchargeModal(busId);
   alert(`Bus Incharge "${name}" assigned with username "${uid}".`);
 }
@@ -965,7 +1043,7 @@ async function removeInchargeUser(uid, busId) {
     console.error(e);
   }
   await persistDB();
-  refreshAll();
+  refreshAll(false);
   assignBusInchargeModal(busId);
 }
 
@@ -991,7 +1069,7 @@ async function addBus() {
   ['busName', 'busRouteNo', 'busRoute', 'inName', 'inUser', 'inPass'].forEach(id => document.getElementById(id).value = '');
   await persistDB();
   await syncInchargeCredential(userId, pass, incharge, busId, name);
-  refreshAll();
+  refreshAll(false);
   alert('Bus & Incharge login saved.');
 }
 
@@ -1003,7 +1081,7 @@ async function addDriver() {
   db.drivers.push({ id: 'DRV_' + Date.now(), busId, name });
   document.getElementById('driverName').value = '';
   await persistDB();
-  refreshAll();
+  refreshAll(false);
   alert('Driver added to bus.');
 }
 
@@ -1123,7 +1201,7 @@ async function saveBusEdits(busId) {
 
   await persistDB();
   closeModal();
-  refreshAll();
+  refreshAll(false);
   alert('Bus details updated.');
 }
 
@@ -1131,7 +1209,7 @@ async function deleteDriver(drvId, busId) {
   db.drivers = db.drivers.filter(d => d.id !== drvId);
   await persistDB();
   editBusModal(busId);
-  refreshAll();
+  refreshAll(false);
 }
 
 async function deleteBus(busId) {
@@ -1146,7 +1224,7 @@ async function deleteBus(busId) {
   db.students = db.students.filter(s => s.busId !== busId);
   db.studentAttendance = db.studentAttendance.filter(a => a.busId !== busId);
   await persistDB();
-  refreshAll();
+  refreshAll(false);
 }
 
 function previewNextAdminStuId() {
@@ -1176,7 +1254,7 @@ async function addStudent() {
   document.getElementById('studentContact').value = '';
 
   await persistDB();
-  refreshAll();
+  refreshAll(false);
   alert(`Student "${name}" added (${stuId}).`);
 }
 
@@ -1314,7 +1392,7 @@ async function saveAdminBulkStudents() {
   const count = adminBulkDraft.length;
   clearAdminBulkPreview();
   await persistDB();
-  refreshAll();
+  refreshAll(false);
   alert(`✅ ${count} students imported with sequential IDs!`);
 }
 
@@ -1466,7 +1544,7 @@ async function saveStudentEdit(stuId) {
 
   await persistDB();
   closeModal();
-  refreshAll();
+  refreshAll(false);
   if (typeof window._afterStudentEdit === 'function') {
     const fn = window._afterStudentEdit;
     window._afterStudentEdit = null;
@@ -1480,7 +1558,7 @@ async function deleteStudentSynced(stuId, afterCallback = null) {
   db.students = db.students.filter(s => s.id !== stuId);
   db.studentAttendance = db.studentAttendance.filter(a => a.studentId !== stuId);
   await persistDB();
-  refreshAll();
+  refreshAll(false);
   if (typeof afterCallback === 'function') afterCallback();
 }
 
@@ -1496,9 +1574,23 @@ function getDatesInRange(from, to) {
   return list;
 }
 
+function countPeriodAttendance(studentIds, date, period) {
+  let p = 0, a = 0;
+  studentIds.forEach(sid => {
+    const rec = db.studentAttendance.find(x => x.studentId === sid && x.date === date && (x.period || 'FN') === period);
+    if (rec?.status === 'Present') p++;
+    else if (rec?.status === 'Absent') a++;
+  });
+  return { p, a };
+}
+
+// ============================================================================
+// DAILY REPORTS RENDERING (A4 CLEAN PRINT + FN/AN SUPPORT)
+// ============================================================================
 function renderDaily() {
   const from = document.getElementById('dailyFromDate').value || todayStr();
   const to = document.getElementById('dailyToDate').value || from;
+  const periodFilter = document.getElementById('dailyPeriod')?.value || 'ALL';
   const busFilter = document.getElementById('dailyBus').value || 'all';
   const area = document.getElementById('dailyReportArea');
   const dates = getDatesInRange(from, to);
@@ -1511,6 +1603,7 @@ function renderDaily() {
       const hol = isHoliday(d);
       db.buses.forEach(b => {
         const bStudents = db.students.filter(s => s.busId === b.id);
+        const bStuIds = bStudents.map(s => s.id);
         if (hol) {
           rows.push(`<tr>
             <td>${rows.length + 1}</td>
@@ -1522,38 +1615,70 @@ function renderDaily() {
             <td colspan="2"><span class="pill holiday-pill">HOLIDAY (${esc(hol.reason)})</span></td>
           </tr>`);
         } else {
-          let p = 0, a = 0;
-          bStudents.forEach(s => {
-            const rec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d);
-            if (rec?.status === 'Absent') a++;
-            else if (rec?.status === 'Present') p++;
-          });
-          totP += p;
-          totA += a;
-          rows.push(`<tr>
-            <td>${rows.length + 1}</td>
-            <td>${esc(d)}</td>
-            <td><b>${esc(b.name)}</b></td>
-            <td><code>${esc(b.routeNo || b.id)}</code></td>
-            <td>${esc(b.route || '-')}</td>
-            <td><b>${bStudents.length}</b></td>
-            <td><span class="pill present">${p}</span></td>
-            <td><span class="pill absent">${a}</span></td>
-          </tr>`);
+          const fnCounts = countPeriodAttendance(bStuIds, d, 'FN');
+          const anCounts = countPeriodAttendance(bStuIds, d, 'AN');
+
+          if (periodFilter === 'FN') {
+            totP += fnCounts.p; totA += fnCounts.a;
+            rows.push(`<tr>
+              <td>${rows.length + 1}</td>
+              <td>${esc(d)}</td>
+              <td><b>${esc(b.name)}</b></td>
+              <td><code>${esc(b.routeNo || b.id)}</code></td>
+              <td>${esc(b.route || '-')}</td>
+              <td><b>${bStudents.length}</b></td>
+              <td><span class="pill present">${fnCounts.p}</span></td>
+              <td><span class="pill absent">${fnCounts.a}</span></td>
+            </tr>`);
+          } else if (periodFilter === 'AN') {
+            totP += anCounts.p; totA += anCounts.a;
+            rows.push(`<tr>
+              <td>${rows.length + 1}</td>
+              <td>${esc(d)}</td>
+              <td><b>${esc(b.name)}</b></td>
+              <td><code>${esc(b.routeNo || b.id)}</code></td>
+              <td>${esc(b.route || '-')}</td>
+              <td><b>${bStudents.length}</b></td>
+              <td><span class="pill present">${anCounts.p}</span></td>
+              <td><span class="pill absent">${anCounts.a}</span></td>
+            </tr>`);
+          } else {
+            totP += fnCounts.p + anCounts.p;
+            totA += fnCounts.a + anCounts.a;
+            rows.push(`<tr>
+              <td>${rows.length + 1}</td>
+              <td>${esc(d)}</td>
+              <td><b>${esc(b.name)}</b></td>
+              <td><code>${esc(b.routeNo || b.id)}</code></td>
+              <td>${esc(b.route || '-')}</td>
+              <td><b>${bStudents.length}</b></td>
+              <td><span class="pill present">FN: ${fnCounts.p}</span> &nbsp; <span class="pill present">AN: ${anCounts.p}</span></td>
+              <td><span class="pill absent">FN: ${fnCounts.a}</span> &nbsp; <span class="pill absent">AN: ${anCounts.a}</span></td>
+            </tr>`);
+          }
         }
       });
     });
 
     area.innerHTML = `
-      <div class="print-title"><h2>Daily Bus Attendance Report (All Buses)</h2><p>Date Range: ${esc(from)} to ${esc(to)}</p></div>
-      <div class="grid">
+      <div class="print-title"><h2>KIT Transports — Daily Bus Attendance Report</h2><p>Date: ${esc(from)}${from !== to ? ' to ' + esc(to) : ''} | Period: ${esc(periodFilter)}</p></div>
+      <div class="grid stat-grid-screen">
         <div class="stat"><b>${db.buses.length}</b><span>Total Buses</span></div>
-        <div class="stat"><b>${totP}</b><span>Present Count</span></div>
-        <div class="stat"><b>${totA}</b><span>Absent Count</span></div>
-        <div class="stat"><b>${totP + totA}</b><span>Total Marked</span></div>
-      </div><br>
+        <div class="stat"><b>${totP}</b><span>Total Present Count</span></div>
+        <div class="stat"><b>${totA}</b><span>Total Absent Count</span></div>
+        <div class="stat"><b>${totP + totA}</b><span>Total Marked Entries</span></div>
+      </div><br class="no-print">
       <div class="table-wrap"><table>
-        <tr><th>S.No</th><th>Date</th><th>Bus Number</th><th>Bus Route No</th><th>Bus Route Name</th><th>Total Strength</th><th>Total Present Count</th><th>Total Absent Count</th></tr>
+        <tr>
+          <th>S.No</th>
+          <th>Date</th>
+          <th>Bus Number</th>
+          <th>Bus Route No</th>
+          <th>Bus Route Name</th>
+          <th>Total Strength</th>
+          <th>Total Present Count</th>
+          <th>Total Absent Count</th>
+        </tr>
         ${rows.join('') || '<tr><td colspan="8" class="empty">No data found.</td></tr>'}
       </table></div>`;
   } else {
@@ -1570,61 +1695,107 @@ function renderDaily() {
           <td><code>${esc(s.id)}</code></td>
           <td><b>${esc(s.name)}</b></td>
           <td>${esc(s.stop)}</td>
-          <td><span class="pill holiday-pill">HOLIDAY</span></td>
+          <td colspan="${periodFilter === 'ALL' ? 2 : 1}"><span class="pill holiday-pill">HOLIDAY</span></td>
           <td class="no-print"><button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button></td>
         </tr>`;
       }
-      const rec = db.studentAttendance.find(x => x.studentId === s.id && x.date === targetDate);
-      const st = rec?.status || 'Present';
-      if (st === 'Present') pCount++; else aCount++;
+
+      const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === targetDate && (x.period || 'FN') === 'FN');
+      const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === targetDate && (x.period || 'FN') === 'AN');
+      const fnSt = fnRec?.status || '-';
+      const anSt = anRec?.status || '-';
+
+      if (periodFilter === 'FN') {
+        if (fnSt === 'Present') pCount++; else if (fnSt === 'Absent') aCount++;
+      } else if (periodFilter === 'AN') {
+        if (anSt === 'Present') pCount++; else if (anSt === 'Absent') aCount++;
+      } else {
+        if (fnSt === 'Present') pCount++; else if (fnSt === 'Absent') aCount++;
+        if (anSt === 'Present') pCount++; else if (anSt === 'Absent') aCount++;
+      }
+
+      const fnBadge = fnSt === '-' ? '<span class="muted">-</span>' : `<span class="pill ${fnSt === 'Present' ? 'present' : 'absent'}">FN: ${esc(fnSt)}</span>`;
+      const anBadge = anSt === '-' ? '<span class="muted">-</span>' : `<span class="pill ${anSt === 'Present' ? 'present' : 'absent'}">AN: ${esc(anSt)}</span>`;
+
+      if (periodFilter === 'FN') {
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><code>${esc(s.id)}</code></td>
+          <td><b>${esc(s.name)}</b></td>
+          <td>${esc(s.stop)}</td>
+          <td>${fnBadge}</td>
+          <td class="no-print"><button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button></td>
+        </tr>`;
+      }
+      if (periodFilter === 'AN') {
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><code>${esc(s.id)}</code></td>
+          <td><b>${esc(s.name)}</b></td>
+          <td>${esc(s.stop)}</td>
+          <td>${anBadge}</td>
+          <td class="no-print"><button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button></td>
+        </tr>`;
+      }
 
       return `<tr>
         <td>${idx + 1}</td>
         <td><code>${esc(s.id)}</code></td>
         <td><b>${esc(s.name)}</b></td>
         <td>${esc(s.stop)}</td>
-        <td><span class="pill ${st === 'Present' ? 'present' : 'absent'}">${esc(st)}</span></td>
-        <td class="no-print">
-          <div class="actions">
-            <button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button>
-            <button class="secondary sm" onclick="toggleStudentDailyStatus('${s.id}','${busFilter}','${targetDate}')">Edit</button>
-          </div>
-        </td>
+        <td>${fnBadge}</td>
+        <td>${anBadge}</td>
+        <td class="no-print"><button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button></td>
       </tr>`;
     }).join('');
 
+    const busSheetCols = periodFilter === 'ALL'
+      ? `<tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>FN (Morning)</th><th>AN (Evening)</th><th class="no-print">Actions</th></tr>`
+      : `<tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>${periodFilter === 'FN' ? 'FN (Morning)' : 'AN (Evening)'} (${esc(targetDate)})</th><th class="no-print">Actions</th></tr>`;
+
     area.innerHTML = `
-      <div class="print-title"><h2>Daily Bus Attendance Sheet — ${esc(bus?.name)}</h2><p>Date: ${esc(targetDate)}</p></div>
+      <div class="print-title"><h2>KIT Transports — Daily Bus Attendance Sheet</h2><p>Bus: ${esc(bus?.name)} (${esc(bus?.routeNo || '')}) — ${esc(bus?.route || '')} | Date: ${esc(targetDate)} | Strength: ${students.length} | Present: ${pCount} | Absent: ${aCount}</p></div>
       ${hol ? `<div class="notice holiday">🏖️ <b>Campus Holiday (${esc(targetDate)}):</b> ${esc(hol.reason)}</div>` : ''}
-      <div class="grid">
+      <div class="grid stat-grid-screen">
         <div class="stat"><b>${hol ? 'HOLIDAY' : pCount}</b><span>Total Present Count</span></div>
         <div class="stat"><b>${hol ? 'HOLIDAY' : aCount}</b><span>Total Absent Count</span></div>
         <div class="stat"><b>${students.length}</b><span>Total Bus Strength</span></div>
-      </div><br>
+      </div><br class="no-print">
       <div class="table-wrap"><table>
-        <tr>
-          <th>S.No</th>
-          <th>Student ID</th>
-          <th>Student Name</th>
-          <th>Boarding Point</th>
-          <th>Morning Status (${esc(targetDate)})</th>
-          <th class="no-print">Actions</th>
-        </tr>
-        ${stuRows || '<tr><td colspan="6" class="empty">No students registered for this bus.</td></tr>'}
+        ${busSheetCols}
+        ${stuRows || '<tr><td colspan="7" class="empty">No students registered for this bus.</td></tr>'}
       </table></div>`;
   }
 }
 
-async function toggleStudentDailyStatus(stuId, busId, date) {
-  if (isHoliday(date)) return alert('Cannot edit attendance on a marked Campus Holiday.');
-  let rec = db.studentAttendance.find(x => x.studentId === stuId && x.date === date);
-  if (rec) {
-    rec.status = rec.status === 'Present' ? 'Absent' : 'Present';
-  } else {
-    db.studentAttendance.push({ id: 'SA_' + Date.now(), date, busId, studentId: stuId, status: 'Absent' });
-  }
-  await persistDB();
-  renderDaily();
+// ============================================================================
+// MONTHLY REPORTS RENDERING (PERCENTAGE-ONLY VIEW FOR ALL BUSES & SINGLE BUS)
+// ============================================================================
+function computeBusMonthPercentages(busId, dayDates) {
+  const bStudents = db.students.filter(s => s.busId === busId);
+  let pEntries = 0, aEntries = 0;
+  dayDates.forEach(d => {
+    if (isHoliday(d)) return;
+    bStudents.forEach(s => {
+      const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && (x.period || 'FN') === 'FN');
+      const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && (x.period || 'FN') === 'AN');
+      if (fnRec?.status === 'Present') pEntries++;
+      else if (fnRec?.status === 'Absent') aEntries++;
+      if (anRec?.status === 'Present') pEntries++;
+      else if (anRec?.status === 'Absent') aEntries++;
+    });
+  });
+  const totalMarked = pEntries + aEntries;
+  const presentPct = totalMarked ? ((pEntries / totalMarked) * 100).toFixed(1) : '0.0';
+  const absentPct = totalMarked ? ((aEntries / totalMarked) * 100).toFixed(1) : '0.0';
+  return {
+    strength: bStudents.length,
+    pEntries,
+    aEntries,
+    totalMarked,
+    presentPct,
+    absentPct
+  };
 }
 
 function renderMonthly() {
@@ -1637,96 +1808,203 @@ function renderMonthly() {
   const dayDates = Array.from({ length: daysInMonth }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
 
   if (busFilter === 'all') {
-    let totP = 0, totA = 0;
+    let grandP = 0, grandA = 0;
     const rows = db.buses.map((b, idx) => {
-      const bStudents = db.students.filter(s => s.busId === b.id);
-      let p = 0, a = 0;
-      dayDates.forEach(d => {
-        if (isHoliday(d)) return;
-        bStudents.forEach(s => {
-          const rec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d);
-          if (rec?.status === 'Present') p++;
-          else if (rec?.status === 'Absent') a++;
-        });
-      });
-      totP += p; totA += a;
+      const stats = computeBusMonthPercentages(b.id, dayDates);
+      grandP += stats.pEntries;
+      grandA += stats.aEntries;
       return `<tr>
         <td>${idx + 1}</td>
         <td><b>${esc(b.name)}</b></td>
         <td><code>${esc(b.routeNo || b.id)}</code></td>
         <td>${esc(b.route || '-')}</td>
-        <td>${bStudents.length}</td>
-        <td><span class="pill present">${p}</span></td>
-        <td><span class="pill absent">${a}</span></td>
-        <td><b>${p + a}</b></td>
+        <td><b>${stats.strength}</b></td>
+        <td><span class="pill present">${stats.presentPct}%</span></td>
+        <td><span class="pill absent">${stats.absentPct}%</span></td>
       </tr>`;
     }).join('');
 
+    const grandMarked = grandP + grandA;
+    const overallPPct = grandMarked ? ((grandP / grandMarked) * 100).toFixed(1) + '%' : '0.0%';
+    const overallAPct = grandMarked ? ((grandA / grandMarked) * 100).toFixed(1) + '%' : '0.0%';
+
     area.innerHTML = `
-      <div class="print-title"><h2>Monthly Consolidated Bus Report — ${esc(month)}</h2></div>
-      <div class="grid">
+      <div class="print-title"><h2>KIT Transports — Monthly Bus Attendance Percentage Report</h2><p>Month: ${esc(month)} | Overall Present: ${overallPPct} | Overall Absent: ${overallAPct}</p></div>
+      <div class="grid stat-grid-screen">
         <div class="stat"><b>${db.buses.length}</b><span>Total Buses</span></div>
-        <div class="stat"><b>${totP}</b><span>Monthly Present Entries</span></div>
-        <div class="stat"><b>${totA}</b><span>Monthly Absent Entries</span></div>
-      </div><br>
+        <div class="stat"><b style="color:var(--green)">${overallPPct}</b><span>Overall Present %</span></div>
+        <div class="stat"><b style="color:var(--red)">${overallAPct}</b><span>Overall Absent %</span></div>
+      </div><br class="no-print">
       <div class="table-wrap"><table>
-        <tr><th>S.No</th><th>Bus Number</th><th>Bus Route No</th><th>Route</th><th>Strength</th><th>Present Count</th><th>Absent Count</th><th>Total</th></tr>
-        ${rows}
+        <tr>
+          <th>S.No</th>
+          <th>Bus Number</th>
+          <th>Bus Route No</th>
+          <th>Bus Route Name</th>
+          <th>Total Strength</th>
+          <th>Overall Present %</th>
+          <th>Overall Absent %</th>
+        </tr>
+        ${rows || '<tr><td colspan="7" class="empty">No buses registered.</td></tr>'}
       </table></div>`;
   } else {
     const bus = db.buses.find(b => b.id === busFilter);
     const students = db.students.filter(s => s.busId === busFilter);
-
-    let busMonthP = 0, busMonthA = 0;
-    const dayHeaders = dayDates.map((_, i) => `<th>${i + 1}</th>`).join('');
+    const busStats = computeBusMonthPercentages(busFilter, dayDates);
 
     const stuRows = students.map((s, idx) => {
       let stuP = 0, stuA = 0;
-      const cells = dayDates.map(d => {
-        if (isHoliday(d)) return `<td class="matrix-cell m-h" title="Holiday">H</td>`;
-        const rec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d);
-        if (rec?.status === 'Present') { stuP++; busMonthP++; return `<td class="matrix-cell m-p">P</td>`; }
-        if (rec?.status === 'Absent') { stuA++; busMonthA++; return `<td class="matrix-cell m-a">A</td>`; }
-        return `<td class="matrix-cell muted">-</td>`;
-      }).join('');
+      dayDates.forEach(d => {
+        if (isHoliday(d)) return;
+        const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && (x.period || 'FN') === 'FN');
+        const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && (x.period || 'FN') === 'AN');
+        if (fnRec?.status === 'Present') stuP++; else if (fnRec?.status === 'Absent') stuA++;
+        if (anRec?.status === 'Present') stuP++; else if (anRec?.status === 'Absent') stuA++;
+      });
+      const mTotal = stuP + stuA;
+      const pPct = mTotal ? ((stuP / mTotal) * 100).toFixed(1) + '%' : '0.0%';
+      const aPct = mTotal ? ((stuA / mTotal) * 100).toFixed(1) + '%' : '0.0%';
 
       return `<tr>
         <td>${idx + 1}</td>
-        <td><code>${esc(s.id)}</code></td>
-        <td style="white-space:nowrap"><b>${esc(s.name)}</b></td>
-        <td style="white-space:nowrap">${esc(s.stop)}</td>
-        ${cells}
-        <td><span class="pill present">${stuP}</span></td>
-        <td><span class="pill absent">${stuA}</span></td>
-        <td><b>${stuP + stuA}</b></td>
+        <td><code><b>${esc(s.id)}</b></code></td>
+        <td><b>${esc(s.name)}</b></td>
+        <td>${esc(s.year || '-')}</td>
+        <td>${esc(s.stop)}</td>
+        <td><span class="pill present">${pPct}</span></td>
+        <td><span class="pill absent">${aPct}</span></td>
       </tr>`;
     }).join('');
 
     area.innerHTML = `
-      <div class="print-title"><h2>Monthly Bus Attendance Sheet — ${esc(bus?.name)} (${esc(month)})</h2></div>
-      <div class="grid">
-        <div class="stat"><b>${students.length}</b><span>Total Students</span></div>
-        <div class="stat"><b>${busMonthP}</b><span>Present Count</span></div>
-        <div class="stat"><b>${busMonthA}</b><span>Absent Count</span></div>
-        <div class="stat"><b>${busMonthP + busMonthA}</b><span>Total Count</span></div>
-      </div><br>
-      <p class="muted">Legend: <b>P</b> = Present &nbsp;|&nbsp; <b>A</b> = Absent &nbsp;|&nbsp; <b>H</b> = Campus Holiday</p>
+      <div class="print-title"><h2>KIT Transports — Monthly Student Attendance Percentage Report</h2><p>Bus: ${esc(bus?.name)} (Route ${esc(bus?.routeNo || '')} — ${esc(bus?.route || '')}) | Month: ${esc(month)} | Present: ${busStats.presentPct}% | Absent: ${busStats.absentPct}%</p></div>
+      <div class="grid stat-grid-screen">
+        <div class="stat"><b>${students.length}</b><span>Total Bus Strength</span></div>
+        <div class="stat"><b style="color:var(--green)">${busStats.presentPct}%</b><span>Bus Present %</span></div>
+        <div class="stat"><b style="color:var(--red)">${busStats.absentPct}%</b><span>Bus Absent %</span></div>
+      </div><br class="no-print">
       <div class="table-wrap"><table>
         <tr>
           <th>S.No</th>
           <th>Student ID</th>
           <th>Student Name</th>
+          <th>Year</th>
           <th>Boarding Point</th>
-          ${dayHeaders}
-          <th>Present</th>
-          <th>Absent</th>
-          <th>Total</th>
+          <th>Present %</th>
+          <th>Absent %</th>
         </tr>
-        ${stuRows || `<tr><td colspan="${daysInMonth + 7}" class="empty">No students registered for this bus.</td></tr>`}
+        ${stuRows || '<tr><td colspan="7" class="empty">No students registered for this bus.</td></tr>'}
       </table></div>`;
   }
 }
 
+// ============================================================================
+// EXCEL (.XLSX) EXPORTS & CLEAN A4 PRINT WITHOUT RELOADING / REDIRECTING
+// ============================================================================
+function exportDailyExcelAdmin() {
+  const targetDate = document.getElementById('dailyFromDate').value || todayStr();
+  const busFilter = document.getElementById('dailyBus').value || 'all';
+  const targetBuses = busFilter === 'all' ? db.buses : db.buses.filter(b => b.id === busFilter);
+  if (!targetBuses.length) return alert('No buses available.');
+
+  const rows = targetBuses.map((b, idx) => {
+    const bStudents = db.students.filter(s => s.busId === b.id);
+    const bStuIds = bStudents.map(s => s.id);
+    const hol = isHoliday(targetDate);
+    if (hol) {
+      return {
+        'S.No': idx + 1,
+        'Date': targetDate,
+        'Bus Number': b.name,
+        'Bus Route No': b.routeNo || b.id,
+        'Bus Route Name': b.route || '-',
+        'Total Strength': bStudents.length,
+        'Total Present Count': 'HOLIDAY',
+        'Total Absent Count': 'HOLIDAY'
+      };
+    }
+    const fn = countPeriodAttendance(bStuIds, targetDate, 'FN');
+    const an = countPeriodAttendance(bStuIds, targetDate, 'AN');
+    return {
+      'S.No': idx + 1,
+      'Date': targetDate,
+      'Bus Number': b.name,
+      'Bus Route No': b.routeNo || b.id,
+      'Bus Route Name': b.route || '-',
+      'Total Strength': bStudents.length,
+      'Total Present Count': `FN: ${fn.p} | AN: ${an.p}`,
+      'Total Absent Count': `FN: ${fn.a} | AN: ${an.a}`
+    };
+  });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Daily_Report');
+  XLSX.writeFile(wb, `KIT_Daily_Bus_Report_${targetDate}.xlsx`);
+}
+
+function exportMonthlyExcelAdmin() {
+  const month = document.getElementById('monthPick').value || monthStr();
+  const busFilter = document.getElementById('monthlyBus').value || 'all';
+  const [yr, mo] = month.split('-').map(Number);
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const dayDates = Array.from({ length: daysInMonth }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
+
+  const wb = XLSX.utils.book_new();
+
+  if (busFilter === 'all') {
+    const rows = db.buses.map((b, idx) => {
+      const st = computeBusMonthPercentages(b.id, dayDates);
+      return {
+        'S.No': idx + 1,
+        'Bus Number': b.name,
+        'Bus Route No': b.routeNo || b.id,
+        'Bus Route Name': b.route || '-',
+        'Total Strength': st.strength,
+        'Overall Present %': st.presentPct + '%',
+        'Overall Absent %': st.absentPct + '%'
+      };
+    });
+    const ws = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Monthly_All_Buses');
+  } else {
+    const bus = db.buses.find(b => b.id === busFilter);
+    const students = db.students.filter(s => s.busId === busFilter);
+    const rows = students.map((s, idx) => {
+      let stuP = 0, stuA = 0;
+      dayDates.forEach(d => {
+        if (isHoliday(d)) return;
+        const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && (x.period || 'FN') === 'FN');
+        const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && (x.period || 'FN') === 'AN');
+        if (fnRec?.status === 'Present') stuP++; else if (fnRec?.status === 'Absent') stuA++;
+        if (anRec?.status === 'Present') stuP++; else if (anRec?.status === 'Absent') stuA++;
+      });
+      const mTot = stuP + stuA;
+      return {
+        'S.No': idx + 1,
+        'Student ID': s.id,
+        'Student Name': s.name,
+        'Year': s.year || '-',
+        'Boarding Point': s.stop,
+        'Present %': (mTot ? ((stuP / mTot) * 100).toFixed(1) : '0.0') + '%',
+        'Absent %': (mTot ? ((stuA / mTot) * 100).toFixed(1) : '0.0') + '%'
+      };
+    });
+    const ws = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, (bus?.routeNo || 'Bus').slice(0, 28));
+  }
+
+  XLSX.writeFile(wb, `KIT_Monthly_Percentage_Report_${month}.xlsx`);
+}
+
+function printSection(sectionId) {
+  // Print directly using @media print without calling location.reload() so user stays on their exact tab!
+  window.print();
+}
+
+// ============================================================================
+// HOLIDAYS & MODALS
+// ============================================================================
 async function addHoliday() {
   const date = document.getElementById('holidayDate').value;
   const reason = document.getElementById('holidayReason').value.trim() || 'Campus Holiday';
@@ -1737,7 +2015,7 @@ async function addHoliday() {
   db.holidays.sort((a, b) => a.date.localeCompare(b.date));
   document.getElementById('holidayReason').value = '';
   await persistDB();
-  refreshAll();
+  refreshAll(false);
   alert(`Date ${date} marked as Campus Holiday.`);
 }
 
@@ -1770,7 +2048,7 @@ async function editHoliday(id) {
   if (nextReason !== null && nextReason.trim()) {
     h.reason = nextReason.trim();
     await persistDB();
-    refreshAll();
+    refreshAll(false);
   }
 }
 
@@ -1778,7 +2056,7 @@ async function deleteHoliday(id) {
   if (!confirm('Remove this Campus Holiday?')) return;
   db.holidays = db.holidays.filter(h => h.id !== id);
   await persistDB();
-  refreshAll();
+  refreshAll(false);
 }
 
 function openModal(html) {
@@ -1790,17 +2068,8 @@ function closeModal() {
   document.getElementById('modalBackdrop').classList.add('hidden');
 }
 
-function printReport(id) {
-  const content = document.getElementById(id).innerHTML;
-  const old = document.body.innerHTML;
-  document.body.innerHTML = `<main>${content}</main>`;
-  window.print();
-  document.body.innerHTML = old;
-  location.reload();
-}
-
 // ============================================================================
-// AUTOMATED GOOGLE SHEETS & EMAIL REPORT CONTROLS
+// DAILY & MONTHLY AUTOMATED EMAIL REPORT CONTROLS
 // ============================================================================
 function updateAutoBadge() {
   const isOn = document.getElementById('autoReportEnabled')?.value === 'true';
@@ -1850,7 +2119,7 @@ async function saveAutoReportSettings() {
   await persistDB();
   updateAutoBadge();
   const fbEl = document.getElementById('autoReportFeedback');
-  fbEl.textContent = 'Saving settings to Cloud Firestore & Google Sheets...';
+  fbEl.textContent = 'Saving Daily Auto-Report settings...';
 
   if (webhookUrl) {
     try {
@@ -1860,12 +2129,10 @@ async function saveAutoReportSettings() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'saveConfig', config: db.autoReportConfig })
       });
-      fbEl.textContent = `✅ Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
+      fbEl.textContent = `✅ Daily Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
     } catch (e) {
-      fbEl.textContent = 'Saved in Firestore. Check Apps Script Web App URL if Google Sheet sync failed.';
+      fbEl.textContent = 'Saved in Firestore.';
     }
-  } else {
-    fbEl.textContent = '✅ Settings saved in Firestore. Paste your Apps Script Web App URL to activate automatic email sending.';
   }
 }
 
@@ -1876,17 +2143,13 @@ async function triggerGenerateReportNow() {
   const dailySelectedBus = document.getElementById('dailyBus').value;
   const busId = dailySelectedBus !== 'all' ? dailySelectedBus : (document.getElementById('autoReportScope').value || 'all');
 
-  if (!recipientEmail) {
-    return alert('Please enter the Recipient Email ID.');
-  }
-  if (!webhookUrl) {
-    return alert('Please paste the deployed Google Apps Script Web App URL first.');
-  }
+  if (!recipientEmail) return alert('Please enter the Recipient Email ID.');
+  if (!webhookUrl) return alert('Please paste the deployed Google Apps Script Web App URL first.');
 
   const btn = document.getElementById('btnGenerateNow');
   const fbEl = document.getElementById('autoReportFeedback');
   btn.disabled = true;
-  fbEl.textContent = '⏳ Generating report & sending email via Google Apps Script...';
+  fbEl.textContent = '⏳ Generating Daily Report (Excel + PDF) & sending email...';
 
   await persistDB();
   try {
@@ -1908,42 +2171,123 @@ async function triggerGenerateReportNow() {
         }
       })
     });
-    fbEl.textContent = `✅ Instant report triggered for ${targetDate} → Email sent to ${recipientEmail} (PDF + CSV attached & logged in Google Sheets).`;
-    alert(`Report generated & emailed to ${recipientEmail}!`);
+    fbEl.textContent = `✅ Daily Report emailed to ${recipientEmail} for ${targetDate} (PDF + Excel CSV attached).`;
+    alert(`Daily Report generated & emailed to ${recipientEmail}!`);
   } catch (err) {
-    fbEl.textContent = '❌ Failed to reach Apps Script Web App URL. Verify deployment permissions ("Anyone").';
+    fbEl.textContent = '❌ Failed to reach Apps Script Web App URL.';
   } finally {
     btn.disabled = false;
   }
 }
 
-function exportDailyCSVAdmin() {
-  const targetDate = document.getElementById('dailyFromDate').value || todayStr();
-  const busFilter = document.getElementById('dailyBus').value || 'all';
-  const targetBuses = busFilter === 'all' ? db.buses : db.buses.filter(b => b.id === busFilter);
-  if (!targetBuses.length) return alert('No buses available.');
+// MONTHLY AUTO-REPORT SETTINGS & INSTANT EMAIL
+function updateMonthlyAutoBadge() {
+  const isOn = document.getElementById('autoMonthlyEnabled')?.value === 'true';
+  const badge = document.getElementById('autoMonthlyStatusBadge');
+  if (!badge) return;
+  badge.textContent = isOn ? 'MONTHLY AUTO REPORT: ON' : 'MONTHLY AUTO REPORT: OFF';
+  badge.className = 'pill ' + (isOn ? 'present' : 'absent');
+}
 
-  let csv = 'S.No,Date,Bus Number,Bus Route No,Bus Route Name,Total Strength,Total Present Count,Total Absent Count\n';
-  targetBuses.forEach((b, idx) => {
-    const bStudents = db.students.filter(s => s.busId === b.id);
-    const hol = isHoliday(targetDate);
-    if (hol) {
-      csv += `${idx + 1},${targetDate},"${b.name}","${b.routeNo || b.id}","${b.route || '-'}",${bStudents.length},HOLIDAY,HOLIDAY\n`;
-    } else {
-      let p = 0, a = 0;
-      bStudents.forEach(s => {
-        const rec = db.studentAttendance.find(x => x.studentId === s.id && x.date === targetDate);
-        if (rec?.status === 'Absent') a++;
-        else if (rec?.status === 'Present') p++;
+function loadMonthlyAutoFields() {
+  const cfg = db.monthlyAutoConfig || {};
+  const enEl = document.getElementById('autoMonthlyEnabled');
+  const timeEl = document.getElementById('autoMonthlyTime');
+  const emailEl = document.getElementById('autoMonthlyEmail');
+  const scopeEl = document.getElementById('autoMonthlyScope');
+  if (!enEl) return;
+
+  if (document.activeElement !== enEl) enEl.value = String(cfg.enabled === true || cfg.enabled === 'true');
+  if (document.activeElement !== timeEl && cfg.reportTime) timeEl.value = cfg.reportTime;
+  if (document.activeElement !== emailEl) {
+    emailEl.value = cfg.recipientEmail || db.autoReportConfig?.recipientEmail || '';
+  }
+  if (document.activeElement !== scopeEl && cfg.busId && [...scopeEl.options].some(o => o.value === cfg.busId)) scopeEl.value = cfg.busId;
+  updateMonthlyAutoBadge();
+}
+
+async function saveMonthlyAutoSettings() {
+  const enabled = document.getElementById('autoMonthlyEnabled').value === 'true';
+  const reportTime = document.getElementById('autoMonthlyTime').value || '17:00';
+  const recipientEmail = document.getElementById('autoMonthlyEmail').value.trim();
+  const busId = document.getElementById('autoMonthlyScope').value || 'all';
+  const webhookUrl = document.getElementById('appsScriptWebhookUrl')?.value.trim() || db.autoReportConfig?.webhookUrl || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
+
+  if (enabled && !recipientEmail) {
+    return alert('Please enter the Recipient Email ID before enabling Monthly Auto Report.');
+  }
+
+  db.monthlyAutoConfig = {
+    enabled,
+    reportTime,
+    recipientEmail,
+    busId,
+    webhookUrl,
+    updatedAt: new Date().toISOString()
+  };
+
+  await persistDB();
+  updateMonthlyAutoBadge();
+  const fbEl = document.getElementById('autoMonthlyFeedback');
+  fbEl.textContent = 'Saving Monthly Auto-Report settings...';
+
+  if (webhookUrl) {
+    try {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'saveMonthlyConfig', monthlyConfig: db.monthlyAutoConfig })
       });
-      csv += `${idx + 1},${targetDate},"${b.name}","${b.routeNo || b.id}","${b.route || '-'}",${bStudents.length},${p},${a}\n`;
+      fbEl.textContent = `✅ Monthly Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
+    } catch (e) {
+      fbEl.textContent = 'Saved in Firestore.';
     }
-  });
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `KIT_Daily_Bus_Report_${targetDate}.csv`;
-  a.click();
+  }
+}
+
+async function triggerGenerateMonthlyNow() {
+  const webhookUrl = document.getElementById('appsScriptWebhookUrl')?.value.trim() || db.autoReportConfig?.webhookUrl || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
+  const recipientEmail = document.getElementById('autoMonthlyEmail').value.trim() || db.monthlyAutoConfig?.recipientEmail || db.autoReportConfig?.recipientEmail;
+  const targetMonth = document.getElementById('monthPick').value || monthStr();
+  const selectedBus = document.getElementById('monthlyBus').value;
+  const busId = selectedBus !== 'all' ? selectedBus : (document.getElementById('autoMonthlyScope').value || 'all');
+
+  if (!recipientEmail) return alert('Please enter the Recipient Email ID.');
+  if (!webhookUrl) return alert('Please verify the Google Apps Script Web App URL.');
+
+  const btn = document.getElementById('btnGenerateMonthlyNow');
+  const fbEl = document.getElementById('autoMonthlyFeedback');
+  btn.disabled = true;
+  fbEl.textContent = '⏳ Generating Monthly Percentage Report (Excel + PDF) & sending email...';
+
+  await persistDB();
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'generateMonthlyNow',
+        month: targetMonth,
+        busId,
+        recipientEmail,
+        monthlyConfig: {
+          enabled: document.getElementById('autoMonthlyEnabled').value === 'true',
+          reportTime: document.getElementById('autoMonthlyTime').value || '17:00',
+          recipientEmail,
+          busId: document.getElementById('autoMonthlyScope').value || 'all',
+          webhookUrl
+        }
+      })
+    });
+    fbEl.textContent = `✅ Monthly Percentage Report emailed to ${recipientEmail} for ${targetMonth} (PDF + Excel CSV attached & logged in Google Sheets).`;
+    alert(`Monthly Report (Excel + PDF) generated & emailed to ${recipientEmail}!`);
+  } catch (err) {
+    fbEl.textContent = '❌ Failed to reach Apps Script Web App URL.';
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 initData();
