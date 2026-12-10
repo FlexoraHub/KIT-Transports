@@ -392,6 +392,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <div class="row">
    <h2>Bus Details & Lock Record</h2>
    <div class="actions no-print">
+    <button class="secondary" onclick="openEditBusDetailsModal()">✏️ Edit Bus Details</button>
     <button onclick="printBusDetailsPDF()">🖨 Export / Print PDF</button>
    </div>
   </div>
@@ -403,7 +404,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
  <div class="modal" id="modalContent"></div>
 </div>
 
-<footer>Powered by <strong>RRS Flexor HUB</strong></footer>
+<footer>Powered by <strong>RRS FlexoraHUB</strong> | OneHUB Many Solutions</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -450,7 +451,9 @@ let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
   driverAttendance: [],
   studentAttendance: [],
   lockedSubmissions: [],
-  holidays: []
+  holidays: [],
+  auditLogs: [],
+  attendanceWindowConfig: {}
 };
 
 function getBusNumberToken(busObj, fallbackBusId) {
@@ -544,6 +547,42 @@ async function persistDB() {
   } catch (e) {
     console.error('Firestore sync error:', e);
   }
+}
+
+
+async function logAuditChange(actionType, detailText) {
+  if (!db.auditLogs) db.auditLogs = [];
+  const busObj = db.buses.find(b => b.id === activeBusId);
+  db.auditLogs.unshift({
+    id: 'AUD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+    isoTime: new Date().toISOString(),
+    user: session.name || 'Bus Incharge',
+    username: session.id || '',
+    role: 'incharge',
+    busId: activeBusId,
+    busName: busObj?.name || session.busName || activeBusId,
+    action: actionType,
+    details: detailText
+  });
+  if (db.auditLogs.length > 200) db.auditLogs = db.auditLogs.slice(0, 200);
+  await persistDB();
+}
+
+function getAttendanceWindowStatus(period) {
+  const cfg = db.attendanceWindowConfig || {};
+  if (!cfg.enforceWindow) return { allowed: true, message: '' };
+  const now = new Date();
+  const hhmm = now.toTimeString().slice(0, 5);
+  const start = period === 'AN' ? (cfg.anStart || '14:00') : (cfg.fnStart || '07:00');
+  const end = period === 'AN' ? (cfg.anEnd || '18:30') : (cfg.fnEnd || '10:30');
+  if (hhmm < start || hhmm > end) {
+    return {
+      allowed: false,
+      message: `⏰ Attendance window for ${period} is set from ${start} to ${end} (Current time: ${hhmm}).`
+    };
+  }
+  return { allowed: true, message: '' };
 }
 
 let activeBusId = session.busId || '';
@@ -656,12 +695,22 @@ function renderMarkAttendance() {
     btnAllP.disabled = true;
     btnAllA.disabled = true;
   } else {
-    pillEl.innerHTML = `<span class="pill present">${esc(period)} OPEN</span>`;
-    alertEl.className = 'notice';
-    alertEl.innerHTML = `<b>${esc(periodText)}:</b> Mark <b>Present</b> or <b>Absent</b> for each student (${students.length} students), then click <b>Final Submit & Lock Attendance</b>.`;
-    submitBtn.disabled = !students.length;
-    btnAllP.disabled = !students.length;
-    btnAllA.disabled = !students.length;
+    const winCheck = getAttendanceWindowStatus(period);
+    if (!winCheck.allowed) {
+      pillEl.innerHTML = `<span class="pill holiday-pill">⏰ WINDOW CLOSED</span>`;
+      alertEl.className = 'notice warn';
+      alertEl.innerHTML = `<b>${esc(periodText)}:</b> ${esc(winCheck.message)}`;
+      submitBtn.disabled = true;
+      btnAllP.disabled = true;
+      btnAllA.disabled = true;
+    } else {
+      pillEl.innerHTML = `<span class="pill present">${esc(period)} OPEN</span>`;
+      alertEl.className = 'notice';
+      alertEl.innerHTML = `<b>${esc(periodText)}:</b> Mark <b>Present</b> or <b>Absent</b> for each student (${students.length} students), then click <b>Final Submit & Lock Attendance</b>.`;
+      submitBtn.disabled = !students.length;
+      btnAllP.disabled = !students.length;
+      btnAllA.disabled = !students.length;
+    }
   }
 
   if (!students.length) {
@@ -731,6 +780,8 @@ function updateLivePreview() {
 function openConfirmSubmitModal() {
   const date = document.getElementById('attDate').value || todayStr();
   const period = document.getElementById('attPeriod')?.value || 'FN';
+  const winCheck = getAttendanceWindowStatus(period);
+  if (!winCheck.allowed) return alert(winCheck.message);
   if (isHoliday(date)) return alert('Cannot submit attendance on a Campus Holiday.');
   if (getLockRecord(date, activeBusId, period)) return alert(`${period} attendance is already submitted and locked for this date.`);
 
@@ -1265,10 +1316,10 @@ async function saveIncBulkStudents() {
 
   const count = incBulkDraft.length;
   clearIncBulkPreview();
-  await persistDB();
   updateBusContextUI();
   renderStudentsRoster();
   renderMarkAttendance();
+  await logAuditChange('Bulk Students Imported', `Imported ${count} students into ${activeBusId}`);
   alert(`✅ ${count} students imported into your bus roster & attendance list!`);
 }
 
@@ -1300,6 +1351,7 @@ async function addStudentToBus() {
   await persistDB();
   renderStudentsRoster();
   renderMarkAttendance();
+  await logAuditChange('Student Added', `Added student ${name} (${id}) at stop ${stop}`);
   alert(`Student added with ID: ${id}`);
 }
 
@@ -1410,14 +1462,16 @@ async function saveStudentEdit(stuId) {
   renderMarkAttendance();
   renderDailyReport();
   renderMonthlySummary();
+  await logAuditChange('Student Edited', `Updated student ${s.name} (${stuId}) — Stop: ${stop}`);
   alert('Student details updated.');
 }
 
 async function deleteStudentFromBus(stuId) {
   if (!confirm('Remove this student from the bus roster?')) return;
+  const removedStu = db.students.find(s => s.id === stuId);
   db.students = db.students.filter(s => s.id !== stuId);
   db.studentAttendance = db.studentAttendance.filter(a => a.studentId !== stuId);
-  await persistDB();
+  await logAuditChange('Student Removed', `Removed student ${removedStu?.name || stuId} (${stuId})`);
   updateBusContextUI();
   renderStudentsRoster();
   renderMarkAttendance();
@@ -1441,6 +1495,90 @@ function printReport(id) {
 function printBusDetailsPDF() {
   renderBusDetails();
   window.print();
+}
+
+
+function openEditBusDetailsModal() {
+  const bus = db.buses.find(b => b.id === activeBusId) || { id: activeBusId, name: '', routeNo: '', route: '', incharge: '' };
+  const drivers = db.drivers.filter(d => d.busId === activeBusId);
+  const currentDriverName = drivers.map(d => d.name).join(', ');
+
+  openModal(`
+    <div class="row">
+      <h2>Edit Bus Details — ${esc(bus.name || activeBusId)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Cancel</button>
+    </div>
+    <p class="muted">Changes made here sync to Admin Panel ("Manage Buses") with a timestamp.</p>
+    <label>Bus Number / Name</label>
+    <input id="incEditBusName" value="${esc(bus.name || '')}">
+    <label>Route Number</label>
+    <input id="incEditRouteNo" value="${esc(bus.routeNo || '')}">
+    <label>Route Name</label>
+    <input id="incEditRouteName" value="${esc(bus.route || '')}">
+    <label>Assigned Bus Incharge Name</label>
+    <input id="incEditInchargeName" value="${esc(bus.incharge || session.name || '')}">
+    <label>Driver Name(s) (Comma separated if multiple)</label>
+    <input id="incEditDriverNames" value="${esc(currentDriverName)}" placeholder="e.g. Murugan">
+    <div class="actions" style="margin-top:14px">
+      <button class="success" onclick="saveInchargeBusDetails()">💾 Save & Sync to Admin</button>
+    </div>
+  `);
+}
+
+async function saveInchargeBusDetails() {
+  let bus = db.buses.find(b => b.id === activeBusId);
+  if (!bus) {
+    bus = { id: activeBusId, name: activeBusId, routeNo: '', route: '', incharge: session.name || '' };
+    db.buses.push(bus);
+  }
+
+  const newName = document.getElementById('incEditBusName').value.trim() || bus.name;
+  const newRouteNo = document.getElementById('incEditRouteNo').value.trim() || bus.routeNo;
+  const newRoute = document.getElementById('incEditRouteName').value.trim();
+  const newIncharge = document.getElementById('incEditInchargeName').value.trim() || bus.incharge;
+  const drvRaw = document.getElementById('incEditDriverNames').value.trim();
+
+  const changes = [];
+  if (bus.name !== newName) changes.push(`Bus Number: "${bus.name}" → "${newName}"`);
+  if ((bus.routeNo || '') !== newRouteNo) changes.push(`Route No: "${bus.routeNo || '-'}" → "${newRouteNo}"`);
+  if ((bus.route || '') !== newRoute) changes.push(`Route Name: "${bus.route || '-'}" → "${newRoute}"`);
+  if ((bus.incharge || '') !== newIncharge) changes.push(`Incharge Name: "${bus.incharge || '-'}" → "${newIncharge}"`);
+
+  bus.name = newName;
+  bus.routeNo = newRouteNo;
+  bus.route = newRoute;
+  bus.incharge = newIncharge;
+
+  const usr = db.users.find(u => u.busId === activeBusId && u.role === 'incharge');
+  if (usr) {
+    usr.name = newIncharge;
+    try {
+      await fbDb.collection('inchargeAccounts').doc(String(usr.id).toLowerCase()).set({
+        name: newIncharge,
+        busName: newName
+      }, { merge: true });
+    } catch (e) {}
+  }
+
+  db.drivers = db.drivers.filter(d => d.busId !== activeBusId);
+  if (drvRaw) {
+    drvRaw.split(',').map(x => x.trim()).filter(Boolean).forEach((dName, idx) => {
+      db.drivers.push({ id: 'DRV_' + Date.now() + '_' + idx, busId: activeBusId, name: dName });
+    });
+    changes.push(`Drivers updated: ${drvRaw}`);
+  } else {
+    changes.push('Drivers cleared');
+  }
+
+  session.name = newIncharge;
+  session.busName = newName;
+  sessionStorage.setItem('busSession', JSON.stringify(session));
+
+  closeModal();
+  updateBusContextUI();
+  renderBusDetails();
+  await logAuditChange('Bus Details Edited', changes.join(' | ') || 'Updated bus record');
+  alert('✅ Bus details updated & synced to Admin Panel!');
 }
 
 function renderBusDetails() {
@@ -1485,7 +1623,7 @@ function renderBusDetails() {
         <tr><td><b>Locked Attendance Sessions</b></td><td>${locks.length} Locked Submissions</td></tr>
       </table></div>
 
-      <p class="muted" style="margin:14px 0 0">Lock Stamp: System ID <code>${esc(bus.id)}</code> • Incharge: <b>${esc(session.name || bus.incharge || '-')}</b> • Powered by RRS Flexor HUB</p>
+      <p class="muted" style="margin:14px 0 0">Lock Stamp: System ID <code>${esc(bus.id)}</code> • Incharge: <b>${esc(session.name || bus.incharge || '-')}</b> • Powered by RRS FlexoraHUB | OneHUB Many Solutions</p>
     </div>
   `;
 }
