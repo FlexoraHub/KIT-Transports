@@ -848,7 +848,10 @@ function renderMarkAttendance() {
     } else {
       pillEl.innerHTML = `<span class="pill present">${esc(period)} OPEN</span>`;
       alertEl.className = 'notice';
-      alertEl.innerHTML = `<b>${esc(periodText)}:</b> Mark <b>Present</b> or <b>Absent</b> for each student (${students.length} students), then click <b>Final Submit & Lock Attendance</b>.`;
+      const fnSyncedNote = (period === 'AN' && !hasSavedForPeriod && fnRecordsForDay.length)
+        ? ' <span class="pill locked-pill">AUTO-SYNCED FROM FN</span>'
+        : '';
+      alertEl.innerHTML = `<b>${esc(periodText)}:</b>${fnSyncedNote} Mark <b>Present</b> or <b>Absent</b> for each student (${students.length} students), then click <b>Final Submit & Lock Attendance</b>.`;
       submitBtn.disabled = !students.length;
       btnAllP.disabled = !students.length;
       btnAllA.disabled = !students.length;
@@ -862,9 +865,23 @@ function renderMarkAttendance() {
   }
 
   draftMarks = {};
+  const hasSavedForPeriod = db.studentAttendance.some(
+    a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === period
+  );
+  const fnRecordsForDay = (period === 'AN' && !hasSavedForPeriod)
+    ? db.studentAttendance.filter(a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === 'FN')
+    : [];
+
   students.forEach(s => {
     const rec = db.studentAttendance.find(a => a.studentId === s.id && a.date === date && a.busId === activeBusId && (a.period || 'FN') === period);
-    draftMarks[s.id] = rec?.status || 'Present';
+    if (rec?.status) {
+      draftMarks[s.id] = rec.status;
+    } else if (period === 'AN' && fnRecordsForDay.length) {
+      const fnRec = fnRecordsForDay.find(x => x.studentId === s.id);
+      draftMarks[s.id] = fnRec?.status || 'Present';
+    } else {
+      draftMarks[s.id] = 'Present';
+    }
   });
 
   wrap.innerHTML = `<div class="table-wrap"><table>
