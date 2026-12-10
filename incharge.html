@@ -80,102 +80,7 @@ button.danger{background:#b93838;color:white}
 button.success{background:linear-gradient(135deg,#16845b,#0f6343);color:white}
 button.sm{padding:6px 10px;font-size:11px;border-radius:8px}
 button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-
-.app-shell{
-  display:flex;
-  min-height:calc(100vh - 96px);
-  position:relative;
-}
-aside.sidebar{
-  width:255px;
-  flex:0 0 255px;
-  background:linear-gradient(180deg,#eef4fb 0%,#e7eff9 100%);
-  border-right:1px solid #d5e0ee;
-  padding:14px 10px;
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-}
-.side-item{
-  width:100%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:12px 14px;
-  border-radius:10px;
-  border:0;
-  background:transparent;
-  color:#172238;
-  font-weight:700;
-  font-size:13.5px;
-  cursor:pointer;
-  box-shadow:none;
-  text-align:left;
-}
-.side-item:hover{
-  background:rgba(40,101,166,.08);
-  transform:none;
-  box-shadow:none;
-}
-.side-item.active{
-  background:#dce9f8;
-  color:#174A83;
-  font-weight:850;
-}
-.side-left{
-  display:flex;
-  align-items:center;
-  gap:11px;
-}
-.side-ico{
-  color:#2865A6;
-  font-size:15px;
-  width:20px;
-  text-align:center;
-  flex:0 0 20px;
-}
-.side-chev{
-  color:#47566e;
-  font-size:14px;
-  font-weight:700;
-}
-.mobile-nav-toggle{
-  display:none;
-  align-items:center;
-  gap:8px;
-  padding:8px 12px;
-  font-size:12px;
-}
-.app-content{
-  flex:1;
-  min-width:0;
-  max-width:1260px;
-  margin:22px auto;
-  padding:0 18px;
-}
-@media(max-width:860px){
-  .mobile-nav-toggle{display:inline-flex}
-  aside.sidebar{
-    position:fixed;
-    top:0;left:0;bottom:0;
-    z-index:950;
-    width:265px;
-    transform:translateX(-100%);
-    transition:transform .22s ease;
-    box-shadow:8px 0 28px rgba(16,27,53,.22);
-  }
-  aside.sidebar.open{transform:translateX(0)}
-  .side-backdrop{
-    position:fixed;inset:0;background:rgba(16,27,53,.4);z-index:940;
-  }
-}
-@media print{
-  aside.sidebar,.side-backdrop,.mobile-nav-toggle{display:none!important}
-  .app-shell{display:block}
-  .app-content{max-width:none;margin:0;padding:0}
-}
-
+main{max-width:1280px;margin:28px auto;padding:0 18px}
 .panel{
   background:rgba(255,255,255,.96);
   border:1px solid rgba(220,227,238,.95);
@@ -272,7 +177,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   #headerUser{width:100%;justify-content:space-between}
 }
 @media print{
-  header,aside.sidebar,.side-backdrop,.mobile-nav-toggle,.no-print,.tabs,footer,.modal-backdrop{display:none!important}
+  header,.no-print,.tabs,footer,.modal-backdrop{display:none!important}
   body{background:white}
   .panel{box-shadow:none;border:0;padding:0}
   main{max-width:none;margin:0;padding:0}
@@ -290,49 +195,31 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
  </div>
  <div id="headerUser">
-  <button type="button" class="secondary sm mobile-nav-toggle" onclick="toggleSidebar()">☰ Menu</button>
   <span id="who">Bus Incharge</span>
   <button class="secondary sm" onclick="logout()">Logout</button>
  </div>
 </header>
 
-<div id="sideBackdrop" class="side-backdrop hidden" onclick="toggleSidebar(false)"></div>
-<div class="app-shell">
- <aside id="adminSidebar" class="sidebar no-print">
-  <button type="button" class="side-item active" data-tab="mark" onclick="showTab('mark');toggleSidebar(false);">
-   <span class="side-left"><span class="side-ico">✅</span><span>Mark Attendance</span></span>
-   <span class="side-chev">›</span>
-  </button>
-  <button type="button" class="side-item" data-tab="daily" onclick="showTab('daily');toggleSidebar(false);">
-   <span class="side-left"><span class="side-ico">📋</span><span>Daily Report</span></span>
-   <span class="side-chev">›</span>
-  </button>
-  <button type="button" class="side-item" data-tab="monthly" onclick="showTab('monthly');toggleSidebar(false);">
-   <span class="side-left"><span class="side-ico">📊</span><span>Monthly Summary</span></span>
-   <span class="side-chev">›</span>
-  </button>
-  <button type="button" class="side-item" data-tab="students" onclick="showTab('students');toggleSidebar(false);">
-   <span class="side-left"><span class="side-ico">👥</span><span>Students</span></span>
-   <span class="side-chev">›</span>
-  </button>
-  <button type="button" class="side-item" data-tab="busDetails" onclick="showTab('busDetails');toggleSidebar(false);">
-   <span class="side-left"><span class="side-ico">🚌</span><span>Bus Details</span></span>
-   <span class="side-chev">›</span>
-  </button>
- </aside>
-
- <main class="app-content">
-  <div class="panel no-print" style="padding:14px 18px">
-   <div class="row">
-    <div>
-     <span class="muted">Assigned Bus:</span>
-     <b id="activeBusTitle" style="color:var(--navy);font-size:15px;margin-left:6px"></b>
-    </div>
-    <div class="actions">
-     <span class="muted" id="busSeriesHint"></span>
-    </div>
+<main>
+ <div class="panel no-print" style="padding:14px 18px">
+  <div class="row">
+   <div>
+    <span class="muted">Assigned Bus:</span>
+    <b id="activeBusTitle" style="color:var(--navy);font-size:15px;margin-left:6px"></b>
+   </div>
+   <div class="actions">
+    <span class="muted" id="busSeriesHint"></span>
    </div>
   </div>
+ </div>
+
+ <div id="inchargeTabs" class="tabs no-print">
+  <button class="active" data-tab="mark" onclick="showTab('mark')">Mark Student Attendance</button>
+  <button data-tab="daily" onclick="showTab('daily')">Daily Report</button>
+  <button data-tab="monthly" onclick="showTab('monthly')">Monthly Summary</button>
+  <button data-tab="students" onclick="showTab('students')">Students</button>
+  <button data-tab="busDetails" onclick="showTab('busDetails')">Bus Details</button>
+ </div>
 
  <!-- 1. MARK STUDENT ATTENDANCE TAB -->
  <section id="tab-mark" class="tab-panel">
@@ -348,7 +235,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
    <div>
     <label>Attendance Period (FN - Morning / AN - Evening)</label>
-    <select id="attPeriod" onchange="onPeriodChange()">
+    <select id="attPeriod" onchange="renderMarkAttendance()">
      <option value="FN">FN — Mark Attendance for Morning</option>
      <option value="AN">AN — Mark Attendance for Evening</option>
     </select>
@@ -514,8 +401,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
   <div id="busDetailsPrintArea"></div>
  </section>
- </main>
-</div>
+</main>
 
 <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
  <div class="modal" id="modalContent"></div>
@@ -775,27 +661,14 @@ function getPeriodLabel(period) {
   return period === 'AN' ? 'AN (Evening)' : 'FN (Morning)';
 }
 
-function getLockRecord(date, busId, period) {
-  const targetPeriod = period || (document.getElementById('attPeriod')?.value || 'FN');
-  return (db.lockedSubmissions || []).find(
-    x => x.date === date && x.busId === busId && (x.period || 'FN') === targetPeriod
-  ) || null;
-}
-
-
-function toggleSidebar(forceState = null) {
-  const sb = document.getElementById('adminSidebar');
-  const bd = document.getElementById('sideBackdrop');
-  if (!sb) return;
-  const nextOpen = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
-  sb.classList.toggle('open', nextOpen);
-  if (bd) bd.classList.toggle('hidden', !nextOpen);
+function getLockRecord(date, busId, period = 'FN') {
+  return (db.lockedSubmissions || []).find(x => x.date === date && x.busId === busId && (x.period || 'FN') === period) || null;
 }
 
 function showTab(name) {
   document.querySelectorAll('.tab-panel').forEach(x => x.classList.add('hidden'));
   document.getElementById('tab-' + name).classList.remove('hidden');
-  document.querySelectorAll('.side-item').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
 
   if (name === 'mark') renderMarkAttendance();
   if (name === 'daily') renderDailyReport();
@@ -804,14 +677,9 @@ function showTab(name) {
   if (name === 'busDetails') renderBusDetails();
 }
 
-function onPeriodChange() {
-  renderMarkAttendance();
-}
-
 function renderMarkAttendance() {
   const date = document.getElementById('attDate').value || todayStr();
-  const periodSel = document.getElementById('attPeriod');
-  const period = (periodSel && periodSel.value) ? periodSel.value : 'FN';
+  const period = document.getElementById('attPeriod')?.value || 'FN';
   const periodText = getPeriodLabel(period);
   const students = db.students.filter(s => s.busId === activeBusId);
   const hol = isHoliday(date);
@@ -836,14 +704,7 @@ function renderMarkAttendance() {
     return;
   }
 
-  const hasSavedForPeriod = db.studentAttendance.some(
-    a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === period
-  );
-  const fnRecordsForDay = (period === 'AN' && !hasSavedForPeriod)
-    ? db.studentAttendance.filter(a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === 'FN')
-    : [];
-
-  const isLocked = Boolean(lock && (lock.period || 'FN') === period);
+  const isLocked = Boolean(lock);
   if (isLocked) {
     pillEl.innerHTML = `<span class="pill locked-pill">🔒 ${esc(period)} SUBMITTED & LOCKED</span>`;
     alertEl.className = 'notice warn';
@@ -863,10 +724,7 @@ function renderMarkAttendance() {
     } else {
       pillEl.innerHTML = `<span class="pill present">${esc(period)} OPEN</span>`;
       alertEl.className = 'notice';
-      const fnSyncedNote = (period === 'AN' && !hasSavedForPeriod && fnRecordsForDay.length)
-        ? ' <span class="pill locked-pill">AUTO-SYNCED FROM FN</span>'
-        : '';
-      alertEl.innerHTML = `<b>${esc(periodText)}:</b>${fnSyncedNote} Mark <b>Present</b> or <b>Absent</b> for each student (${students.length} students), then click <b>Final Submit & Lock Attendance</b>.`;
+      alertEl.innerHTML = `<b>${esc(periodText)}:</b> Mark <b>Present</b> or <b>Absent</b> for each student (${students.length} students), then click <b>Final Submit & Lock Attendance</b>.`;
       submitBtn.disabled = !students.length;
       btnAllP.disabled = !students.length;
       btnAllA.disabled = !students.length;
@@ -880,17 +738,9 @@ function renderMarkAttendance() {
   }
 
   draftMarks = {};
-
   students.forEach(s => {
     const rec = db.studentAttendance.find(a => a.studentId === s.id && a.date === date && a.busId === activeBusId && (a.period || 'FN') === period);
-    if (rec?.status) {
-      draftMarks[s.id] = rec.status;
-    } else if (period === 'AN' && fnRecordsForDay.length) {
-      const fnRec = fnRecordsForDay.find(x => x.studentId === s.id);
-      draftMarks[s.id] = fnRec?.status || 'Present';
-    } else {
-      draftMarks[s.id] = 'Present';
-    }
+    draftMarks[s.id] = rec?.status || 'Present';
   });
 
   wrap.innerHTML = `<div class="table-wrap"><table>
@@ -926,9 +776,6 @@ function renderMarkAttendance() {
 }
 
 function toggleSignal(stuId, status, btn) {
-  const date = document.getElementById('attDate').value || todayStr();
-  const period = document.getElementById('attPeriod')?.value || 'FN';
-  if (getLockRecord(date, activeBusId, period)) return;
   draftMarks[stuId] = status;
   const grp = btn.parentElement;
   grp.children[0].className = 'sig-btn' + (status === 'Present' ? ' p-on' : '');
@@ -937,9 +784,6 @@ function toggleSignal(stuId, status, btn) {
 }
 
 function setAllMarks(status) {
-  const date = document.getElementById('attDate').value || todayStr();
-  const period = document.getElementById('attPeriod')?.value || 'FN';
-  if (getLockRecord(date, activeBusId, period)) return;
   Object.keys(draftMarks).forEach(k => draftMarks[k] = status);
   renderMarkAttendance();
 }
