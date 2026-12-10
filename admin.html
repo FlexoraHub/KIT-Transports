@@ -1,15 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard — Bus Attendance & Report Management</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-<style>
-:root{
-  --navy:#123B70;
-  --navy-2:#194A83;
-  --blue:#2865A6;
+--blue:#2865A6;
   --orange:#2865A6;
   --orange-soft:#EAF2FC;
   --light:#f4f6fa;
@@ -219,6 +208,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <button data-tab="daily" onclick="showTab('daily')">Daily Reports</button>
   <button data-tab="monthly" onclick="showTab('monthly')">Monthly Reports</button>
   <button data-tab="holidays" onclick="showTab('holidays')">Mark Campus Holidays</button>
+  <button data-tab="adminControls" onclick="showTab('adminControls')">Admin Controls</button>
  </div>
 
  <!-- 1. DASHBOARD TAB -->
@@ -557,6 +547,78 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
   </div>
  </section>
+
+ <!-- 7. ADMIN CONTROLS TAB -->
+ <section id="tab-adminControls" class="tab-panel hidden">
+  <div class="row">
+   <h2>Admin Controls & Transport Manager Settings</h2>
+   <span class="pill locked-pill">ADMIN PROFILE & SYSTEM TOOLS</span>
+  </div>
+
+  <div class="grid-2">
+   <div class="panel" style="border-left:4px solid #2865A6">
+    <h3>👤 Admin Profile & Login Credentials</h3>
+    <div class="notice">
+     Update Admin Name, Designation, Email ID (Login Username), and Password. Changes save to Cloud Firestore & active session so you can edit or update anytime.
+    </div>
+
+    <label>Admin Full Name</label>
+    <input id="ctrlAdminName" placeholder="e.g. Rohith Ragav S">
+
+    <label>Designation</label>
+    <input id="ctrlAdminDesignation" placeholder="e.g. Bus Transport Manager">
+
+    <label>Admin Email ID (Login Username)</label>
+    <input type="email" id="ctrlAdminEmail" placeholder="e.g. admin@gmail.com">
+
+    <label>New Password (Leave blank to keep current password)</label>
+    <input type="password" id="ctrlAdminPassword" placeholder="Enter new password to change">
+
+    <label>Confirm New Password</label>
+    <input type="password" id="ctrlAdminConfirmPassword" placeholder="Re-enter new password">
+
+    <div class="actions">
+     <button class="success" onclick="saveAdminProfileControls()">💾 Save & Update Admin Credentials</button>
+    </div>
+    <p id="adminCtrlFeedback" class="muted" style="margin:10px 0 0"></p>
+   </div>
+
+   <div class="panel" style="border-left:4px solid #16845b">
+    <h3>🚌 Bus Transport Manager Operational Controls</h3>
+    <p class="muted">Essential controls for managing daily bus attendance locks, system backups, and fleet readiness.</p>
+
+    <div class="panel" style="background:#f8fafc;padding:14px;margin-bottom:14px">
+     <h3 style="margin-bottom:8px">🔓 Unlock Locked Attendance (Correction Tool)</h3>
+     <div class="grid">
+      <div>
+       <label>Date</label>
+       <input type="date" id="unlockDate" style="margin-bottom:8px">
+      </div>
+      <div>
+       <label>Bus</label>
+       <select id="unlockBus" style="margin-bottom:8px"></select>
+      </div>
+      <div>
+       <label>Period</label>
+       <select id="unlockPeriod" style="margin-bottom:8px">
+        <option value="FN">FN (Morning)</option>
+        <option value="AN">AN (Evening)</option>
+       </select>
+      </div>
+     </div>
+     <button class="warn sm" onclick="unlockAttendanceSubmission()">🔓 Unlock Attendance for Re-Marking</button>
+    </div>
+
+    <div class="panel" style="background:#f8fafc;padding:14px;margin-bottom:0">
+     <h3 style="margin-bottom:8px">📦 System Data Backup & Diagnostics</h3>
+     <div class="actions">
+      <button class="secondary sm" onclick="exportFullSystemBackupJSON()">⬇ Download Full JSON Backup</button>
+      <button class="secondary sm" onclick="syncLatestFromCloud()">🔄 Force Sync Cloud Firestore</button>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
 </main>
 
 <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
@@ -800,6 +862,7 @@ function showTab(name, shouldRender = true) {
     if (name === 'daily') renderDaily();
     if (name === 'monthly') renderMonthly();
     if (name === 'holidays') renderHolidays();
+    if (name === 'adminControls') renderAdminControlsTab();
   }
 }
 
@@ -848,6 +911,7 @@ function refreshAll(resetTab = false) {
   else if (currentActiveTab === 'daily') renderDaily();
   else if (currentActiveTab === 'monthly') renderMonthly();
   else if (currentActiveTab === 'holidays') renderHolidays();
+  else if (currentActiveTab === 'adminControls') renderAdminControlsTab();
 }
 
 function renderDashboard() {
@@ -2288,6 +2352,146 @@ async function triggerGenerateMonthlyNow() {
   } finally {
     btn.disabled = false;
   }
+}
+
+
+// ============================================================================
+// ADMIN CONTROLS TAB (PROFILE, EMAIL/PASSWORD UPDATE & MANAGER TOOLS)
+// ============================================================================
+function renderAdminControlsTab() {
+  const prof = db.adminProfile || {};
+  const nameEl = document.getElementById('ctrlAdminName');
+  const desigEl = document.getElementById('ctrlAdminDesignation');
+  const emailEl = document.getElementById('ctrlAdminEmail');
+  const unlockDateEl = document.getElementById('unlockDate');
+  const unlockBusEl = document.getElementById('unlockBus');
+
+  if (nameEl && document.activeElement !== nameEl) {
+    nameEl.value = prof.name || session.name || 'Admin / Manager';
+  }
+  if (desigEl && document.activeElement !== desigEl) {
+    desigEl.value = prof.designation || 'Bus Transport Manager';
+  }
+  if (emailEl && document.activeElement !== emailEl) {
+    emailEl.value = prof.email || session.email || auth.currentUser?.email || '';
+  }
+  if (unlockDateEl && !unlockDateEl.value) {
+    unlockDateEl.value = document.getElementById('dailyFromDate')?.value || todayStr();
+  }
+  if (unlockBusEl) {
+    const prev = unlockBusEl.value;
+    unlockBusEl.innerHTML = db.buses.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.routeNo || b.id)})</option>`).join('');
+    if ([...unlockBusEl.options].some(o => o.value === prev)) unlockBusEl.value = prev;
+  }
+}
+
+async function saveAdminProfileControls() {
+  const name = document.getElementById('ctrlAdminName').value.trim();
+  const designation = document.getElementById('ctrlAdminDesignation').value.trim();
+  const email = document.getElementById('ctrlAdminEmail').value.trim();
+  const newPass = document.getElementById('ctrlAdminPassword').value;
+  const confirmPass = document.getElementById('ctrlAdminConfirmPassword').value;
+  const fbEl = document.getElementById('adminCtrlFeedback');
+
+  if (!name || !email) {
+    return alert('Please enter Admin Name and Email ID (Username).');
+  }
+
+  if (newPass || confirmPass) {
+    if (newPass.length < 6) {
+      return alert('Password must be at least 6 characters.');
+    }
+    if (newPass !== confirmPass) {
+      return alert('New Password and Confirm Password do not match.');
+    }
+  }
+
+  const prevProf = db.adminProfile || {};
+  db.adminProfile = {
+    name,
+    designation: designation || 'Bus Transport Manager',
+    email,
+    password: newPass ? newPass : (prevProf.password || ''),
+    updatedAt: new Date().toISOString()
+  };
+
+  session.name = name;
+  session.designation = db.adminProfile.designation;
+  session.email = email;
+  sessionStorage.setItem('busSession', JSON.stringify(session));
+  document.getElementById('who').textContent = `${name} • ${db.adminProfile.designation}`;
+
+  const adminUserObj = (db.users || []).find(u => u.role === 'admin');
+  if (adminUserObj) {
+    adminUserObj.name = name;
+    adminUserObj.email = email;
+    if (newPass) adminUserObj.password = newPass;
+  }
+
+  const currUser = auth.currentUser;
+  if (currUser) {
+    try {
+      await fbDb.collection('users').doc(currUser.uid).set({
+        role: 'admin',
+        name,
+        designation: db.adminProfile.designation,
+        email
+      }, { merge: true });
+    } catch (e) {
+      console.warn('Firestore /users update warning:', e);
+    }
+
+    if (email && email !== currUser.email) {
+      try {
+        await currUser.updateEmail(email);
+      } catch (e) {
+        console.warn('Auth updateEmail note:', e.message);
+      }
+    }
+
+    if (newPass) {
+      try {
+        await currUser.updatePassword(newPass);
+      } catch (e) {
+        console.warn('Auth updatePassword note:', e.message);
+      }
+    }
+  }
+
+  await persistDB();
+  document.getElementById('ctrlAdminPassword').value = '';
+  document.getElementById('ctrlAdminConfirmPassword').value = '';
+  if (fbEl) {
+    fbEl.textContent = `✅ Admin profile & credentials saved (${name} • ${db.adminProfile.designation} • ${email}).`;
+  }
+  alert('Admin details & credentials updated successfully!');
+}
+
+async function unlockAttendanceSubmission() {
+  const date = document.getElementById('unlockDate')?.value;
+  const busId = document.getElementById('unlockBus')?.value;
+  const period = document.getElementById('unlockPeriod')?.value || 'FN';
+  if (!date || !busId) return alert('Select Date and Bus to unlock.');
+
+  const beforeLen = (db.lockedSubmissions || []).length;
+  db.lockedSubmissions = (db.lockedSubmissions || []).filter(
+    x => !(x.date === date && x.busId === busId && (x.period || 'FN') === period)
+  );
+
+  if (db.lockedSubmissions.length === beforeLen) {
+    return alert(`No locked submission found for ${date} (${period}).`);
+  }
+
+  await persistDB();
+  alert(`🔓 Unlocked ${period} attendance for ${date}. Bus Incharge can now re-mark and submit.`);
+}
+
+function exportFullSystemBackupJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `KIT_Transports_Backup_${todayStr()}.json`;
+  a.click();
 }
 
 initData();
