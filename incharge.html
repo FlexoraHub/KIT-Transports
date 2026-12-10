@@ -381,7 +381,10 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <div class="panel">
    <div class="row">
     <h3>Registered Students in This Bus (<span id="busStuCount">0</span>)</h3>
-    <span class="muted">Changes sync directly with Admin Panel & Attendance</span>
+    <div class="actions no-print">
+     <button class="success sm" onclick="downloadInchargeStudentsExcel()">⬇ Download as Excel File</button>
+     <span class="muted">Changes sync directly with Admin Panel & Attendance</span>
+    </div>
    </div>
    <div id="studentsRosterTable"></div>
   </div>
@@ -550,7 +553,21 @@ async function persistDB() {
 }
 
 
-async function logAuditChange(actionType, detailText) {
+
+function captureBusAndRosterSnapshot(busId) {
+  const b = db.buses.find(x => x.id === busId);
+  const drv = db.drivers.filter(d => d.busId === busId);
+  const stu = db.students.filter(s => s.busId === busId);
+  const usr = db.users.find(u => u.busId === busId && u.role === 'incharge');
+  return {
+    bus: b ? JSON.parse(JSON.stringify(b)) : null,
+    drivers: JSON.parse(JSON.stringify(drv)),
+    students: JSON.parse(JSON.stringify(stu)),
+    inchargeUserName: usr ? usr.name : null
+  };
+}
+
+async function logAuditChange(actionType, detailText, rollbackSnapshot = null) {
   if (!db.auditLogs) db.auditLogs = [];
   const busObj = db.buses.find(b => b.id === activeBusId);
   db.auditLogs.unshift({
@@ -563,7 +580,8 @@ async function logAuditChange(actionType, detailText) {
     busId: activeBusId,
     busName: busObj?.name || session.busName || activeBusId,
     action: actionType,
-    details: detailText
+    details: detailText,
+    rollback: rollbackSnapshot
   });
   if (db.auditLogs.length > 200) db.auditLogs = db.auditLogs.slice(0, 200);
   await persistDB();
@@ -1300,6 +1318,7 @@ function clearIncBulkPreview() {
 
 async function saveIncBulkStudents() {
   if (!incBulkDraft.length) return;
+  const snapBefore = captureBusAndRosterSnapshot(activeBusId);
   sortAndRenderIncBulkPreview();
 
   incBulkDraft.forEach(item => {
@@ -1319,11 +1338,12 @@ async function saveIncBulkStudents() {
   updateBusContextUI();
   renderStudentsRoster();
   renderMarkAttendance();
-  await logAuditChange('Bulk Students Imported', `Imported ${count} students into ${activeBusId}`);
+  await logAuditChange('Bulk Students Imported', `Imported ${count} students into ${activeBusId}`, snapBefore);
   alert(`✅ ${count} students imported into your bus roster & attendance list!`);
 }
 
 async function addStudentToBus() {
+  const snapBefore = captureBusAndRosterSnapshot(activeBusId);
   const name = document.getElementById('newStuName').value.trim();
   const year = document.getElementById('newStuYear').value;
   const stop = document.getElementById('newStuStop').value.trim();
@@ -1351,7 +1371,7 @@ async function addStudentToBus() {
   await persistDB();
   renderStudentsRoster();
   renderMarkAttendance();
-  await logAuditChange('Student Added', `Added student ${name} (${id}) at stop ${stop}`);
+  await logAuditChange('Student Added', `Added student ${name} (${id}) at stop ${stop}`, snapBefore);
   alert(`Student added with ID: ${id}`);
 }
 
@@ -1443,6 +1463,7 @@ function editStudentModal(stuId) {
 }
 
 async function saveStudentEdit(stuId) {
+  const snapBefore = captureBusAndRosterSnapshot(activeBusId);
   const s = db.students.find(x => x.id === stuId);
   if (!s) return;
   const name = document.getElementById('editStuName').value.trim();
@@ -1462,16 +1483,17 @@ async function saveStudentEdit(stuId) {
   renderMarkAttendance();
   renderDailyReport();
   renderMonthlySummary();
-  await logAuditChange('Student Edited', `Updated student ${s.name} (${stuId}) — Stop: ${stop}`);
+  await logAuditChange('Student Edited', `Updated student ${s.name} (${stuId}) — Stop: ${stop}`, snapBefore);
   alert('Student details updated.');
 }
 
 async function deleteStudentFromBus(stuId) {
   if (!confirm('Remove this student from the bus roster?')) return;
+  const snapBefore = captureBusAndRosterSnapshot(activeBusId);
   const removedStu = db.students.find(s => s.id === stuId);
   db.students = db.students.filter(s => s.id !== stuId);
   db.studentAttendance = db.studentAttendance.filter(a => a.studentId !== stuId);
-  await logAuditChange('Student Removed', `Removed student ${removedStu?.name || stuId} (${stuId})`);
+  await logAuditChange('Student Removed', `Removed student ${removedStu?.name || stuId} (${stuId})`, snapBefore);
   updateBusContextUI();
   renderStudentsRoster();
   renderMarkAttendance();
@@ -1531,6 +1553,7 @@ async function saveInchargeBusDetails() {
     bus = { id: activeBusId, name: activeBusId, routeNo: '', route: '', incharge: session.name || '' };
     db.buses.push(bus);
   }
+  const snapBefore = captureBusAndRosterSnapshot(activeBusId);
 
   const newName = document.getElementById('incEditBusName').value.trim() || bus.name;
   const newRouteNo = document.getElementById('incEditRouteNo').value.trim() || bus.routeNo;
@@ -1577,7 +1600,7 @@ async function saveInchargeBusDetails() {
   closeModal();
   updateBusContextUI();
   renderBusDetails();
-  await logAuditChange('Bus Details Edited', changes.join(' | ') || 'Updated bus record');
+  await logAuditChange('Bus Details Edited', changes.join(' | ') || 'Updated bus record', snapBefore);
   alert('✅ Bus details updated & synced to Admin Panel!');
 }
 
@@ -1626,6 +1649,28 @@ function renderBusDetails() {
       <p class="muted" style="margin:14px 0 0">Lock Stamp: System ID <code>${esc(bus.id)}</code> • Incharge: <b>${esc(session.name || bus.incharge || '-')}</b> • Powered by RRS FlexoraHUB | OneHUB Many Solutions</p>
     </div>
   `;
+}
+
+
+function downloadInchargeStudentsExcel() {
+  const bus = db.buses.find(b => b.id === activeBusId);
+  const students = db.students.filter(s => s.busId === activeBusId);
+  if (!students.length) return alert('No students registered in this bus yet.');
+
+  const rows = students.map((s, idx) => ({
+    'S.No': idx + 1,
+    'Student ID': s.id,
+    'Student Name': s.name,
+    'Year': s.year || '-',
+    'Boarding Point': s.stop,
+    'Email ID / Mobile': s.contact || '-'
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  const sheetName = (bus?.name || activeBusId || 'Students').replace(/[\/?*[\]:]/g, '').slice(0, 28) || 'Students';
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, `KIT_Bus_Students_${(bus?.routeNo || bus?.name || activeBusId).replace(/[^A-Za-z0-9_-]/g, '_')}.xlsx`);
 }
 
 initPage();
