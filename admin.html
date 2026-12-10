@@ -81,7 +81,102 @@ button.warn{background:#d97706;color:white}
 button.success{background:linear-gradient(135deg,#16845b,#0f6343);color:white}
 button.sm{padding:6px 10px;font-size:11px;border-radius:8px}
 button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-main{max-width:1280px;margin:28px auto;padding:0 18px}
+
+.app-shell{
+  display:flex;
+  min-height:calc(100vh - 96px);
+  position:relative;
+}
+aside.sidebar{
+  width:255px;
+  flex:0 0 255px;
+  background:linear-gradient(180deg,#eef4fb 0%,#e7eff9 100%);
+  border-right:1px solid #d5e0ee;
+  padding:14px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.side-item{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:10px;
+  border:0;
+  background:transparent;
+  color:#172238;
+  font-weight:700;
+  font-size:13.5px;
+  cursor:pointer;
+  box-shadow:none;
+  text-align:left;
+}
+.side-item:hover{
+  background:rgba(40,101,166,.08);
+  transform:none;
+  box-shadow:none;
+}
+.side-item.active{
+  background:#dce9f8;
+  color:#174A83;
+  font-weight:850;
+}
+.side-left{
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+.side-ico{
+  color:#2865A6;
+  font-size:15px;
+  width:20px;
+  text-align:center;
+  flex:0 0 20px;
+}
+.side-chev{
+  color:#47566e;
+  font-size:14px;
+  font-weight:700;
+}
+.mobile-nav-toggle{
+  display:none;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  font-size:12px;
+}
+.app-content{
+  flex:1;
+  min-width:0;
+  max-width:1260px;
+  margin:22px auto;
+  padding:0 18px;
+}
+@media(max-width:860px){
+  .mobile-nav-toggle{display:inline-flex}
+  aside.sidebar{
+    position:fixed;
+    top:0;left:0;bottom:0;
+    z-index:950;
+    width:265px;
+    transform:translateX(-100%);
+    transition:transform .22s ease;
+    box-shadow:8px 0 28px rgba(16,27,53,.22);
+  }
+  aside.sidebar.open{transform:translateX(0)}
+  .side-backdrop{
+    position:fixed;inset:0;background:rgba(16,27,53,.4);z-index:940;
+  }
+}
+@media print{
+  aside.sidebar,.side-backdrop,.mobile-nav-toggle{display:none!important}
+  .app-shell{display:block}
+  .app-content{max-width:none;margin:0;padding:0}
+}
+
 .panel{
   background:rgba(255,255,255,.96);
   border:1px solid rgba(220,227,238,.95);
@@ -181,7 +276,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   margin:10mm;
 }
 @media print{
-  header,.no-print,.tabs,footer,.modal-backdrop,.stat-grid-screen{display:none!important}
+  header,aside.sidebar,.side-backdrop,.mobile-nav-toggle,.no-print,.tabs,footer,.modal-backdrop,.stat-grid-screen{display:none!important}
   body{background:white!important;margin:0;padding:0}
   .panel{box-shadow:none;border:0;padding:0}
   main{max-width:none;margin:0;padding:0;width:100%}
@@ -205,23 +300,47 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
  </div>
  <div id="headerUser">
+  <button type="button" class="secondary sm mobile-nav-toggle" onclick="toggleSidebar()">☰ Menu</button>
   <span id="who">Admin / Manager</span>
   <button class="secondary sm" onclick="logout()">Logout</button>
  </div>
 </header>
 
-<main>
- <div id="todayHolidayAlert" class="notice holiday hidden no-print"></div>
+<div id="sideBackdrop" class="side-backdrop hidden" onclick="toggleSidebar(false)"></div>
+<div class="app-shell">
+ <aside id="adminSidebar" class="sidebar no-print">
+  <button type="button" class="side-item active" data-tab="dashboard" onclick="showTab('dashboard');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">🎓</span><span>Dashboard</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="buses" onclick="showTab('buses');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">🚌</span><span>Manage Buses</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="studentsReport" onclick="showTab('studentsReport');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">👥</span><span>Students Report</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="daily" onclick="showTab('daily');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">📋</span><span>Daily Reports</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="monthly" onclick="showTab('monthly');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">📊</span><span>Monthly Reports</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="holidays" onclick="showTab('holidays');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">🏖️</span><span>Mark Campus Holidays</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="adminControls" onclick="showTab('adminControls');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">⚙️</span><span>Admin Controls</span></span>
+   <span class="side-chev">›</span>
+  </button>
+ </aside>
 
- <div id="adminTabs" class="tabs no-print">
-  <button class="active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard</button>
-  <button data-tab="buses" onclick="showTab('buses')">Manage Buses</button>
-  <button data-tab="studentsReport" onclick="showTab('studentsReport')">Students Report</button>
-  <button data-tab="daily" onclick="showTab('daily')">Daily Reports</button>
-  <button data-tab="monthly" onclick="showTab('monthly')">Monthly Reports</button>
-  <button data-tab="holidays" onclick="showTab('holidays')">Mark Campus Holidays</button>
-  <button data-tab="adminControls" onclick="showTab('adminControls')">Admin Controls</button>
- </div>
+ <main class="app-content">
+  <div id="todayHolidayAlert" class="notice holiday hidden no-print"></div>
 
  <!-- 1. DASHBOARD TAB -->
  <section id="tab-dashboard" class="tab-panel">
@@ -688,7 +807,8 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
   </div>
  </section>
-</main>
+ </main>
+</div>
 
 <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
  <div class="modal" id="modalContent"></div>
@@ -920,13 +1040,23 @@ function isHoliday(date) {
   return (db.holidays || []).find(h => h.date === date) || null;
 }
 
+
+function toggleSidebar(forceState = null) {
+  const sb = document.getElementById('adminSidebar');
+  const bd = document.getElementById('sideBackdrop');
+  if (!sb) return;
+  const nextOpen = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
+  sb.classList.toggle('open', nextOpen);
+  if (bd) bd.classList.toggle('hidden', !nextOpen);
+}
+
 function showTab(name, shouldRender = true) {
   if (!document.getElementById('tab-' + name)) name = 'dashboard';
   currentActiveTab = name;
   sessionStorage.setItem('adminActiveTab', name);
   document.querySelectorAll('.tab-panel').forEach(x => x.classList.add('hidden'));
   document.getElementById('tab-' + name).classList.remove('hidden');
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.side-item').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   if (shouldRender) {
     if (name === 'dashboard') renderDashboard();
     if (name === 'buses') showBusSubView(currentBusSubView);
