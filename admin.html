@@ -128,6 +128,7 @@ tbody tr:hover td{background:#F4F8FD}
 .present{background:#dcfce7;color:#166534}
 .absent{background:#fee2e2;color:#991b1b}
 .holiday-pill{background:#fef3c7;color:#92400e}
+.locked-pill{background:#e0e7ff;color:#1e40af}
 .actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .empty{text-align:center;color:var(--muted);padding:25px}
 
@@ -247,15 +248,21 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
  </section>
 
- <!-- 2. MANAGE BUSES TAB -->
+ <!-- 2. MANAGE BUSES TAB (3 Switchable Sub-Views: Manage Bus & Incharge | View All Buses | Changes) -->
  <section id="tab-buses" class="tab-panel hidden">
-  <h2>Manage Buses & Incharges</h2>
+  <div class="row" style="margin-bottom:14px">
+   <h2 style="margin:0">Manage Buses & Incharges</h2>
+   <div class="tabs no-print" style="margin:0;padding:5px">
+    <button class="active sm" id="busSubBtn-manage" onclick="showBusSubView('manage')">🚌 Manage Bus & Incharge</button>
+    <button class="sm" id="busSubBtn-viewAll" onclick="showBusSubView('viewAll')">📋 View All Buses (<span id="regBusTotal">0</span>)</button>
+    <button class="sm" id="busSubBtn-changes" onclick="showBusSubView('changes')">🕒 Changes (<span id="busChangesCount">0</span>)</button>
+   </div>
+  </div>
 
-  <!-- SEGMENT 1: MANAGE BUS & INCHARGE -->
-  <div class="panel" style="border-top:3px solid #2865A6">
-   <h3>Segment 1 — Manage Bus & Incharge</h3>
-   <div class="grid-2" style="margin-bottom:0">
-    <div>
+  <!-- SUB-PAGE 1: MANAGE BUS & INCHARGE (ADD / EDIT / DRIVER) -->
+  <div id="busSubView-manage">
+   <div class="grid-2">
+    <div class="panel" style="border-top:3px solid #2865A6">
      <h3>Add a Bus & Set Incharge Login</h3>
      <label>Bus Number / Name</label>
      <input id="busName" placeholder="e.g. TN30AB9010">
@@ -272,7 +279,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
      <button onclick="addBus()">Save Bus & Incharge</button>
     </div>
 
-    <div>
+    <div class="panel" style="border-top:3px solid #16845b">
      <h3>Add a Driver to a Bus</h3>
      <label>Select Bus</label>
      <select id="driverBus"></select>
@@ -284,25 +291,30 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
   </div>
 
-  <!-- SEGMENT 2: REGISTERED BUSES / VIEW ALL BUSES + TIMESTAMPED CHANGE LOG -->
-  <div class="panel" style="border-top:3px solid #16845b">
-   <div class="row">
-    <h3>Segment 2 — Registered Buses / View All Buses (<span id="regBusTotal">0</span>)</h3>
-    <span class="muted">Live synced with Bus Incharge edits • View, Edit, or Delete any bus record</span>
+  <!-- SUB-PAGE 2: VIEW ALL BUSES -->
+  <div id="busSubView-viewAll" class="hidden">
+   <div class="panel" style="border-top:3px solid #16845b">
+    <div class="row">
+     <h3>Registered Buses / View All Buses</h3>
+     <span class="muted">Live synced with Bus Incharge edits • View, Edit, or Delete any bus record</span>
+    </div>
+    <div id="busTable"></div>
    </div>
-   <div id="busTable"></div>
   </div>
 
-  <div class="panel">
-   <div class="row">
-    <h3>🕒 Incharge Modification & Change History (Timestamped)</h3>
-    <span class="muted">Shows when a Bus Incharge modified bus details or student roster</span>
+  <!-- SUB-PAGE 3: CHANGES (TIMESTAMPED INCHARGE MODIFICATIONS) -->
+  <div id="busSubView-changes" class="hidden">
+   <div class="panel" style="border-top:3px solid #d97706">
+    <div class="row">
+     <h3>🕒 Incharge Modification & Change History (Timestamped)</h3>
+     <span class="muted">Tracks when a Bus Incharge modified bus details or student roster</span>
+    </div>
+    <div id="inchargeAuditLogTable"></div>
    </div>
-   <div id="inchargeAuditLogTable"></div>
   </div>
  </section>
 
- <!-- 3. STUDENTS REPORT TAB (No Print/Export Data buttons here as requested) -->
+ <!-- 3. STUDENTS REPORT TAB -->
  <section id="tab-studentsReport" class="tab-panel hidden">
   <div class="row">
    <h2>Overall Students Report (All Buses & Section-Wise)</h2>
@@ -412,7 +424,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   </div>
  </section>
 
- <!-- 4. DAILY REPORTS TAB -->
+ <!-- 4. DAILY REPORTS TAB (Clean layout matching Monthly Reports — no Web App URL box shown) -->
  <section id="tab-daily" class="tab-panel hidden">
   <div class="row">
    <h2>Daily Reports & Automated Email System</h2>
@@ -424,7 +436,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
 
   <div class="panel no-print" style="border-left:4px solid #2865A6;background:linear-gradient(145deg,#ffffff 0%,#f4f8fe 100%)">
    <div class="row" style="margin-bottom:10px">
-    <h3 style="margin:0">📧 Automated Daily Email & Google Sheets Report Settings</h3>
+    <h3 style="margin:0">📧 Automated Daily Email & Google Sheets Report Settings (Excel + PDF)</h3>
     <span id="autoReportStatusBadge" class="pill absent">AUTO REPORT: OFF</span>
    </div>
    <div class="grid">
@@ -450,11 +462,9 @@ footer strong{color:#174A83;letter-spacing:.5px}
      </select>
     </div>
    </div>
-   <label>Google Apps Script Web App URL</label>
-   <input id="appsScriptWebhookUrl" value="https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec" placeholder="Paste deployed Apps Script Web App URL">
    <div class="actions">
     <button onclick="saveAutoReportSettings()">💾 Save Auto-Report Settings</button>
-    <button class="success" id="btnGenerateNow" onclick="triggerGenerateReportNow()">🚀 Generate & Email Report Now</button>
+    <button class="success" id="btnGenerateNow" onclick="triggerGenerateReportNow()">🚀 Generate & Email Report Now (Excel + PDF)</button>
    </div>
    <p id="autoReportFeedback" class="muted" style="margin:10px 0 0"></p>
   </div>
@@ -496,7 +506,6 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
   </div>
 
-  <!-- AUTOMATED MONTHLY EMAIL & GOOGLE SHEETS REPORT SETTINGS -->
   <div class="panel no-print" style="border-left:4px solid #16845b;background:linear-gradient(145deg,#ffffff 0%,#f2fbf7 100%)">
    <div class="row" style="margin-bottom:10px">
     <h3 style="margin:0">📆 Automated Monthly Email & Google Sheets Report Settings (Excel + PDF)</h3>
@@ -648,18 +657,24 @@ footer strong{color:#174A83;letter-spacing:.5px}
        <input type="date" id="unlockDate" style="margin-bottom:8px">
       </div>
       <div>
-       <label>Bus</label>
-       <select id="unlockBus" style="margin-bottom:8px"></select>
+       <label>Bus (Select Particular Bus or All Buses)</label>
+       <select id="unlockBus" style="margin-bottom:8px">
+        <option value="all">All Buses (Unlock All at Once)</option>
+       </select>
       </div>
       <div>
        <label>Period</label>
        <select id="unlockPeriod" style="margin-bottom:8px">
+        <option value="ALL">Both Periods (FN & AN)</option>
         <option value="FN">FN (Morning)</option>
         <option value="AN">AN (Evening)</option>
        </select>
       </div>
      </div>
-     <button class="warn sm" onclick="unlockAttendanceSubmission()">🔓 Unlock Attendance for Re-Marking</button>
+     <div class="actions">
+      <button class="warn sm" onclick="unlockAttendanceSubmission()">🔓 Unlock Selected</button>
+      <button class="danger sm" onclick="unlockAllBusesForDate()">🔓 Unlock All Buses for This Date</button>
+     </div>
     </div>
 
     <div class="panel" style="background:#f8fafc;padding:14px;margin-bottom:0">
@@ -698,6 +713,8 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const fbDb = firebase.firestore();
 
+const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
+
 const rawSession = sessionStorage.getItem('busSession');
 if (!rawSession) {
   window.location.href = 'index.html';
@@ -719,8 +736,8 @@ const todayStr = () => new Date().toISOString().slice(0, 10);
 const monthStr = () => todayStr().slice(0, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// Keep active tab locked so background Firestore updates NEVER redirect user back to Dashboard
 let currentActiveTab = sessionStorage.getItem('adminActiveTab') || 'dashboard';
+let currentBusSubView = 'manage';
 
 let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
   buses: [],
@@ -876,7 +893,6 @@ async function initData() {
   document.getElementById('monthPick').value = monthStr();
   document.getElementById('holidayDate').value = t;
 
-  // Restore user's currently selected tab immediately
   showTab(currentActiveTab, false);
   refreshAll(false);
 
@@ -912,13 +928,25 @@ function showTab(name, shouldRender = true) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   if (shouldRender) {
     if (name === 'dashboard') renderDashboard();
-    if (name === 'buses') renderBuses();
+    if (name === 'buses') showBusSubView(currentBusSubView);
     if (name === 'studentsReport') renderStudentsReport();
     if (name === 'daily') renderDaily();
     if (name === 'monthly') renderMonthly();
     if (name === 'holidays') renderHolidays();
     if (name === 'adminControls') renderAdminControlsTab();
   }
+}
+
+function showBusSubView(viewName) {
+  currentBusSubView = viewName;
+  ['manage', 'viewAll', 'changes'].forEach(v => {
+    const panel = document.getElementById('busSubView-' + v);
+    const btn = document.getElementById('busSubBtn-' + v);
+    if (panel) panel.classList.toggle('hidden', v !== viewName);
+    if (btn) btn.classList.toggle('active', v === viewName);
+  });
+  if (viewName === 'viewAll') renderBuses();
+  if (viewName === 'changes') renderInchargeAuditLogs();
 }
 
 function refreshAll(resetTab = false) {
@@ -955,14 +983,21 @@ function refreshAll(resetTab = false) {
     if ([...el.options].some(o => o.value === prev)) el.value = prev;
   });
 
+  const regTotalEl = document.getElementById('regBusTotal');
+  if (regTotalEl) regTotalEl.textContent = db.buses.length;
+  const busChgEl = document.getElementById('busChangesCount');
+  if (busChgEl) busChgEl.textContent = (db.auditLogs || []).length;
+
   loadAutoReportFields();
   loadMonthlyAutoFields();
   loadAttendanceWindowFields();
   previewNextAdminStuId();
 
-  // Only re-render the currently visible tab so background updates never interrupt user interaction
   if (currentActiveTab === 'dashboard') renderDashboard();
-  else if (currentActiveTab === 'buses') renderBuses();
+  else if (currentActiveTab === 'buses') {
+    renderBuses();
+    renderInchargeAuditLogs();
+  }
   else if (currentActiveTab === 'studentsReport') renderStudentsReport();
   else if (currentActiveTab === 'daily') renderDaily();
   else if (currentActiveTab === 'monthly') renderMonthly();
@@ -1029,53 +1064,7 @@ function renderDashboard() {
       </tr>`;
     }).join('')}
   </table></div>`;
-  renderInchargeAuditLogs();
 }
-
-function renderInchargeAuditLogs() {
-  const wrap = document.getElementById('inchargeAuditLogTable');
-  if (!wrap) return;
-  const logs = db.auditLogs || [];
-  if (!logs.length) {
-    wrap.innerHTML = '<div class="empty">No bus detail or student roster changes logged yet.</div>';
-    return;
-  }
-  wrap.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>Timestamp</th><th>User (Incharge)</th><th>Bus</th><th>Action</th><th>Details</th></tr>
-    ${logs.slice(0, 30).map(l => `<tr>
-      <td style="white-space:nowrap"><b>${esc(l.timestamp)}</b></td>
-      <td><b>${esc(l.user)}</b> <span class="muted">(${esc(l.username || 'incharge')})</span></td>
-      <td><b>${esc(l.busName || l.busId)}</b></td>
-      <td><span class="pill locked-pill">${esc(l.action)}</span></td>
-      <td>${esc(l.details)}</td>
-    </tr>`).join('')}
-  </table></div>`;
-}
-
-function loadAttendanceWindowFields() {
-  const cfg = db.attendanceWindowConfig || {};
-  const enEl = document.getElementById('attWindowEnforce');
-  if (!enEl) return;
-  if (document.activeElement !== enEl) enEl.value = String(Boolean(cfg.enforceWindow));
-  if (document.activeElement !== document.getElementById('fnStartTime') && cfg.fnStart) document.getElementById('fnStartTime').value = cfg.fnStart;
-  if (document.activeElement !== document.getElementById('fnEndTime') && cfg.fnEnd) document.getElementById('fnEndTime').value = cfg.fnEnd;
-  if (document.activeElement !== document.getElementById('anStartTime') && cfg.anStart) document.getElementById('anStartTime').value = cfg.anStart;
-  if (document.activeElement !== document.getElementById('anEndTime') && cfg.anEnd) document.getElementById('anEndTime').value = cfg.anEnd;
-}
-
-async function saveAttendanceWindowConfig() {
-  db.attendanceWindowConfig = {
-    enforceWindow: document.getElementById('attWindowEnforce').value === 'true',
-    fnStart: document.getElementById('fnStartTime').value || '07:00',
-    fnEnd: document.getElementById('fnEndTime').value || '10:30',
-    anStart: document.getElementById('anStartTime').value || '14:00',
-    anEnd: document.getElementById('anEndTime').value || '18:30',
-    updatedAt: new Date().toISOString()
-  };
-  await persistDB();
-  alert('✅ Attendance marking time window saved & synced with Bus Incharge panels!');
-}
-
 
 function viewBusStudentsListModal(busId) {
   const b = db.buses.find(x => x.id === busId);
@@ -1236,6 +1225,7 @@ async function addBus() {
   await persistDB();
   await syncInchargeCredential(userId, pass, incharge, busId, name);
   refreshAll(false);
+  showBusSubView('viewAll');
   alert('Bus & Incharge login saved.');
 }
 
@@ -1252,8 +1242,10 @@ async function addDriver() {
 }
 
 function renderBuses() {
-  document.getElementById('regBusTotal').textContent = db.buses.length;
+  const regTotalEl = document.getElementById('regBusTotal');
+  if (regTotalEl) regTotalEl.textContent = db.buses.length;
   const wrap = document.getElementById('busTable');
+  if (!wrap) return;
   if (!db.buses.length) {
     wrap.innerHTML = '<div class="empty">No buses registered yet.</div>';
     return;
@@ -1284,7 +1276,8 @@ function renderBuses() {
         <td><b>${stuCnt}</b></td>
         <td>
           <div class="actions">
-            <button class="secondary sm" onclick="viewBusStudentsListModal('${b.id}')">View</button>
+            <button class="secondary sm" onclick="viewBusStudentsListModal('${b.id}')">View Students</button>
+            <button class="secondary sm" onclick="viewBusInchargeModal('${b.id}')">Incharge</button>
             <button class="secondary sm" onclick="editBusModal('${b.id}')">Edit</button>
             <button class="danger sm" onclick="deleteBus('${b.id}')">Delete</button>
           </div>
@@ -1292,20 +1285,22 @@ function renderBuses() {
       </tr>`;
     }).join('')}
   </table></div>`;
-  renderInchargeAuditLogs();
 }
 
 function renderInchargeAuditLogs() {
   const wrap = document.getElementById('inchargeAuditLogTable');
-  if (!wrap) return;
   const logs = db.auditLogs || [];
+  const cntEl = document.getElementById('busChangesCount');
+  if (cntEl) cntEl.textContent = logs.length;
+  if (!wrap) return;
+
   if (!logs.length) {
     wrap.innerHTML = '<div class="empty">No bus detail or student roster changes logged yet.</div>';
     return;
   }
   wrap.innerHTML = `<div class="table-wrap"><table>
     <tr><th>Timestamp</th><th>User (Incharge)</th><th>Bus</th><th>Action</th><th>Details</th></tr>
-    ${logs.slice(0, 30).map(l => `<tr>
+    ${logs.slice(0, 50).map(l => `<tr>
       <td style="white-space:nowrap"><b>${esc(l.timestamp)}</b></td>
       <td><b>${esc(l.user)}</b> <span class="muted">(${esc(l.username || 'incharge')})</span></td>
       <td><b>${esc(l.busName || l.busId)}</b></td>
@@ -1314,31 +1309,6 @@ function renderInchargeAuditLogs() {
     </tr>`).join('')}
   </table></div>`;
 }
-
-function loadAttendanceWindowFields() {
-  const cfg = db.attendanceWindowConfig || {};
-  const enEl = document.getElementById('attWindowEnforce');
-  if (!enEl) return;
-  if (document.activeElement !== enEl) enEl.value = String(Boolean(cfg.enforceWindow));
-  if (document.activeElement !== document.getElementById('fnStartTime') && cfg.fnStart) document.getElementById('fnStartTime').value = cfg.fnStart;
-  if (document.activeElement !== document.getElementById('fnEndTime') && cfg.fnEnd) document.getElementById('fnEndTime').value = cfg.fnEnd;
-  if (document.activeElement !== document.getElementById('anStartTime') && cfg.anStart) document.getElementById('anStartTime').value = cfg.anStart;
-  if (document.activeElement !== document.getElementById('anEndTime') && cfg.anEnd) document.getElementById('anEndTime').value = cfg.anEnd;
-}
-
-async function saveAttendanceWindowConfig() {
-  db.attendanceWindowConfig = {
-    enforceWindow: document.getElementById('attWindowEnforce').value === 'true',
-    fnStart: document.getElementById('fnStartTime').value || '07:00',
-    fnEnd: document.getElementById('fnEndTime').value || '10:30',
-    anStart: document.getElementById('anStartTime').value || '14:00',
-    anEnd: document.getElementById('anEndTime').value || '18:30',
-    updatedAt: new Date().toISOString()
-  };
-  await persistDB();
-  alert('✅ Attendance marking time window saved & synced with Bus Incharge panels!');
-}
-
 
 function editBusModal(busId) {
   const b = db.buses.find(x => x.id === busId);
@@ -1796,9 +1766,6 @@ function countPeriodAttendance(studentIds, date, period) {
   return { p, a };
 }
 
-// ============================================================================
-// DAILY REPORTS RENDERING (A4 CLEAN PRINT + FN/AN SUPPORT)
-// ============================================================================
 function renderDaily() {
   const from = document.getElementById('dailyFromDate').value || todayStr();
   const to = document.getElementById('dailyToDate').value || from;
@@ -1980,9 +1947,6 @@ function renderDaily() {
   }
 }
 
-// ============================================================================
-// MONTHLY REPORTS RENDERING (PERCENTAGE-ONLY VIEW FOR ALL BUSES & SINGLE BUS)
-// ============================================================================
 function computeBusMonthPercentages(busId, dayDates) {
   const bStudents = db.students.filter(s => s.busId === busId);
   let pEntries = 0, aEntries = 0;
@@ -2110,9 +2074,6 @@ function renderMonthly() {
   }
 }
 
-// ============================================================================
-// EXCEL (.XLSX) EXPORTS & CLEAN A4 PRINT WITHOUT RELOADING / REDIRECTING
-// ============================================================================
 function exportDailyExcelAdmin() {
   const targetDate = document.getElementById('dailyFromDate').value || todayStr();
   const busFilter = document.getElementById('dailyBus').value || 'all';
@@ -2210,13 +2171,9 @@ function exportMonthlyExcelAdmin() {
 }
 
 function printSection(sectionId) {
-  // Print directly using @media print without calling location.reload() so user stays on their exact tab!
   window.print();
 }
 
-// ============================================================================
-// HOLIDAYS & MODALS
-// ============================================================================
 async function addHoliday() {
   const date = document.getElementById('holidayDate').value;
   const reason = document.getElementById('holidayReason').value.trim() || 'Campus Holiday';
@@ -2251,53 +2208,7 @@ function renderHolidays() {
       </td>
     </tr>`).join('')}
   </table></div>`;
-  renderInchargeAuditLogs();
 }
-
-function renderInchargeAuditLogs() {
-  const wrap = document.getElementById('inchargeAuditLogTable');
-  if (!wrap) return;
-  const logs = db.auditLogs || [];
-  if (!logs.length) {
-    wrap.innerHTML = '<div class="empty">No bus detail or student roster changes logged yet.</div>';
-    return;
-  }
-  wrap.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>Timestamp</th><th>User (Incharge)</th><th>Bus</th><th>Action</th><th>Details</th></tr>
-    ${logs.slice(0, 30).map(l => `<tr>
-      <td style="white-space:nowrap"><b>${esc(l.timestamp)}</b></td>
-      <td><b>${esc(l.user)}</b> <span class="muted">(${esc(l.username || 'incharge')})</span></td>
-      <td><b>${esc(l.busName || l.busId)}</b></td>
-      <td><span class="pill locked-pill">${esc(l.action)}</span></td>
-      <td>${esc(l.details)}</td>
-    </tr>`).join('')}
-  </table></div>`;
-}
-
-function loadAttendanceWindowFields() {
-  const cfg = db.attendanceWindowConfig || {};
-  const enEl = document.getElementById('attWindowEnforce');
-  if (!enEl) return;
-  if (document.activeElement !== enEl) enEl.value = String(Boolean(cfg.enforceWindow));
-  if (document.activeElement !== document.getElementById('fnStartTime') && cfg.fnStart) document.getElementById('fnStartTime').value = cfg.fnStart;
-  if (document.activeElement !== document.getElementById('fnEndTime') && cfg.fnEnd) document.getElementById('fnEndTime').value = cfg.fnEnd;
-  if (document.activeElement !== document.getElementById('anStartTime') && cfg.anStart) document.getElementById('anStartTime').value = cfg.anStart;
-  if (document.activeElement !== document.getElementById('anEndTime') && cfg.anEnd) document.getElementById('anEndTime').value = cfg.anEnd;
-}
-
-async function saveAttendanceWindowConfig() {
-  db.attendanceWindowConfig = {
-    enforceWindow: document.getElementById('attWindowEnforce').value === 'true',
-    fnStart: document.getElementById('fnStartTime').value || '07:00',
-    fnEnd: document.getElementById('fnEndTime').value || '10:30',
-    anStart: document.getElementById('anStartTime').value || '14:00',
-    anEnd: document.getElementById('anEndTime').value || '18:30',
-    updatedAt: new Date().toISOString()
-  };
-  await persistDB();
-  alert('✅ Attendance marking time window saved & synced with Bus Incharge panels!');
-}
-
 
 async function editHoliday(id) {
   const h = db.holidays.find(x => x.id === id);
@@ -2326,9 +2237,6 @@ function closeModal() {
   document.getElementById('modalBackdrop').classList.add('hidden');
 }
 
-// ============================================================================
-// DAILY & MONTHLY AUTOMATED EMAIL REPORT CONTROLS
-// ============================================================================
 function updateAutoBadge() {
   const isOn = document.getElementById('autoReportEnabled')?.value === 'true';
   const badge = document.getElementById('autoReportStatusBadge');
@@ -2343,14 +2251,12 @@ function loadAutoReportFields() {
   const timeEl = document.getElementById('autoReportTime');
   const emailEl = document.getElementById('autoReportEmail');
   const scopeEl = document.getElementById('autoReportScope');
-  const urlEl = document.getElementById('appsScriptWebhookUrl');
   if (!enEl) return;
 
   if (document.activeElement !== enEl) enEl.value = String(cfg.enabled === true || cfg.enabled === 'true');
   if (document.activeElement !== timeEl && cfg.reportTime) timeEl.value = cfg.reportTime;
   if (document.activeElement !== emailEl && cfg.recipientEmail) emailEl.value = cfg.recipientEmail;
   if (document.activeElement !== scopeEl && cfg.busId && [...scopeEl.options].some(o => o.value === cfg.busId)) scopeEl.value = cfg.busId;
-  if (document.activeElement !== urlEl) urlEl.value = cfg.webhookUrl || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
   updateAutoBadge();
 }
 
@@ -2359,7 +2265,7 @@ async function saveAutoReportSettings() {
   const reportTime = document.getElementById('autoReportTime').value || '09:30';
   const recipientEmail = document.getElementById('autoReportEmail').value.trim();
   const busId = document.getElementById('autoReportScope').value || 'all';
-  const webhookUrl = document.getElementById('appsScriptWebhookUrl').value.trim() || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
+  const webhookUrl = db.autoReportConfig?.webhookUrl || DEFAULT_WEBHOOK_URL;
 
   if (enabled && !recipientEmail) {
     return alert('Please enter the Recipient Email ID before enabling Auto Report.');
@@ -2379,30 +2285,27 @@ async function saveAutoReportSettings() {
   const fbEl = document.getElementById('autoReportFeedback');
   fbEl.textContent = 'Saving Daily Auto-Report settings...';
 
-  if (webhookUrl) {
-    try {
-      await fetch(webhookUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'saveConfig', config: db.autoReportConfig })
-      });
-      fbEl.textContent = `✅ Daily Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
-    } catch (e) {
-      fbEl.textContent = 'Saved in Firestore.';
-    }
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'saveConfig', config: db.autoReportConfig })
+    });
+    fbEl.textContent = `✅ Daily Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
+  } catch (e) {
+    fbEl.textContent = 'Saved in Firestore.';
   }
 }
 
 async function triggerGenerateReportNow() {
-  const webhookUrl = document.getElementById('appsScriptWebhookUrl').value.trim() || db.autoReportConfig?.webhookUrl || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
+  const webhookUrl = db.autoReportConfig?.webhookUrl || DEFAULT_WEBHOOK_URL;
   const recipientEmail = document.getElementById('autoReportEmail').value.trim() || db.autoReportConfig?.recipientEmail;
   const targetDate = document.getElementById('dailyFromDate').value || todayStr();
   const dailySelectedBus = document.getElementById('dailyBus').value;
   const busId = dailySelectedBus !== 'all' ? dailySelectedBus : (document.getElementById('autoReportScope').value || 'all');
 
   if (!recipientEmail) return alert('Please enter the Recipient Email ID.');
-  if (!webhookUrl) return alert('Please paste the deployed Google Apps Script Web App URL first.');
 
   const btn = document.getElementById('btnGenerateNow');
   const fbEl = document.getElementById('autoReportFeedback');
@@ -2429,16 +2332,15 @@ async function triggerGenerateReportNow() {
         }
       })
     });
-    fbEl.textContent = `✅ Daily Report emailed to ${recipientEmail} for ${targetDate} (PDF + Excel CSV attached).`;
+    fbEl.textContent = `✅ Daily Report emailed to ${recipientEmail} for ${targetDate} (PDF + Excel attached).`;
     alert(`Daily Report generated & emailed to ${recipientEmail}!`);
   } catch (err) {
-    fbEl.textContent = '❌ Failed to reach Apps Script Web App URL.';
+    fbEl.textContent = '❌ Failed to reach report service.';
   } finally {
     btn.disabled = false;
   }
 }
 
-// MONTHLY AUTO-REPORT SETTINGS & INSTANT EMAIL
 function updateMonthlyAutoBadge() {
   const isOn = document.getElementById('autoMonthlyEnabled')?.value === 'true';
   const badge = document.getElementById('autoMonthlyStatusBadge');
@@ -2469,7 +2371,7 @@ async function saveMonthlyAutoSettings() {
   const reportTime = document.getElementById('autoMonthlyTime').value || '17:00';
   const recipientEmail = document.getElementById('autoMonthlyEmail').value.trim();
   const busId = document.getElementById('autoMonthlyScope').value || 'all';
-  const webhookUrl = document.getElementById('appsScriptWebhookUrl')?.value.trim() || db.autoReportConfig?.webhookUrl || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
+  const webhookUrl = db.monthlyAutoConfig?.webhookUrl || db.autoReportConfig?.webhookUrl || DEFAULT_WEBHOOK_URL;
 
   if (enabled && !recipientEmail) {
     return alert('Please enter the Recipient Email ID before enabling Monthly Auto Report.');
@@ -2489,30 +2391,27 @@ async function saveMonthlyAutoSettings() {
   const fbEl = document.getElementById('autoMonthlyFeedback');
   fbEl.textContent = 'Saving Monthly Auto-Report settings...';
 
-  if (webhookUrl) {
-    try {
-      await fetch(webhookUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'saveMonthlyConfig', monthlyConfig: db.monthlyAutoConfig })
-      });
-      fbEl.textContent = `✅ Monthly Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
-    } catch (e) {
-      fbEl.textContent = 'Saved in Firestore.';
-    }
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'saveMonthlyConfig', monthlyConfig: db.monthlyAutoConfig })
+    });
+    fbEl.textContent = `✅ Monthly Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
+  } catch (e) {
+    fbEl.textContent = 'Saved in Firestore.';
   }
 }
 
 async function triggerGenerateMonthlyNow() {
-  const webhookUrl = document.getElementById('appsScriptWebhookUrl')?.value.trim() || db.autoReportConfig?.webhookUrl || "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
+  const webhookUrl = db.monthlyAutoConfig?.webhookUrl || db.autoReportConfig?.webhookUrl || DEFAULT_WEBHOOK_URL;
   const recipientEmail = document.getElementById('autoMonthlyEmail').value.trim() || db.monthlyAutoConfig?.recipientEmail || db.autoReportConfig?.recipientEmail;
   const targetMonth = document.getElementById('monthPick').value || monthStr();
   const selectedBus = document.getElementById('monthlyBus').value;
   const busId = selectedBus !== 'all' ? selectedBus : (document.getElementById('autoMonthlyScope').value || 'all');
 
   if (!recipientEmail) return alert('Please enter the Recipient Email ID.');
-  if (!webhookUrl) return alert('Please verify the Google Apps Script Web App URL.');
 
   const btn = document.getElementById('btnGenerateMonthlyNow');
   const fbEl = document.getElementById('autoMonthlyFeedback');
@@ -2539,19 +2438,15 @@ async function triggerGenerateMonthlyNow() {
         }
       })
     });
-    fbEl.textContent = `✅ Monthly Percentage Report emailed to ${recipientEmail} for ${targetMonth} (PDF + Excel CSV attached & logged in Google Sheets).`;
+    fbEl.textContent = `✅ Monthly Percentage Report emailed to ${recipientEmail} for ${targetMonth} (PDF + Excel attached).`;
     alert(`Monthly Report (Excel + PDF) generated & emailed to ${recipientEmail}!`);
   } catch (err) {
-    fbEl.textContent = '❌ Failed to reach Apps Script Web App URL.';
+    fbEl.textContent = '❌ Failed to reach report service.';
   } finally {
     btn.disabled = false;
   }
 }
 
-
-// ============================================================================
-// ADMIN CONTROLS TAB (PROFILE, EMAIL/PASSWORD UPDATE & MANAGER TOOLS)
-// ============================================================================
 function renderAdminControlsTab() {
   const prof = db.adminProfile || {};
   const nameEl = document.getElementById('ctrlAdminName');
@@ -2574,7 +2469,8 @@ function renderAdminControlsTab() {
   }
   if (unlockBusEl) {
     const prev = unlockBusEl.value;
-    unlockBusEl.innerHTML = db.buses.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.routeNo || b.id)})</option>`).join('');
+    unlockBusEl.innerHTML = '<option value="all">All Buses (Unlock All at Once)</option>' +
+      db.buses.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.routeNo || b.id)})</option>`).join('');
     if ([...unlockBusEl.options].some(o => o.value === prev)) unlockBusEl.value = prev;
   }
 }
@@ -2661,23 +2557,68 @@ async function saveAdminProfileControls() {
   alert('Admin details & credentials updated successfully!');
 }
 
+function loadAttendanceWindowFields() {
+  const cfg = db.attendanceWindowConfig || {};
+  const enEl = document.getElementById('attWindowEnforce');
+  if (!enEl) return;
+  if (document.activeElement !== enEl) enEl.value = String(Boolean(cfg.enforceWindow));
+  if (document.activeElement !== document.getElementById('fnStartTime') && cfg.fnStart) document.getElementById('fnStartTime').value = cfg.fnStart;
+  if (document.activeElement !== document.getElementById('fnEndTime') && cfg.fnEnd) document.getElementById('fnEndTime').value = cfg.fnEnd;
+  if (document.activeElement !== document.getElementById('anStartTime') && cfg.anStart) document.getElementById('anStartTime').value = cfg.anStart;
+  if (document.activeElement !== document.getElementById('anEndTime') && cfg.anEnd) document.getElementById('anEndTime').value = cfg.anEnd;
+}
+
+async function saveAttendanceWindowConfig() {
+  db.attendanceWindowConfig = {
+    enforceWindow: document.getElementById('attWindowEnforce').value === 'true',
+    fnStart: document.getElementById('fnStartTime').value || '07:00',
+    fnEnd: document.getElementById('fnEndTime').value || '10:30',
+    anStart: document.getElementById('anStartTime').value || '14:00',
+    anEnd: document.getElementById('anEndTime').value || '18:30',
+    updatedAt: new Date().toISOString()
+  };
+  await persistDB();
+  alert('✅ Attendance marking time window saved & synced with Bus Incharge panels!');
+}
+
 async function unlockAttendanceSubmission() {
   const date = document.getElementById('unlockDate')?.value;
-  const busId = document.getElementById('unlockBus')?.value;
-  const period = document.getElementById('unlockPeriod')?.value || 'FN';
-  if (!date || !busId) return alert('Select Date and Bus to unlock.');
+  const busId = document.getElementById('unlockBus')?.value || 'all';
+  const period = document.getElementById('unlockPeriod')?.value || 'ALL';
+  if (!date) return alert('Select Date to unlock.');
 
   const beforeLen = (db.lockedSubmissions || []).length;
-  db.lockedSubmissions = (db.lockedSubmissions || []).filter(
-    x => !(x.date === date && x.busId === busId && (x.period || 'FN') === period)
-  );
+  db.lockedSubmissions = (db.lockedSubmissions || []).filter(x => {
+    if (x.date !== date) return true;
+    const busMatches = (busId === 'all' || x.busId === busId);
+    const periodMatches = (period === 'ALL' || (x.period || 'FN') === period);
+    return !(busMatches && periodMatches);
+  });
 
-  if (db.lockedSubmissions.length === beforeLen) {
-    return alert(`No locked submission found for ${date} (${period}).`);
+  const unlockedCount = beforeLen - db.lockedSubmissions.length;
+  if (!unlockedCount) {
+    return alert(`No locked attendance found for ${date} (${busId === 'all' ? 'All Buses' : busId}, ${period}).`);
   }
 
   await persistDB();
-  alert(`🔓 Unlocked ${period} attendance for ${date}. Bus Incharge can now re-mark and submit.`);
+  alert(`🔓 Unlocked ${unlockedCount} attendance record(s) for ${date} (${busId === 'all' ? 'All Buses' : 'Selected Bus'}).`);
+}
+
+async function unlockAllBusesForDate() {
+  const date = document.getElementById('unlockDate')?.value;
+  if (!date) return alert('Select Date first.');
+  if (!confirm(`Unlock ALL buses attendance (FN & AN) on ${date}?`)) return;
+
+  const beforeLen = (db.lockedSubmissions || []).length;
+  db.lockedSubmissions = (db.lockedSubmissions || []).filter(x => x.date !== date);
+  const unlockedCount = beforeLen - db.lockedSubmissions.length;
+
+  if (!unlockedCount) {
+    return alert(`No locked attendance records found across any bus on ${date}.`);
+  }
+
+  await persistDB();
+  alert(`🔓 Unlocked all ${unlockedCount} locked bus attendance records for ${date}!`);
 }
 
 function exportFullSystemBackupJSON() {
