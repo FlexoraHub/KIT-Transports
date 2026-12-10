@@ -828,7 +828,7 @@ function renderMarkAttendance() {
     return;
   }
 
-  const isLocked = Boolean(lock);
+  const isLocked = Boolean(lock && (lock.period || 'FN') === period);
   if (isLocked) {
     pillEl.innerHTML = `<span class="pill locked-pill">🔒 ${esc(period)} SUBMITTED & LOCKED</span>`;
     alertEl.className = 'notice warn';
@@ -917,6 +917,9 @@ function renderMarkAttendance() {
 }
 
 function toggleSignal(stuId, status, btn) {
+  const date = document.getElementById('attDate').value || todayStr();
+  const period = document.getElementById('attPeriod')?.value || 'FN';
+  if (getLockRecord(date, activeBusId, period)) return;
   draftMarks[stuId] = status;
   const grp = btn.parentElement;
   grp.children[0].className = 'sig-btn' + (status === 'Present' ? ' p-on' : '');
@@ -925,6 +928,9 @@ function toggleSignal(stuId, status, btn) {
 }
 
 function setAllMarks(status) {
+  const date = document.getElementById('attDate').value || todayStr();
+  const period = document.getElementById('attPeriod')?.value || 'FN';
+  if (getLockRecord(date, activeBusId, period)) return;
   Object.keys(draftMarks).forEach(k => draftMarks[k] = status);
   renderMarkAttendance();
 }
