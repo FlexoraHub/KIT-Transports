@@ -319,6 +319,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <div class="row">
    <h2>Overall Students Report (All Buses & Section-Wise)</h2>
    <div class="actions no-print">
+    <button class="success sm" onclick="downloadAdminStudentReportExcel()">⬇ Download Student Report (Excel)</button>
     <button class="secondary sm" onclick="toggleAllAccordions(true)">Expand All Buses</button>
     <button class="secondary sm" onclick="toggleAllAccordions(false)">Collapse All</button>
    </div>
@@ -1299,15 +1300,153 @@ function renderInchargeAuditLogs() {
     return;
   }
   wrap.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>Timestamp</th><th>User (Incharge)</th><th>Bus</th><th>Action</th><th>Details</th></tr>
+    <tr><th>Timestamp</th><th>User (Incharge)</th><th>Bus</th><th>Action</th><th>Details</th><th>Actions</th></tr>
     ${logs.slice(0, 50).map(l => `<tr>
       <td style="white-space:nowrap"><b>${esc(l.timestamp)}</b></td>
       <td><b>${esc(l.user)}</b> <span class="muted">(${esc(l.username || 'incharge')})</span></td>
       <td><b>${esc(l.busName || l.busId)}</b></td>
       <td><span class="pill locked-pill">${esc(l.action)}</span></td>
       <td>${esc(l.details)}</td>
+      <td>
+        <div class="actions">
+          <button class="secondary sm" onclick="viewAuditChangeModal('${esc(l.id)}')">View</button>
+          <button class="secondary sm" onclick="editAuditChangeModal('${esc(l.id)}')">Edit</button>
+          <button class="danger sm" onclick="deleteAndRevertAuditChange('${esc(l.id)}')">Delete</button>
+        </div>
+      </td>
     </tr>`).join('')}
   </table></div>`;
+}
+
+function viewAuditChangeModal(logId) {
+  const l = (db.auditLogs || []).find(x => x.id === logId);
+  if (!l) return;
+  const b = db.buses.find(x => x.id === l.busId);
+  const drivers = db.drivers.filter(d => d.busId === l.busId).map(d => d.name).join(', ') || 'None';
+
+  openModal(`
+    <div class="row">
+      <h2>Change Details — ${esc(l.action)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Close</button>
+    </div>
+    <div class="notice">
+      <b>Timestamp:</b> ${esc(l.timestamp)} &nbsp;|&nbsp;
+      <b>Incharge:</b> ${esc(l.user)} (${esc(l.username || 'incharge')}) &nbsp;|&nbsp;
+      <b>Bus:</b> ${esc(l.busName || l.busId)}
+    </div>
+    <p><b>Recorded Change:</b> ${esc(l.details)}</p>
+    <p><b>Current Bus Number:</b> ${esc(b?.name || '-')}</p>
+    <p><b>Current Route No & Name:</b> <code>${esc(b?.routeNo || '-')}</code> — ${esc(b?.route || '-')}</p>
+    <p><b>Current Incharge Name:</b> ${esc(b?.incharge || '-')}</p>
+    <p><b>Current Driver(s):</b> ${esc(drivers)}</p>
+    <div class="actions" style="margin-top:16px">
+      <button class="secondary" onclick="editAuditChangeModal('${esc(l.id)}')">Edit</button>
+      <button class="danger" onclick="deleteAndRevertAuditChange('${esc(l.id)}')">Delete & Revert Change</button>
+    </div>
+  `);
+}
+
+function editAuditChangeModal(logId) {
+  const l = (db.auditLogs || []).find(x => x.id === logId);
+  if (!l) return;
+  const b = db.buses.find(x => x.id === l.busId) || { name: '', routeNo: '', route: '', incharge: '' };
+  const drvNames = db.drivers.filter(d => d.busId === l.busId).map(d => d.name).join(', ');
+
+  openModal(`
+    <div class="row">
+      <h2>Edit Incharge Change — ${esc(l.busName || l.busId)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Cancel</button>
+    </div>
+    <label>Bus Number / Name</label>
+    <input id="chgEditBusName" value="${esc(b.name || '')}">
+    <label>Route Number</label>
+    <input id="chgEditRouteNo" value="${esc(b.routeNo || '')}">
+    <label>Route Name</label>
+    <input id="chgEditRoute" value="${esc(b.route || '')}">
+    <label>Incharge Name</label>
+    <input id="chgEditIncharge" value="${esc(b.incharge || '')}">
+    <label>Driver Name(s) (Comma separated)</label>
+    <input id="chgEditDrivers" value="${esc(drvNames)}">
+    <label>Change Summary Note</label>
+    <input id="chgEditDetails" value="${esc(l.details || '')}">
+    <div class="actions" style="margin-top:14px">
+      <button class="success" onclick="saveEditedAuditChange('${esc(l.id)}')">💾 Save Edited Details</button>
+    </div>
+  `);
+}
+
+async function saveEditedAuditChange(logId) {
+  const l = (db.auditLogs || []).find(x => x.id === logId);
+  if (!l) return;
+  const b = db.buses.find(x => x.id === l.busId);
+  if (b) {
+    b.name = document.getElementById('chgEditBusName').value.trim() || b.name;
+    b.routeNo = document.getElementById('chgEditRouteNo').value.trim() || b.routeNo;
+    b.route = document.getElementById('chgEditRoute').value.trim();
+    b.incharge = document.getElementById('chgEditIncharge').value.trim() || b.incharge;
+    l.busName = b.name;
+
+    const usr = db.users.find(u => u.busId === l.busId && u.role === 'incharge');
+    if (usr) {
+      usr.name = b.incharge;
+      await syncInchargeCredential(usr.id, usr.password, usr.name, l.busId, b.name);
+    }
+
+    const drvRaw = document.getElementById('chgEditDrivers').value.trim();
+    db.drivers = db.drivers.filter(d => d.busId !== l.busId);
+    if (drvRaw) {
+      drvRaw.split(',').map(x => x.trim()).filter(Boolean).forEach((dName, i) => {
+        db.drivers.push({ id: 'DRV_' + Date.now() + '_' + i, busId: l.busId, name: dName });
+      });
+    }
+  }
+
+  l.details = document.getElementById('chgEditDetails').value.trim() || l.details;
+  l.editedByAdminAt = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+  await persistDB();
+  closeModal();
+  refreshAll(false);
+  alert('✅ Change updated and synced to Bus Incharge panel.');
+}
+
+async function deleteAndRevertAuditChange(logId) {
+  const idx = (db.auditLogs || []).findIndex(x => x.id === logId);
+  if (idx === -1) return;
+  if (!confirm('Delete this change? It will be removed and rolled back so it will not reappear in the Incharge panel.')) return;
+
+  const entry = db.auditLogs[idx];
+
+  if (entry.rollback) {
+    const rb = entry.rollback;
+    const busId = entry.busId;
+
+    if (rb.bus) {
+      const bIdx = db.buses.findIndex(x => x.id === busId);
+      if (bIdx !== -1) db.buses[bIdx] = rb.bus;
+      else db.buses.push(rb.bus);
+
+      const usr = db.users.find(u => u.busId === busId && u.role === 'incharge');
+      if (usr && rb.inchargeUserName) {
+        usr.name = rb.inchargeUserName;
+        await syncInchargeCredential(usr.id, usr.password, usr.name, busId, rb.bus.name);
+      }
+    }
+
+    if (Array.isArray(rb.drivers)) {
+      db.drivers = db.drivers.filter(d => d.busId !== busId).concat(rb.drivers);
+    }
+
+    if (Array.isArray(rb.students)) {
+      db.students = db.students.filter(s => s.busId !== busId).concat(rb.students);
+    }
+  }
+
+  db.auditLogs.splice(idx, 1);
+  await persistDB();
+  closeModal();
+  refreshAll(false);
+  alert('🗑️ Change deleted & reverted to previous state.');
 }
 
 function editBusModal(busId) {
@@ -1611,8 +1750,9 @@ function renderStudentsReport() {
             🚌 ${esc(b.name)} &nbsp;<span class="muted">(${esc(b.routeNo || b.id)} • ${esc(b.route || '-')})</span>
             &nbsp;—&nbsp;<span style="font-size:12px;color:#47566e">Incharge: ${esc(b.incharge || '-')}</span>
           </div>
-          <div>
+          <div class="actions" onclick="event.stopPropagation()">
             <span class="pill present">${busStudents.length} Students</span>
+            <button class="secondary sm" onclick="downloadSingleBusStudentsExcel('${b.id}')">⬇ Download Excel</button>
           </div>
         </summary>
         <div class="accordion-body">
@@ -2627,6 +2767,56 @@ function exportFullSystemBackupJSON() {
   a.href = URL.createObjectURL(blob);
   a.download = `KIT_Transports_Backup_${todayStr()}.json`;
   a.click();
+}
+
+
+function buildStudentRosterRows(busObj, studentsList) {
+  return studentsList.map((s, idx) => ({
+    'S.No': idx + 1,
+    'Student ID': s.id,
+    'Student Name': s.name,
+    'Year': s.year || '-',
+    'Boarding Point': s.stop,
+    'Email ID / Mobile': s.contact || '-',
+    'Bus Number': busObj?.name || s.busId,
+    'Route No': busObj?.routeNo || ''
+  }));
+}
+
+function downloadSingleBusStudentsExcel(busId) {
+  const b = db.buses.find(x => x.id === busId);
+  const busStudents = db.students.filter(s => s.busId === busId);
+  if (!busStudents.length) return alert('No students found in this bus.');
+  const rows = buildStudentRosterRows(b, busStudents);
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  const sheetName = (b?.name || busId).replace(/[\/?*[\]:]/g, '').slice(0, 28) || 'Students';
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, `KIT_Students_${(b?.routeNo || b?.name || busId).replace(/[^A-Za-z0-9_-]/g, '_')}.xlsx`);
+}
+
+function downloadAdminStudentReportExcel() {
+  const filterBus = document.getElementById('stuReportBusFilter')?.value || 'all';
+  if (filterBus !== 'all') {
+    return downloadSingleBusStudentsExcel(filterBus);
+  }
+  if (!db.students.length) return alert('No students registered across buses.');
+
+  const wb = XLSX.utils.book_new();
+  const allRows = [];
+  db.buses.forEach(b => {
+    const bStudents = db.students.filter(s => s.busId === b.id);
+    if (!bStudents.length) return;
+    const rows = buildStudentRosterRows(b, bStudents);
+    rows.forEach(r => allRows.push({ 'Bus Route': b.route || '-', ...r }));
+    const wsBus = XLSX.utils.json_to_sheet(rows);
+    const shName = (b.name || b.id).replace(/[\/?*[\]:]/g, '').slice(0, 28) || 'Bus';
+    XLSX.utils.book_append_sheet(wb, wsBus, shName);
+  });
+
+  const wsAll = XLSX.utils.json_to_sheet(allRows);
+  XLSX.utils.book_append_sheet(wb, wsAll, 'All_Buses_Students');
+  XLSX.writeFile(wb, `KIT_All_Buses_Students_Report_${todayStr()}.xlsx`);
 }
 
 initData();
