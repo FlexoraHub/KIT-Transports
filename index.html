@@ -3,29 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bus Attendance & Report Management</title>
+<title>Login — Bus Attendance & Report Management</title>
 <style>
-
 :root{
   --navy:#123B70;
   --navy-2:#194A83;
   --blue:#2865A6;
-  --orange:#2865A6;
-  --orange-soft:#EAF2FC;
-  --light:#f4f6fa;
   --ink:#172238;
   --muted:#68758b;
   --line:#e3e8f0;
-  --green:#16845b;
-  --red:#c24141;
-  --surface:#ffffff;
 }
 *{box-sizing:border-box}
 body{
   margin:0;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
   background:
-    radial-gradient(ellipse at 12% 0%,rgba(40,101,166,.07),transparent 32rem),
+    radial-gradient(ellipse at 12% 0%,rgba(40,101,166,.08),transparent 34rem),
     linear-gradient(180deg,#f8fbff 0%,#edf3fa 100%);
   color:var(--ink);
 }
@@ -39,18 +35,8 @@ header{
   align-items:center;
   justify-content:space-between;
   gap:16px;
-  flex-wrap:wrap;
   box-shadow:0 8px 28px rgba(16,27,53,.18);
   border-bottom:4px solid #8DB7E6;
-}
-header:after{
-  content:"";
-  position:absolute;
-  width:280px;height:280px;
-  right:8%;top:-205px;
-  border:34px solid rgba(141,183,230,.16);
-  border-radius:50%;
-  pointer-events:none;
 }
 header h1{font-size:clamp(19px,2.4vw,25px);letter-spacing:-.45px;margin:0;font-weight:800}
 header p{margin:6px 0 0;color:#c8d4e5;font-size:12px;letter-spacing:.2px}
@@ -63,59 +49,49 @@ header p{margin:6px 0 0;color:#c8d4e5;font-size:12px;letter-spacing:.2px}
   box-shadow:0 7px 18px rgba(20,68,120,.16);
   border:1px solid rgba(255,255,255,.25)
 }
-#headerUser{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
-#who{color:#e6edf7}
-button,.btn{
-  border:0;border-radius:10px;padding:11px 16px;
-  background:linear-gradient(135deg,#2865A6,#174A83);
-  color:#FFFFFF;font-weight:800;cursor:pointer;
-  box-shadow:0 4px 12px rgba(30,91,151,.18);
-  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
-}
-button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(30,91,151,.24);filter:saturate(1.05)}
-button.secondary{background:#e9eef6;color:#243550;box-shadow:none;border:1px solid #dce4ef}
-button.danger{background:#b93838;color:white}
-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-main{max-width:1220px;margin:28px auto;padding:0 18px}
-.panel{
-  background:rgba(255,255,255,.96);
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.login-card{
+  background:rgba(255,255,255,.97);
   border:1px solid rgba(220,227,238,.95);
-  border-radius:18px;padding:22px;
-  box-shadow:0 8px 26px rgba(23,39,71,.055);
-  margin-bottom:18px
+  border-radius:20px;
+  padding:28px 26px;
+  max-width:440px;
+  width:100%;
+  box-shadow:0 14px 36px rgba(23,39,71,.08);
 }
-h2{font-size:19px;letter-spacing:-.3px;margin:0 0 15px;color:var(--navy)}
-label{display:block;font-size:12px;font-weight:750;color:#47566e;margin:0 0 7px}
-input,select{
-  width:100%;padding:12px 13px;border:1px solid #d5deea;border-radius:10px;
-  background:#fff;font:inherit;color:var(--ink);margin-bottom:13px;
-  outline:none;transition:border-color .15s,box-shadow .15s
+h2{margin:0 0 6px;font-size:21px;color:var(--navy);letter-spacing:-.3px}
+.muted{color:var(--muted);font-size:12.5px;margin:0 0 18px}
+.role-switch{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  background:#e9edf4;padding:6px;border-radius:12px;margin-bottom:18px;
 }
-input:focus,select:focus{border-color:#e99a4b;box-shadow:0 0 0 3px rgba(141,183,230,.16)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.notice{padding:13px 15px;background:#EEF5FD;border:1px solid #D5E5F6;border-left:4px solid #2865A6;border-radius:11px;color:#24496F;font-size:13px;margin-bottom:17px}
-.muted{color:var(--muted);font-size:12px}
-.hidden{display:none!important}
-.login{
-  max-width:450px;margin:54px auto;
-  border-top:4px solid #2865A6;
-  box-shadow:0 18px 48px rgba(16,27,53,.10)
+.role-btn{
+  border:0;border-radius:9px;padding:10px;font-weight:800;font-size:12.5px;
+  background:transparent;color:#43516a;cursor:pointer;
 }
-.login h2{font-size:22px}
+.role-btn.active{background:var(--navy);color:#fff;box-shadow:0 4px 10px rgba(16,27,53,.15)}
+label{display:block;font-size:12px;font-weight:750;color:#47566e;margin:0 0 6px}
+input{
+  width:100%;padding:11px 13px;border:1px solid #d5deea;border-radius:10px;
+  background:#fff;font:inherit;color:var(--ink);margin-bottom:14px;font-size:13.5px;outline:none;
+}
+input:focus{border-color:#2865A6;box-shadow:0 0 0 3px rgba(141,183,230,.2)}
+button.submit-btn{
+  width:100%;border:0;border-radius:11px;padding:12px 16px;
+  background:linear-gradient(135deg,#2865A6,#174A83);
+  color:#fff;font-weight:800;font-size:14px;cursor:pointer;
+  box-shadow:0 5px 14px rgba(30,91,151,.22);
+}
+.err{
+  background:#fee2e2;color:#991b1b;border:1px solid #fecaca;
+  border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:600;
+  margin-bottom:14px;display:none;
+}
 footer{
-  text-align:center;color:#6c7890;font-size:11px;padding:22px 16px 28px;
-  border-top:1px solid #e2e7ef;margin-top:30px;background:rgba(255,255,255,.45)
+  text-align:center;color:#6c7890;font-size:11.5px;padding:18px 16px 24px;
+  border-top:1px solid #e2e7ef;background:rgba(255,255,255,.55);
 }
-footer strong{color:#174A83;letter-spacing:.5px}
-@media(max-width:600px){
-  header{padding:17px 15px}
-  .brand-mark{width:40px;height:40px;flex-basis:40px;border-radius:12px}
-  header h1{font-size:18px}
-  main{margin:17px auto;padding:0 12px}
-  .panel{padding:16px;border-radius:15px}
-  .login{margin:28px auto}
-  #headerUser{width:100%;justify-content:space-between}
-}
+footer strong{color:#174A83;letter-spacing:.4px}
 </style>
 </head>
 <body>
@@ -124,33 +100,40 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <div class="brand-mark">🚌</div>
   <div>
    <h1>Bus Attendance & Report Management</h1>
+   <p>KIT Transports Portal</p>
   </div>
  </div>
- <div id="headerUser" class="hidden"><span id="who" style="margin-right:12px;font-size:13px"></span><button class="secondary" onclick="logout()">Logout</button></div>
 </header>
+
 <main>
-<section id="loginView" class="panel login">
- <h2>Login to your account</h2>
- <div class="notice" id="roleHint">Choose your role and enter your login details.</div>
- <label>Login role</label>
- <select id="role" onchange="updateLoginFields()">
-  <option value="admin">Admin / Manager</option>
-  <option value="incharge">Bus Incharge</option>
- </select>
- <label id="idLabel">Email ID</label>
- <input id="loginId" type="email" autocomplete="username" placeholder="Enter admin email">
- <label>Password</label>
- <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password">
- <button id="loginBtn" style="width:100%" onclick="login()">Login</button>
- <p id="loginError" style="color:#b91c1c;font-size:13px"></p>
-</section>
+ <div class="login-card">
+  <h2>Sign In</h2>
+  <p class="muted">Select your role to continue to Admin or Bus Incharge panel.</p>
+
+  <div class="role-switch">
+   <button type="button" class="role-btn active" id="roleAdminBtn" onclick="setRole('admin')">Admin / Manager</button>
+   <button type="button" class="role-btn" id="roleInchargeBtn" onclick="setRole('incharge')">Bus Incharge</button>
+  </div>
+
+  <div id="errBox" class="err"></div>
+
+  <form onsubmit="handleLogin(event)">
+   <label id="idLabel">Admin Email ID (Username)</label>
+   <input type="text" id="loginId" placeholder="e.g. admin@gmail.com" required>
+
+   <label>Password</label>
+   <input type="password" id="loginPass" placeholder="Enter your password" required>
+
+   <button type="submit" class="submit-btn" id="loginBtn">Sign In</button>
+  </form>
+ </div>
 </main>
-<footer>Powered by <strong>RRS Flexor HUB</strong></footer>
+
+<footer>Powered by <strong>RRS FlexoraHUB</strong> | OneHUB Many Solutions</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyBxvGVZDgglgNsK0-03Vsck3eQXaOGnoD0",
@@ -163,123 +146,112 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
-const db = firebase.firestore();
-const STORAGE_KEY = 'kitTransportsDB_v1';
+const fbDb = firebase.firestore();
 
-function updateLoginFields() {
-  const role = document.getElementById('role').value;
-  const idLabel = document.getElementById('idLabel');
-  const loginId = document.getElementById('loginId');
-  const roleHint = document.getElementById('roleHint');
-  document.getElementById('loginError').textContent = '';
+let selectedRole = 'admin';
 
-  if (role === 'admin') {
-    idLabel.textContent = 'Email ID';
-    loginId.type = 'email';
-    loginId.placeholder = 'Enter admin email';
-    roleHint.textContent = 'Super Admin: sign in with your Email ID and Password.';
-  } else {
-    idLabel.textContent = 'Bus Username';
-    loginId.type = 'text';
-    loginId.placeholder = 'Enter bus username set by admin';
-    roleHint.textContent = 'Bus Incharge: sign in with the Bus Username and Password set by Admin.';
-  }
+function setRole(role) {
+  selectedRole = role;
+  document.getElementById('roleAdminBtn').classList.toggle('active', role === 'admin');
+  document.getElementById('roleInchargeBtn').classList.toggle('active', role === 'incharge');
+  document.getElementById('idLabel').textContent = role === 'admin'
+    ? 'Admin Email ID (Username)'
+    : 'Bus Incharge Username';
+  document.getElementById('loginId').placeholder = role === 'admin'
+    ? 'e.g. admin@gmail.com'
+    : 'e.g. bus110';
+  hideErr();
 }
 
-async function login() {
-  const role = document.getElementById('role').value;
-  const idInput = document.getElementById('loginId').value.trim();
-  const pw = document.getElementById('loginPass').value;
-  const errEl = document.getElementById('loginError');
+function showErr(msg) {
+  const el = document.getElementById('errBox');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideErr() {
+  const el = document.getElementById('errBox');
+  el.style.display = 'none';
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  hideErr();
+  const idVal = document.getElementById('loginId').value.trim();
+  const passVal = document.getElementById('loginPass').value;
   const btn = document.getElementById('loginBtn');
-  errEl.textContent = '';
-
-  if (!idInput || !pw) {
-    errEl.textContent = 'Incorrect user ID or password.';
-    return;
-  }
-
   btn.disabled = true;
+  btn.textContent = 'Signing In...';
+
   try {
-    if (role === 'admin') {
-      const cred = await auth.signInWithEmailAndPassword(idInput, pw);
-      const userDoc = await db.collection('users').doc(cred.user.uid).get();
-      if (!userDoc.exists || userDoc.data().role !== 'admin') {
-        await auth.signOut();
-        errEl.textContent = 'Incorrect user ID or password.';
-        btn.disabled = false;
-        return;
+    // Load latest transportData snapshot if available
+    let sysData = null;
+    try {
+      const sysSnap = await fbDb.collection('system').doc('transportData').get();
+      if (sysSnap.exists) {
+        sysData = sysSnap.data();
+        localStorage.setItem('kitTransportsDB_v1', JSON.stringify(sysData));
       }
+    } catch (err) {}
+
+    if (selectedRole === 'admin') {
+      const cred = await auth.signInWithEmailAndPassword(idVal, passVal);
+      let adminName = 'Admin / Manager';
+      let designation = 'Bus Transport Manager';
+      try {
+        const uDoc = await fbDb.collection('users').doc(cred.user.uid).get();
+        if (uDoc.exists) {
+          adminName = uDoc.data().name || adminName;
+          designation = uDoc.data().designation || designation;
+        }
+      } catch (err) {}
+
+      if (sysData?.adminProfile) {
+        adminName = sysData.adminProfile.name || adminName;
+        designation = sysData.adminProfile.designation || designation;
+      }
+
       sessionStorage.setItem('busSession', JSON.stringify({
-        uid: cred.user.uid,
         role: 'admin',
-        name: userDoc.data().name || 'Admin / Manager',
-        email: idInput
+        name: adminName,
+        designation,
+        email: cred.user.email || idVal
       }));
       window.location.href = 'admin.html';
-      return;
-    }
+    } else {
+      const cleanUser = idVal.toLowerCase();
+      let acc = null;
+      try {
+        const incSnap = await fbDb.collection('inchargeAccounts').doc(cleanUser).get();
+        if (incSnap.exists) acc = incSnap.data();
+      } catch (err) {}
 
-    // Bus Incharge login using Bus Username & Password created by Admin
-    const cleanUser = idInput.toLowerCase();
-    let matchedAccount = null;
-
-    // 1. Check Firestore inchargeAccounts collection
-    const snap = await db.collection('inchargeAccounts').where('username', '==', cleanUser).limit(1).get();
-    if (!snap.empty) {
-      const acc = snap.docs[0].data();
-      if (acc.password === pw) {
-        matchedAccount = { id: snap.docs[0].id, ...acc };
+      if (!acc && sysData?.users) {
+        acc = sysData.users.find(u => u.role === 'incharge' && String(u.id).toLowerCase() === cleanUser);
       }
-    }
 
-    // 2. Fallback check against synced system/transportData users list
-    if (!matchedAccount) {
-      const sysDoc = await db.collection('system').doc('transportData').get();
-      if (sysDoc.exists) {
-        const users = sysDoc.data().users || [];
-        const u = users.find(x => x.role === 'incharge' && String(x.id).toLowerCase() === cleanUser && x.password === pw);
-        if (u) matchedAccount = u;
+      if (!acc || acc.password !== passVal) {
+        showErr('Invalid Bus Incharge username or password.');
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+        return;
       }
-    }
 
-    // 3. Local browser cache check if created on same device
-    if (!matchedAccount) {
-      const localRaw = localStorage.getItem(STORAGE_KEY);
-      if (localRaw) {
-        const localDb = JSON.parse(localRaw);
-        const u = (localDb.users || []).find(x => x.role === 'incharge' && String(x.id).toLowerCase() === cleanUser && x.password === pw);
-        if (u) matchedAccount = u;
-      }
+      sessionStorage.setItem('busSession', JSON.stringify({
+        role: 'incharge',
+        id: acc.username || acc.id || cleanUser,
+        name: acc.name || 'Bus Incharge',
+        busId: acc.busId,
+        busName: acc.busName || acc.busId
+      }));
+      window.location.href = 'incharge.html';
     }
-
-    if (!matchedAccount) {
-      errEl.textContent = 'Incorrect user ID or password.';
-      btn.disabled = false;
-      return;
-    }
-
-    sessionStorage.setItem('busSession', JSON.stringify({
-      role: 'incharge',
-      username: matchedAccount.username || matchedAccount.id,
-      name: matchedAccount.name || matchedAccount.id,
-      busId: matchedAccount.busId || '',
-      busName: matchedAccount.busName || ''
-    }));
-    window.location.href = 'incharge.html';
   } catch (err) {
-    errEl.textContent = 'Incorrect user ID or password.';
+    showErr(err.message || 'Login failed. Check your credentials.');
     btn.disabled = false;
+    btn.textContent = 'Sign In';
   }
 }
-
-function logout() {
-  sessionStorage.removeItem('busSession');
-  if (auth.currentUser) auth.signOut();
-  location.reload();
-}
-
-updateLoginFields();
 </script>
 </body>
 </html>
