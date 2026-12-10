@@ -218,6 +218,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
   <button data-tab="daily" onclick="showTab('daily')">Daily Report</button>
   <button data-tab="monthly" onclick="showTab('monthly')">Monthly Summary</button>
   <button data-tab="students" onclick="showTab('students')">Students</button>
+  <button data-tab="busDetails" onclick="showTab('busDetails')">Bus Details</button>
  </div>
 
  <!-- 1. MARK STUDENT ATTENDANCE TAB -->
@@ -384,6 +385,17 @@ footer strong{color:#174A83;letter-spacing:.5px}
    </div>
    <div id="studentsRosterTable"></div>
   </div>
+ </section>
+
+ <!-- 5. BUS DETAILS TAB -->
+ <section id="tab-busDetails" class="tab-panel hidden">
+  <div class="row">
+   <h2>Bus Details & Lock Record</h2>
+   <div class="actions no-print">
+    <button onclick="printBusDetailsPDF()">🖨 Export / Print PDF</button>
+   </div>
+  </div>
+  <div id="busDetailsPrintArea"></div>
  </section>
 </main>
 
@@ -605,6 +617,7 @@ function showTab(name) {
   if (name === 'daily') renderDailyReport();
   if (name === 'monthly') renderMonthlySummary();
   if (name === 'students') renderStudentsRoster();
+  if (name === 'busDetails') renderBusDetails();
 }
 
 function renderMarkAttendance() {
@@ -1422,12 +1435,59 @@ function closeModal() {
 }
 
 function printReport(id) {
-  const content = document.getElementById(id).innerHTML;
-  const old = document.body.innerHTML;
-  document.body.innerHTML = `<main>${content}</main>`;
   window.print();
-  document.body.innerHTML = old;
-  location.reload();
+}
+
+function printBusDetailsPDF() {
+  renderBusDetails();
+  window.print();
+}
+
+function renderBusDetails() {
+  const bus = db.buses.find(b => b.id === activeBusId) || { id: activeBusId, name: session.busName || activeBusId, routeNo: '-', route: '-', incharge: '-' };
+  const incharges = db.users.filter(u => u.busId === activeBusId && u.role === 'incharge');
+  const drivers = db.drivers.filter(d => d.busId === activeBusId);
+  const students = db.students.filter(s => s.busId === activeBusId);
+  const locks = (db.lockedSubmissions || []).filter(x => x.busId === activeBusId);
+  const stops = [...new Set(students.map(s => s.stop).filter(Boolean))];
+  const nextId = generateNextStudentId(activeBusId);
+
+  const inchargeText = incharges.length
+    ? incharges.map(u => `${esc(u.name)} (${esc(u.id)})`).join(', ')
+    : esc(bus.incharge || session.name || '-');
+  const driverText = drivers.length
+    ? drivers.map(d => esc(d.name)).join(', ')
+    : 'Not Assigned';
+
+  const area = document.getElementById('busDetailsPrintArea');
+  if (!area) return;
+
+  area.innerHTML = `
+    <div class="panel" style="border:2px solid #123B70">
+      <div class="row" style="border-bottom:1.5px solid var(--line);padding-bottom:12px;margin-bottom:16px">
+        <div>
+          <h3 style="margin:0;font-size:17px;color:var(--navy)">🔒 OFFICIAL LOCKED BUS DETAILS — ${esc(bus.name)}</h3>
+          <span class="muted">KIT Transports • Generated on ${esc(todayStr())}</span>
+        </div>
+        <span class="pill locked-pill">VERIFIED BUS RECORD</span>
+      </div>
+
+      <div class="table-wrap"><table>
+        <tr><th style="width:280px">Field</th><th>Bus Record Details</th></tr>
+        <tr><td><b>Bus Number / Name</b></td><td><b>${esc(bus.name)}</b></td></tr>
+        <tr><td><b>Route Number</b></td><td><code><b>${esc(bus.routeNo || bus.id)}</b></code></td></tr>
+        <tr><td><b>Route Name</b></td><td><b>${esc(bus.route || '-')}</b></td></tr>
+        <tr><td><b>Assigned Bus Incharge Name</b></td><td>${inchargeText}</td></tr>
+        <tr><td><b>Assigned Driver Name(s)</b></td><td>${driverText}</td></tr>
+        <tr><td><b>Total Registered Students</b></td><td><b>${students.length} Students</b></td></tr>
+        <tr><td><b>Next Student ID Series</b></td><td><code>${esc(nextId)}</code></td></tr>
+        <tr><td><b>Total Boarding Points</b></td><td>${stops.length} Stops (${esc(stops.slice(0, 6).join(', '))}${stops.length > 6 ? '...' : ''})</td></tr>
+        <tr><td><b>Locked Attendance Sessions</b></td><td>${locks.length} Locked Submissions</td></tr>
+      </table></div>
+
+      <p class="muted" style="margin:14px 0 0">Lock Stamp: System ID <code>${esc(bus.id)}</code> • Incharge: <b>${esc(session.name || bus.incharge || '-')}</b> • Powered by RRS Flexor HUB</p>
+    </div>
+  `;
 }
 
 initPage();
