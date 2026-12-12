@@ -278,21 +278,28 @@ footer strong{color:#174A83;letter-spacing:.5px}
 }
 
 @media print{
+  @page{
+    size:A4 landscape;
+    margin:6mm;
+  }
   header,aside.sidebar,.side-backdrop,.mobile-nav-toggle,.no-print,.tabs,footer,.modal-backdrop,.stat-grid-screen{display:none!important}
-  body{background:white!important;margin:0;padding:0}
-  .panel{box-shadow:none;border:0;padding:0}
-  main{max-width:none;margin:0;padding:0;width:100%}
-  .print-title{display:block!important;margin-bottom:8px}
-  .print-title h2{font-size:15px;margin:0 0 3px}
-  .print-title p{font-size:11px;margin:0;color:#333}
-  .table-wrap{overflow:visible!important;max-width:none!important}
-  .reg-sheet-box{border:1px solid #64748b;border-radius:0;padding:4px;margin:0;box-shadow:none;zoom:0.74}
-  table{font-size:9px;border-radius:0;width:100%}
-  th,td{padding:4px 5px;border:1px solid #cbd5e1}
-  .reg-table{font-size:7px;border-radius:0;width:auto!important;table-layout:auto!important;border-collapse:collapse!important}
-  .reg-table th,.reg-table td{padding:2px 2.5px!important;border:1px solid #64748b!important;white-space:nowrap!important;word-break:normal!important;overflow:visible!important}
-  th{background:#f1f5f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .pill{padding:1px 4px;font-size:9.5px;background:none!important;color:#000!important}
+  html,body{background:#ffffff!important;margin:0!important;padding:0!important;width:100%!important;overflow:visible!important}
+  .app-shell,.app-content,#tab-monthly,#monthlyReportArea{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+  .panel{box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;background:#ffffff!important}
+  .print-title{display:block!important;margin-bottom:6px}
+  .print-title h2{font-size:14px;margin:0 0 2px}
+  .print-title p{font-size:10px;margin:0;color:#333}
+  .reg-sheet-box{border:1px solid #64748b!important;border-radius:0!important;padding:4px 6px!important;margin:0!important;box-shadow:none!important;width:100%!important;max-width:none!important;overflow:visible!important}
+  .reg-top-banner{padding-bottom:5px!important;margin-bottom:5px!important}
+  .reg-inst-title{font-size:13px!important}
+  .reg-meta-strip{padding:4px 8px!important;margin-bottom:6px!important;font-size:9.5px!important}
+  .table-wrap{overflow:visible!important;max-width:none!important;width:100%!important}
+  table{font-size:8.5px;border-radius:0;width:100%}
+  th,td{padding:3px 4px;border:1px solid #cbd5e1}
+  .reg-table{font-size:5.6px!important;border-radius:0!important;width:100%!important;table-layout:auto!important;border-collapse:collapse!important}
+  .reg-table th,.reg-table td{padding:1.5px 1.5px!important;border:0.75px solid #64748b!important;white-space:nowrap!important;line-height:1.15!important}
+  .reg-table th{font-size:5.4px!important;background:#e2e8f0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pill{padding:0.5px 2px!important;font-size:5.4px!important;background:none!important;color:#000!important;font-weight:700!important}
 }
 
 /* =========================================================
@@ -531,9 +538,13 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
 }
 .reg-table th, .reg-table td{
   border:1px solid #94a3b8;
-  padding:4px 5px;
+  padding:5px 6px;
   text-align:center;
   white-space:nowrap;
+}
+.reg-table th.left, .reg-table td.left{
+  padding-left:8px;
+  padding-right:8px;
 }
 .reg-table th.left, .reg-table td.left{
   text-align:left;
