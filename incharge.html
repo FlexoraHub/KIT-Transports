@@ -540,6 +540,16 @@ footer strong{color:#174675;letter-spacing:.45px}
   font-weight:800;
   color:#0f172a;
 }
+.reg-sign-row td{
+  height:34px;
+  min-height:34px;
+  background:#ffffff;
+  font-weight:600;
+}
+.reg-sign-row td.left{
+  background:#f8fafc;
+  font-weight:800;
+}
 
 
 @page{
@@ -2012,9 +2022,8 @@ function buildKangeyamRegisterHTML(busObj, monthVal, studentsList, dayDates) {
     const eC = cs.an.isHoliday ? `<td class="m-h">H</td>` : (cs.an.hasEntries ? `<td class="m-a">${cs.an.a}</td>` : `<td>-</td>`);
     return mC + eC;
   }).join('');
-  const inchargeSignCells = dayDates.map(() => `<td style="font-size:8.5px">${esc(inchargeDisp)}</td><td style="font-size:8.5px">${esc(inchargeDisp)}</td>`).join('');
-  const tmSignCells = dayDates.map(() => `<td>TM</td><td>TM</td>`).join('');
-  const prinSignCells = dayDates.map(() => `<td>P</td><td>P</td>`).join('');
+  // Keep all three approval/signature rows completely blank for handwritten signatures.
+  const signatureBlankCells = Array.from({ length: (dayDates.length * 2) + 4 }, () => '<td>&nbsp;</td>').join('');
 
   const overallPPct = totalWorkingEntries ? ((totalPresentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
   const overallAPct = totalWorkingEntries ? ((totalAbsentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
@@ -2079,20 +2088,17 @@ function buildKangeyamRegisterHTML(busObj, monthVal, studentsList, dayDates) {
               <td>-</td>
               <td>${overallAPct}</td>
             </tr>
-            <tr class="reg-foot-row">
+            <tr class="reg-foot-row reg-sign-row">
               <td colspan="5" class="left">BUS INCHARGE (Attendance by)</td>
-              ${inchargeSignCells}
-              <td colspan="4">${esc(inchargeDisp)}</td>
+              ${signatureBlankCells}
             </tr>
-            <tr class="reg-foot-row">
+            <tr class="reg-foot-row reg-sign-row">
               <td colspan="5" class="left">TRANSPORT MANAGER</td>
-              ${tmSignCells}
-              <td colspan="4">Sign</td>
+              ${signatureBlankCells}
             </tr>
-            <tr class="reg-foot-row">
+            <tr class="reg-foot-row reg-sign-row">
               <td colspan="5" class="left">PRINCIPAL</td>
-              ${prinSignCells}
-              <td colspan="4">Sign</td>
+              ${signatureBlankCells}
             </tr>
           </tbody>
         </table>
@@ -2161,7 +2167,7 @@ function exportRegisterSingleSheetExcel(busObj, monthVal, studentsList, dayDates
     strRow.push(studentsList.length, studentsList.length);
     pRow.push(colP[dIdx][0], colP[dIdx][1]);
     aRow.push(colA[dIdx][0], colA[dIdx][1]);
-    incRow.push(inchargeDisp, inchargeDisp);
+    incRow.push('', '');
     tmRow.push('', '');
     prRow.push('', '');
   });
@@ -2171,13 +2177,17 @@ function exportRegisterSingleSheetExcel(busObj, monthVal, studentsList, dayDates
   strRow.push(studentsList.length, '', '', '');
   pRow.push(totalPresentAll, '', ovPPct, '');
   aRow.push('', totalAbsentAll, '', ovAPct);
-  incRow.push(inchargeDisp, '', '', '');
+  incRow.push('', '', '', '');
   tmRow.push('', '', '', '');
   prRow.push('', '', '', '');
 
   aoa.push(strRow, pRow, aRow, incRow, tmRow, prRow);
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
+  // Give the three signature rows extra height in the exported workbook.
+  const signatureStartRow = aoa.length - 3;
+  ws['!rows'] = ws['!rows'] || [];
+  for (let r = signatureStartRow; r < aoa.length; r++) ws['!rows'][r] = { hpt: 30 };
   ws['!pageSetup'] = { orientation: 'landscape', fitToWidth: 1, fitToHeight: 1 };
   ws['!sheetPr'] = { pageSetUpPr: { fitToPage: true } };
   const wb = XLSX.utils.book_new();
