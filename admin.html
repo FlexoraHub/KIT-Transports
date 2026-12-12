@@ -449,14 +449,37 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
   .stat b{font-size:27px}
 }
 
+
+.logo-banner-box{
+  height:54px;
+  max-width:250px;
+  padding:4px 10px;
+  border-radius:12px;
+  background:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 20px rgba(0,0,0,.18);
+  border:2px solid rgba(255,255,255,.75);
+  flex:0 0 auto;
+}
+.logo-banner-box img{
+  max-height:100%;
+  max-width:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  display:block;
+}
+
 </style>
 </head>
 <body>
 <header>
  <div class="brand-lockup">
-  <div class="brand-mark">🚌</div>
+  <div class="logo-banner-box" id="brandMarkBox"><img id="headerLogoImg" src="kitlogo.png" alt="Kongu Institute of Technology" onerror="this.style.display='none';document.getElementById('brandEmoji').style.display='inline';"><span id="brandEmoji" style="display:none;font-size:20px;color:#123B70;font-weight:900;">🚌</span></div>
   <div>
-   <h1>Bus Attendance and Report Management</h1>
+   <h1 id="mainHeaderTitle">Kongu Institute of Technology</h1>
    <p>Admin Control Panel</p>
   </div>
  </div>
@@ -587,7 +610,10 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
    <div class="panel" style="border-top:3px solid #d97706">
     <div class="row">
      <h3>🕒 Incharge Modification & Change History (Timestamped)</h3>
-     <span class="muted">Tracks when a Bus Incharge modified bus details or student roster</span>
+     <div class="actions no-print">
+      <span class="muted">Tracks when a Bus Incharge modified bus details or student roster</span>
+      <button class="danger sm" onclick="clearAllInchargeHistory()">🗑️ Clear History</button>
+     </div>
     </div>
     <div id="inchargeAuditLogTable"></div>
    </div>
@@ -892,6 +918,9 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
     <label>Confirm New Password</label>
     <input type="password" id="ctrlAdminConfirmPassword" placeholder="Re-enter new password">
 
+    <label>Header Logo Image URL (GitHub Raw / Image Link)</label>
+    <input type="url" id="ctrlHeaderLogoUrl" placeholder="https://raw.githubusercontent.com/.../logo.png">
+
     <div class="actions">
      <button class="success" onclick="saveAdminProfileControls()">💾 Save & Update Admin Credentials</button>
     </div>
@@ -975,7 +1004,7 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
  <div class="modal" id="modalContent"></div>
 </div>
 
-<footer>Powered by <strong>RRS FlexoraHUB</strong></footer>
+<footer>Powered by <strong>RRS FlexoraHUB</strong> | OneHUB Many Solutions</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1283,6 +1312,7 @@ function refreshAll(resetTab = false) {
   loadAutoReportFields();
   loadMonthlyAutoFields();
   loadAttendanceWindowFields();
+  applyHeaderBranding();
   previewNextAdminStuId();
 
   if (currentActiveTab === 'dashboard') renderDashboard();
@@ -1474,6 +1504,7 @@ async function saveAssignedIncharge(busId) {
   db.users.push({ id: uid, password: pw, name, role: 'incharge', busId });
   if (b) b.incharge = name;
 
+  applyHeaderBranding();
   await persistDB();
   await syncInchargeCredential(uid, pw, name, busId, b?.name || busId);
   refreshAll(false);
@@ -1489,6 +1520,7 @@ async function removeInchargeUser(uid, busId) {
   } catch (e) {
     console.error(e);
   }
+  applyHeaderBranding();
   await persistDB();
   refreshAll(false);
   assignBusInchargeModal(busId);
@@ -1514,6 +1546,7 @@ async function addBus() {
   db.users.push({ id: userId, password: pass, name: incharge, role: 'incharge', busId });
 
   ['busName', 'busRouteNo', 'busRoute', 'inName', 'inUser', 'inPass'].forEach(id => document.getElementById(id).value = '');
+  applyHeaderBranding();
   await persistDB();
   await syncInchargeCredential(userId, pass, incharge, busId, name);
   refreshAll(false);
@@ -1528,6 +1561,7 @@ async function addDriver() {
 
   db.drivers.push({ id: 'DRV_' + Date.now(), busId, name });
   document.getElementById('driverName').value = '';
+  applyHeaderBranding();
   await persistDB();
   refreshAll(false);
   alert('Driver added to bus.');
@@ -1695,6 +1729,7 @@ async function saveEditedAuditChange(logId) {
   l.details = document.getElementById('chgEditDetails').value.trim() || l.details;
   l.editedByAdminAt = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
+  applyHeaderBranding();
   await persistDB();
   closeModal();
   refreshAll(false);
@@ -1734,6 +1769,7 @@ async function deleteAndRevertAuditChange(logId) {
   }
 
   db.auditLogs.splice(idx, 1);
+  applyHeaderBranding();
   await persistDB();
   closeModal();
   refreshAll(false);
@@ -1811,6 +1847,7 @@ async function saveBusEdits(busId) {
     if (d && inp.value.trim()) d.name = inp.value.trim();
   });
 
+  applyHeaderBranding();
   await persistDB();
   closeModal();
   refreshAll(false);
@@ -1819,6 +1856,7 @@ async function saveBusEdits(busId) {
 
 async function deleteDriver(drvId, busId) {
   db.drivers = db.drivers.filter(d => d.id !== drvId);
+  applyHeaderBranding();
   await persistDB();
   editBusModal(busId);
   refreshAll(false);
@@ -1835,6 +1873,7 @@ async function deleteBus(busId) {
   db.drivers = db.drivers.filter(d => d.busId !== busId);
   db.students = db.students.filter(s => s.busId !== busId);
   db.studentAttendance = db.studentAttendance.filter(a => a.busId !== busId);
+  applyHeaderBranding();
   await persistDB();
   refreshAll(false);
 }
@@ -1865,6 +1904,7 @@ async function addStudent() {
   document.getElementById('studentStop').value = '';
   document.getElementById('studentContact').value = '';
 
+  applyHeaderBranding();
   await persistDB();
   refreshAll(false);
   alert(`Student "${name}" added (${stuId}).`);
@@ -2003,6 +2043,7 @@ async function saveAdminBulkStudents() {
 
   const count = adminBulkDraft.length;
   clearAdminBulkPreview();
+  applyHeaderBranding();
   await persistDB();
   refreshAll(false);
   alert(`✅ ${count} students imported with sequential IDs!`);
@@ -2155,6 +2196,7 @@ async function saveStudentEdit(stuId) {
   s.stop = stop;
   s.contact = contact || '-';
 
+  applyHeaderBranding();
   await persistDB();
   closeModal();
   refreshAll(false);
@@ -2170,6 +2212,7 @@ async function deleteStudentSynced(stuId, afterCallback = null) {
   if (!confirm('Delete this student? It will also be removed from the Bus Incharge list.')) return;
   db.students = db.students.filter(s => s.id !== stuId);
   db.studentAttendance = db.studentAttendance.filter(a => a.studentId !== stuId);
+  applyHeaderBranding();
   await persistDB();
   refreshAll(false);
   if (typeof afterCallback === 'function') afterCallback();
@@ -2614,6 +2657,7 @@ async function addHoliday() {
   db.holidays.push({ id: 'HOL_' + Date.now(), date, reason });
   db.holidays.sort((a, b) => a.date.localeCompare(b.date));
   document.getElementById('holidayReason').value = '';
+  applyHeaderBranding();
   await persistDB();
   refreshAll(false);
   alert(`Date ${date} marked as Campus Holiday.`);
@@ -2647,7 +2691,8 @@ async function editHoliday(id) {
   const nextReason = prompt('Update Holiday Reason:', h.reason);
   if (nextReason !== null && nextReason.trim()) {
     h.reason = nextReason.trim();
-    await persistDB();
+    applyHeaderBranding();
+  await persistDB();
     refreshAll(false);
   }
 }
@@ -2655,6 +2700,7 @@ async function editHoliday(id) {
 async function deleteHoliday(id) {
   if (!confirm('Remove this Campus Holiday?')) return;
   db.holidays = db.holidays.filter(h => h.id !== id);
+  applyHeaderBranding();
   await persistDB();
   refreshAll(false);
 }
@@ -2711,6 +2757,7 @@ async function saveAutoReportSettings() {
     updatedAt: new Date().toISOString()
   };
 
+  applyHeaderBranding();
   await persistDB();
   updateAutoBadge();
   const fbEl = document.getElementById('autoReportFeedback');
@@ -2743,6 +2790,7 @@ async function triggerGenerateReportNow() {
   btn.disabled = true;
   fbEl.textContent = '⏳ Generating Daily Report (Excel + PDF) & sending email...';
 
+  applyHeaderBranding();
   await persistDB();
   try {
     await fetch(webhookUrl, {
@@ -2817,6 +2865,7 @@ async function saveMonthlyAutoSettings() {
     updatedAt: new Date().toISOString()
   };
 
+  applyHeaderBranding();
   await persistDB();
   updateMonthlyAutoBadge();
   const fbEl = document.getElementById('autoMonthlyFeedback');
@@ -2849,6 +2898,7 @@ async function triggerGenerateMonthlyNow() {
   btn.disabled = true;
   fbEl.textContent = '⏳ Generating Monthly Percentage Report (Excel + PDF) & sending email...';
 
+  applyHeaderBranding();
   await persistDB();
   try {
     await fetch(webhookUrl, {
@@ -2878,6 +2928,29 @@ async function triggerGenerateMonthlyNow() {
   }
 }
 
+
+function applyHeaderBranding() {
+  const logoUrl = String(db.headerLogoUrl || db.adminProfile?.headerLogoUrl || 'kitlogo.png').trim() || 'kitlogo.png';
+  const imgEl = document.getElementById('headerLogoImg');
+  const emoEl = document.getElementById('brandEmoji');
+  if (!imgEl || !emoEl) return;
+  imgEl.style.display = 'block';
+  emoEl.style.display = 'none';
+  if (imgEl.getAttribute('src') !== logoUrl) {
+    imgEl.src = logoUrl;
+  }
+}
+
+async function clearAllInchargeHistory() {
+  if (!(db.auditLogs || []).length) return alert('History is already empty.');
+  if (!confirm('Clear ALL Incharge modification history? This cannot be undone.')) return;
+  db.auditLogs = [];
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  alert('🗑️ All Incharge change history cleared.');
+}
+
 function renderAdminControlsTab() {
   const prof = db.adminProfile || {};
   const nameEl = document.getElementById('ctrlAdminName');
@@ -2891,6 +2964,10 @@ function renderAdminControlsTab() {
   }
   if (desigEl && document.activeElement !== desigEl) {
     desigEl.value = prof.designation || 'Bus Transport Manager';
+  }
+  const logoInp = document.getElementById('ctrlHeaderLogoUrl');
+  if (logoInp && document.activeElement !== logoInp) {
+    logoInp.value = db.headerLogoUrl || prof.headerLogoUrl || '';
   }
   if (emailEl && document.activeElement !== emailEl) {
     emailEl.value = prof.email || session.email || auth.currentUser?.email || '';
@@ -2927,8 +3004,11 @@ async function saveAdminProfileControls() {
     }
   }
 
+  const headerLogoUrl = (document.getElementById('ctrlHeaderLogoUrl')?.value || '').trim();
+  db.headerLogoUrl = headerLogoUrl;
   const prevProf = db.adminProfile || {};
   db.adminProfile = {
+    headerLogoUrl,
     name,
     designation: designation || 'Bus Transport Manager',
     email,
@@ -2979,6 +3059,7 @@ async function saveAdminProfileControls() {
     }
   }
 
+  applyHeaderBranding();
   await persistDB();
   document.getElementById('ctrlAdminPassword').value = '';
   document.getElementById('ctrlAdminConfirmPassword').value = '';
@@ -3008,6 +3089,7 @@ async function saveAttendanceWindowConfig() {
     anEnd: document.getElementById('anEndTime').value || '18:30',
     updatedAt: new Date().toISOString()
   };
+  applyHeaderBranding();
   await persistDB();
   alert('✅ Attendance marking time window saved & synced with Bus Incharge panels!');
 }
@@ -3031,6 +3113,7 @@ async function unlockAttendanceSubmission() {
     return alert(`No locked attendance found for ${date} (${busId === 'all' ? 'All Buses' : busId}, ${period}).`);
   }
 
+  applyHeaderBranding();
   await persistDB();
   alert(`🔓 Unlocked ${unlockedCount} attendance record(s) for ${date} (${busId === 'all' ? 'All Buses' : 'Selected Bus'}).`);
 }
@@ -3048,6 +3131,7 @@ async function unlockAllBusesForDate() {
     return alert(`No locked attendance records found across any bus on ${date}.`);
   }
 
+  applyHeaderBranding();
   await persistDB();
   alert(`🔓 Unlocked all ${unlockedCount} locked bus attendance records for ${date}!`);
 }
