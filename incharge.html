@@ -446,14 +446,37 @@ footer strong{color:#174675;letter-spacing:.45px}
   header p,#who{color:#333!important}
 }
 
+
+.logo-banner-box{
+  height:54px;
+  max-width:250px;
+  padding:4px 10px;
+  border-radius:12px;
+  background:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 20px rgba(0,0,0,.18);
+  border:2px solid rgba(255,255,255,.75);
+  flex:0 0 auto;
+}
+.logo-banner-box img{
+  max-height:100%;
+  max-width:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  display:block;
+}
+
 </style>
 </head>
 <body>
 <header>
  <div class="brand-lockup">
-  <div class="brand-mark">🚌</div>
+  <div class="logo-banner-box" id="brandMarkBox"><img id="headerLogoImg" src="kitlogo.png" alt="Kongu Institute of Technology" onerror="this.style.display='none';document.getElementById('brandEmoji').style.display='inline';"><span id="brandEmoji" style="display:none;font-size:20px;color:#123B70;font-weight:900;">🚌</span></div>
   <div>
-   <h1>Bus Attendance and Report Management</h1>
+   <h1 id="mainHeaderTitle">Kongu Institute of Technology</h1>
    <p id="busHeaderSub">Bus Incharge Panel</p>
   </div>
  </div>
@@ -542,7 +565,7 @@ footer strong{color:#174675;letter-spacing:.45px}
   <div id="markTableWrap"></div>
 
   <div class="actions no-print" style="margin-top:18px">
-   <button id="finalSubmitBtn" class="success" onclick="openConfirmSubmitModal()">🔒 Final Submit & Lock Attendance</button>
+   <button id="finalSubmitBtn" class="success" onclick="saveAttendanceDirect()">💾 Save Attendance</button>
   </div>
  </section>
 
@@ -689,7 +712,7 @@ footer strong{color:#174675;letter-spacing:.45px}
  <div class="modal" id="modalContent"></div>
 </div>
 
-<footer>Powered by <strong>RRS FlexoraHUB</strong></footer>
+<footer>Powered by <strong>RRS FlexoraHUB</strong> | OneHUB Many Solutions</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -900,6 +923,7 @@ async function initPage() {
         db = docSnap.data();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
         updateBusContextUI();
+  applyHeaderBranding();
         renderMarkAttendance();
         renderStudentsRoster();
       }
@@ -919,6 +943,7 @@ async function initPage() {
   document.getElementById('monthPick').value = monthStr();
 
   updateBusContextUI();
+  applyHeaderBranding();
   renderMarkAttendance();
 }
 
@@ -996,31 +1021,34 @@ function renderMarkAttendance() {
     return;
   }
 
-  const isLocked = Boolean(lock);
+  const winCheck = getAttendanceWindowStatus(period);
+  const isLocked = !winCheck.allowed;
   if (isLocked) {
-    pillEl.innerHTML = `<span class="pill locked-pill">🔒 ${esc(period)} SUBMITTED & LOCKED</span>`;
+    pillEl.innerHTML = `<span class="pill holiday-pill">🔒 TIME WINDOW LOCKED</span>`;
     alertEl.className = 'notice warn';
-    alertEl.innerHTML = `<b>${esc(periodText)} Attendance Submitted & Locked:</b> Submitted by <b>${esc(lock.submittedBy)}</b> at ${new Date(lock.submittedAt).toLocaleTimeString()}. Present: <b>${lock.presentCount}</b> | Absent: <b>${lock.absentCount}</b>.`;
+    alertEl.innerHTML = `<b>${esc(periodText)}:</b> ${esc(winCheck.message)} — Marking screen is locked.`;
     submitBtn.disabled = true;
     btnAllP.disabled = true;
     btnAllA.disabled = true;
   } else {
-    const winCheck = getAttendanceWindowStatus(period);
-    if (!winCheck.allowed) {
-      pillEl.innerHTML = `<span class="pill holiday-pill">⏰ WINDOW CLOSED</span>`;
-      alertEl.className = 'notice warn';
-      alertEl.innerHTML = `<b>${esc(periodText)}:</b> ${esc(winCheck.message)}`;
-      submitBtn.disabled = true;
-      btnAllP.disabled = true;
-      btnAllA.disabled = true;
-    } else {
-      pillEl.innerHTML = `<span class="pill present">${esc(period)} OPEN</span>`;
-      alertEl.className = 'notice';
-      alertEl.innerHTML = `<b>${esc(periodText)}:</b> Mark <b>Present</b> or <b>Absent</b> for each student (${students.length} students), then click <b>Final Submit & Lock Attendance</b>.`;
-      submitBtn.disabled = !students.length;
-      btnAllP.disabled = !students.length;
-      btnAllA.disabled = !students.length;
-    }
+    pillEl.innerHTML = `<span class="pill present">${esc(period)} OPEN (EDITABLE)</span>`;
+    alertEl.className = 'notice';
+    const hasSavedForPeriod = db.studentAttendance.some(
+      a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === period
+    );
+    const fnRecordsForDay = (period === 'AN' && !hasSavedForPeriod)
+      ? db.studentAttendance.filter(a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === 'FN')
+      : [];
+    const fnSyncedNote = (period === 'AN' && !hasSavedForPeriod && fnRecordsForDay.length)
+      ? ' <span class="pill locked-pill">AUTO-SYNCED FROM FN</span>'
+      : '';
+    const winNote = (db.attendanceWindowConfig && db.attendanceWindowConfig.enforceWindow)
+      ? ` (Active until ${period === 'AN' ? (db.attendanceWindowConfig.anEnd || '18:30') : (db.attendanceWindowConfig.fnEnd || '10:30')})`
+      : '';
+    alertEl.innerHTML = `<b>${esc(periodText)}${esc(winNote)}:</b>${fnSyncedNote} Mark or update <b>Present</b> / <b>Absent</b> anytime within the allowed window, then click <b>Save Attendance</b>.`;
+    submitBtn.disabled = !students.length;
+    btnAllP.disabled = !students.length;
+    btnAllA.disabled = !students.length;
   }
 
   if (!students.length) {
@@ -1030,9 +1058,23 @@ function renderMarkAttendance() {
   }
 
   draftMarks = {};
+  const hasSavedForPeriodDraft = db.studentAttendance.some(
+    a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === period
+  );
+  const fnRecordsForDraft = (period === 'AN' && !hasSavedForPeriodDraft)
+    ? db.studentAttendance.filter(a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === 'FN')
+    : [];
+
   students.forEach(s => {
     const rec = db.studentAttendance.find(a => a.studentId === s.id && a.date === date && a.busId === activeBusId && (a.period || 'FN') === period);
-    draftMarks[s.id] = rec?.status || 'Present';
+    if (rec?.status) {
+      draftMarks[s.id] = rec.status;
+    } else if (period === 'AN' && fnRecordsForDraft.length) {
+      const fnRec = fnRecordsForDraft.find(x => x.studentId === s.id);
+      draftMarks[s.id] = fnRec?.status || 'Present';
+    } else {
+      draftMarks[s.id] = 'Present';
+    }
   });
 
   wrap.innerHTML = `<div class="table-wrap"><table>
@@ -1087,62 +1129,20 @@ function updateLivePreview() {
   document.getElementById('liveCountPreview').textContent = `Present: ${p}  |  Absent: ${a}  |  Total: ${vals.length}`;
 }
 
-function openConfirmSubmitModal() {
+async function saveAttendanceDirect() {
   const date = document.getElementById('attDate').value || todayStr();
   const period = document.getElementById('attPeriod')?.value || 'FN';
   const winCheck = getAttendanceWindowStatus(period);
   if (!winCheck.allowed) return alert(winCheck.message);
-  if (isHoliday(date)) return alert('Cannot submit attendance on a Campus Holiday.');
-  if (getLockRecord(date, activeBusId, period)) return alert(`${period} attendance is already submitted and locked for this date.`);
+  if (isHoliday(date)) return alert('Cannot mark attendance on a Campus Holiday.');
 
   const students = db.students.filter(s => s.busId === activeBusId);
-  if (!students.length) return alert('No students to submit.');
+  if (!students.length) return alert('No students to save.');
 
-  let pCount = 0, aCount = 0;
-  const absentNames = [];
-  students.forEach(s => {
-    const st = draftMarks[s.id] || 'Present';
-    if (st === 'Present') pCount++;
-    else {
-      aCount++;
-      absentNames.push(s.name);
-    }
-  });
-
-  const bus = db.buses.find(b => b.id === activeBusId);
-  openModal(`
-    <h2>Confirm Attendance Submission (${esc(getPeriodLabel(period))})</h2>
-    <div class="notice">
-      <b>Bus:</b> ${esc(bus?.name || activeBusId)} &nbsp;|&nbsp; <b>Date:</b> ${esc(date)} &nbsp;|&nbsp; <b>Period:</b> ${esc(getPeriodLabel(period))}
-    </div>
-    <div class="grid" style="margin-bottom:14px">
-      <div class="stat"><b style="color:var(--green)">${pCount}</b><span>Total Present</span></div>
-      <div class="stat"><b style="color:var(--red)">${aCount}</b><span>Total Absent</span></div>
-      <div class="stat"><b>${students.length}</b><span>Total Students</span></div>
-    </div>
-    ${absentNames.length ? `<p class="muted"><b>Absent Students:</b> ${esc(absentNames.join(', '))}</p>` : '<p class="muted">All students are marked Present.</p>'}
-    <p style="font-size:13px;color:var(--ink);font-weight:600">Once confirmed, this ${esc(period)} attendance record will be locked for ${esc(date)}.</p>
-    <div class="actions" style="margin-top:16px">
-      <button class="success" onclick="confirmAndLockAttendance()">✓ Confirm to Submit the Attendance</button>
-      <button class="secondary" onclick="closeModal()">Cancel</button>
-    </div>
-  `);
-}
-
-async function confirmAndLockAttendance() {
-  const date = document.getElementById('attDate').value || todayStr();
-  const period = document.getElementById('attPeriod')?.value || 'FN';
-  const students = db.students.filter(s => s.busId === activeBusId);
-  if (getLockRecord(date, activeBusId, period)) {
-    closeModal();
-    renderMarkAttendance();
-    return;
-  }
-
-  const confirmBtn = document.querySelector('#modalContent button.success');
-  if (confirmBtn) {
-    confirmBtn.disabled = true;
-    confirmBtn.textContent = '⏳ Saving & Locking...';
+  const saveBtn = document.getElementById('finalSubmitBtn');
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = '⏳ Saving...';
   }
 
   let pCount = 0, aCount = 0;
@@ -1161,36 +1161,27 @@ async function confirmAndLockAttendance() {
     });
   });
 
-  db.lockedSubmissions = (db.lockedSubmissions || []).filter(x => !(x.date === date && x.busId === activeBusId && (x.period || 'FN') === period));
-  db.lockedSubmissions.push({
-    date,
-    period,
-    busId: activeBusId,
-    submittedBy: session.name || 'Bus Incharge',
-    submittedAt: new Date().toISOString(),
-    presentCount: pCount,
-    absentCount: aCount
-  });
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-
-  if (typeof fbDb !== 'undefined' && fbDb) {
-    try {
-      await Promise.race([
-        fbDb.collection('system').doc('transportData').set(db),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 6000))
-      ]);
-    } catch (e) {
-      console.warn('Firestore sync warning:', e);
-    }
+  await persistDB();
+  if (saveBtn) {
+    saveBtn.disabled = false;
+    saveBtn.textContent = '💾 Save Attendance';
   }
-
-  closeModal();
   renderMarkAttendance();
   renderDailyReport();
   renderMonthlySummary();
-  alert(`✅ ${period} Attendance Submitted & Locked!
-Present: ${pCount} | Absent: ${aCount}`);
+  alert(`✅ ${period} Attendance Saved! Present: ${pCount} | Absent: ${aCount}`);
+}
+
+function applyHeaderBranding() {
+  const logoUrl = String(db.headerLogoUrl || db.adminProfile?.headerLogoUrl || 'kitlogo.png').trim() || 'kitlogo.png';
+  const imgEl = document.getElementById('headerLogoImg');
+  const emoEl = document.getElementById('brandEmoji');
+  if (!imgEl || !emoEl) return;
+  imgEl.style.display = 'block';
+  emoEl.style.display = 'none';
+  if (imgEl.getAttribute('src') !== logoUrl) {
+    imgEl.src = logoUrl;
+  }
 }
 
 function renderDailyReport() {
@@ -1628,6 +1619,7 @@ async function saveIncBulkStudents() {
   const count = incBulkDraft.length;
   clearIncBulkPreview();
   updateBusContextUI();
+  applyHeaderBranding();
   renderStudentsRoster();
   renderMarkAttendance();
   await logAuditChange('Bulk Students Imported', `Imported ${count} students into ${activeBusId}`, snapBefore);
@@ -1659,6 +1651,7 @@ async function addStudentToBus() {
   document.getElementById('newStuStop').value = '';
   document.getElementById('newStuContact').value = '';
   updateBusContextUI();
+  applyHeaderBranding();
 
   await persistDB();
   renderStudentsRoster();
@@ -1787,6 +1780,7 @@ async function deleteStudentFromBus(stuId) {
   db.studentAttendance = db.studentAttendance.filter(a => a.studentId !== stuId);
   await logAuditChange('Student Removed', `Removed student ${removedStu?.name || stuId} (${stuId})`, snapBefore);
   updateBusContextUI();
+  applyHeaderBranding();
   renderStudentsRoster();
   renderMarkAttendance();
   renderDailyReport();
@@ -1891,6 +1885,7 @@ async function saveInchargeBusDetails() {
 
   closeModal();
   updateBusContextUI();
+  applyHeaderBranding();
   renderBusDetails();
   await logAuditChange('Bus Details Edited', changes.join(' | ') || 'Updated bus record', snapBefore);
   alert('✅ Bus details updated & synced to Admin Panel!');
