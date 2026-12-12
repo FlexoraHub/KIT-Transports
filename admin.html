@@ -189,6 +189,7 @@ h3{font-size:15px;margin:0 0 11px;color:var(--navy-2)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
 label{display:block;font-size:12px;font-weight:750;color:#47566e;margin:0 0 7px}
+input[type="checkbox"]{width:16px;height:16px;margin:0;padding:0;cursor:pointer;accent-color:#174A83;}
 input,select,textarea{
   width:100%;padding:11px 13px;border:1px solid #d5deea;border-radius:10px;
   background:#fff;font:inherit;color:var(--ink);margin-bottom:13px;
@@ -408,6 +409,7 @@ button.secondary{background:#EEF3F9;color:#25415F;border:1px solid #DCE6F1}
 button.success{background:linear-gradient(135deg,#16845b,#0f6343)}
 button.warn{background:linear-gradient(135deg,#F2A13B,#D97706)}
 button.danger{background:linear-gradient(135deg,#D34B4B,#A92E2E)}
+input[type="checkbox"]{width:16px;height:16px;margin:0;padding:0;cursor:pointer;accent-color:#174A83;}
 input,select,textarea{
   border:1px solid #D6E1ED;border-radius:10px;
   padding:12px 13px;background:#FBFDFF;
@@ -566,9 +568,9 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
 <body>
 <header>
  <div class="brand-lockup">
-  <div class="logo-banner-box" id="brandMarkBox"><img id="headerLogoImg" src="kitlogo.png" alt="Kangeyam Institute of Technology" onerror="this.style.display='none';document.getElementById('brandEmoji').style.display='inline';"><span id="brandEmoji" style="display:none;font-size:20px;color:#123B70;font-weight:900;">🚌</span></div>
+  <div class="logo-banner-box" id="brandMarkBox"><img id="headerLogoImg" src="kitlogo.png" alt="Kongu Institute of Technology" onerror="this.style.display='none';document.getElementById('brandEmoji').style.display='inline';"><span id="brandEmoji" style="display:none;font-size:20px;color:#123B70;font-weight:900;">🚌</span></div>
   <div>
-   <h1 id="mainHeaderTitle">Kangeyam Institute of Technology</h1>
+   <h1 id="mainHeaderTitle">Kongu Institute of Technology</h1>
    <p>Admin Control Panel</p>
   </div>
  </div>
@@ -651,7 +653,7 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
    </div>
   </div>
 
-  <!-- SUB-PAGE 1: MANAGE BUS & INCHARGE (ADD / EDIT / DRIVER) -->
+  <!-- SUB-PAGE 1: MANAGE BUS & INCHARGE (ADD MANUAL / BULK EXCEL / DRIVER) -->
   <div id="busSubView-manage">
    <div class="grid-2">
     <div class="panel" style="border-top:3px solid #2865A6">
@@ -671,24 +673,56 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
      <button onclick="addBus()">Save Bus & Incharge</button>
     </div>
 
-    <div class="panel" style="border-top:3px solid #16845b">
-     <h3>Add a Driver to a Bus</h3>
-     <label>Select Bus</label>
-     <select id="driverBus"></select>
-     <label>Driver Name</label>
-     <input id="driverName" placeholder="Driver Full Name">
-     <button onclick="addDriver()">Add Driver</button>
-     <p class="muted">Create Bus Incharge usernames & passwords here so incharges can sign in to their portal.</p>
+    <div style="display:flex;flex-direction:column;gap:18px">
+     <div class="panel" style="border-top:3px solid #F28C28;margin-bottom:0">
+      <h3>📥 Bulk Bus Entry (Import Excel / CSV)</h3>
+      <div class="notice" style="margin-bottom:12px">
+       Upload an Excel sheet (<code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code>) with column-wise details: <b>Bus Number</b>, <b>Route Number</b>, <b>Route Name</b>, <b>Bus Incharge Name</b>, <b>Incharge Username</b>, and <b>Incharge Password</b> to add all buses (e.g., 50 buses) automatically.
+      </div>
+      <label>Choose Excel / CSV File</label>
+      <input type="file" id="adminBusExcelInput" accept=".xlsx,.xls,.csv" onchange="handleAdminBusExcelUpload(event)">
+      <div class="actions">
+       <button class="secondary sm" onclick="downloadSampleBusTemplate()">⬇ Download Sample Bus Excel Format</button>
+      </div>
+     </div>
+
+     <div class="panel" style="border-top:3px solid #16845b;margin-bottom:0">
+      <h3>Add a Driver to a Bus</h3>
+      <label>Select Bus</label>
+      <select id="driverBus"></select>
+      <label>Driver Name</label>
+      <input id="driverName" placeholder="Driver Full Name">
+      <button onclick="addDriver()">Add Driver</button>
+      <p class="muted" style="margin-bottom:0">Create Bus Incharge usernames & passwords here so incharges can sign in to their portal.</p>
+     </div>
     </div>
+   </div>
+
+   <div id="adminBusBulkPreviewPanel" class="panel hidden no-print" style="border:2px solid #2865A6;margin-top:16px">
+    <div class="row">
+     <h3>📋 Bulk Bus Import Preview & Edit (<span id="adminBusBulkCount">0</span> Buses Ready)</h3>
+     <div class="actions">
+      <button class="secondary sm" onclick="clearAdminBusBulkPreview()">Cancel Import</button>
+      <button class="success sm" onclick="saveAdminBulkBuses()">✅ Save & Import All Buses</button>
+     </div>
+    </div>
+    <p class="muted" style="margin:6px 0 12px">Review or edit any row below before saving. All buses and Bus Incharge login credentials will sync automatically.</p>
+    <div id="adminBusBulkPreviewTable"></div>
    </div>
   </div>
 
   <!-- SUB-PAGE 2: VIEW ALL BUSES -->
   <div id="busSubView-viewAll" class="hidden">
    <div class="panel" style="border-top:3px solid #16845b">
-    <div class="row">
-     <h3>Registered Buses / View All Buses</h3>
-     <span class="muted">Live synced with Bus Incharge edits • View, Edit, or Delete any bus record</span>
+    <div class="row" style="margin-bottom:12px">
+     <div>
+      <h3 style="margin-bottom:4px">Registered Buses / View All Buses</h3>
+      <span class="muted">Select checkboxes to delete specific buses, or use Delete All Buses</span>
+     </div>
+     <div class="actions no-print">
+      <button class="warn sm" id="btnDeleteSelectedBuses" onclick="deleteSelectedBuses()" disabled>🗑️ Delete Selected (<span id="selectedBusCount">0</span>)</button>
+      <button class="danger sm" onclick="deleteAllBuses()">🗑️ Delete All Buses</button>
+     </div>
     </div>
     <div id="busTable"></div>
    </div>
@@ -1657,18 +1691,218 @@ async function addDriver() {
   alert('Driver added to bus.');
 }
 
+let adminBusBulkDraft = [];
+let selectedBusIds = new Set();
+
+function downloadSampleBusTemplate() {
+  const sampleRows = [
+    {
+      'Bus Number': 'TN42V9101',
+      'Route Number': '110',
+      'Route Name': 'TIRUPPUR',
+      'Bus Incharge Name': 'Rohith Ragav',
+      'Incharge Username': 'bus110',
+      'Incharge Password': 'bus110@kit'
+    },
+    {
+      'Bus Number': 'TN42BZ0680',
+      'Route Number': '146',
+      'Route Name': 'DHARAPURAM',
+      'Bus Incharge Name': 'Vadivelsankar',
+      'Incharge Username': 'bus146',
+      'Incharge Password': 'bus146@kit'
+    },
+    {
+      'Bus Number': 'TN39AB1234',
+      'Route Number': '112',
+      'Route Name': 'KANGEYAM',
+      'Bus Incharge Name': 'Suresh Kumar',
+      'Incharge Username': 'bus112',
+      'Incharge Password': 'bus112@kit'
+    }
+  ];
+  const ws = XLSX.utils.json_to_sheet(sampleRows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Buses');
+  XLSX.writeFile(wb, 'KIT_Buses_Bulk_Import_Template.xlsx');
+}
+
+function mapExcelRowToBus(row) {
+  const mapped = {};
+  Object.keys(row || {}).forEach(origKey => {
+    const nk = normalizeHeaderKey(origKey);
+    const val = String(row[origKey] ?? '').trim();
+    if (!val) return;
+    if (!mapped.busName && (nk.includes('busnumber') || nk.includes('busno') || nk === 'bus' || nk.includes('vehicleno') || nk.includes('regno'))) {
+      mapped.busName = val;
+    } else if (!mapped.routeNo && (nk.includes('routenumber') || nk.includes('routeno') || nk === 'routeid')) {
+      mapped.routeNo = val;
+    } else if (!mapped.route && (nk.includes('routename') || nk === 'route' || nk.includes('destination') || nk.includes('place'))) {
+      mapped.route = val;
+    } else if (!mapped.incharge && (nk.includes('inchargename') || nk === 'incharge' || nk.includes('busincharge'))) {
+      mapped.incharge = val;
+    } else if (!mapped.username && (nk.includes('username') || nk.includes('userid') || nk === 'user' || nk.includes('login'))) {
+      mapped.username = val.toLowerCase();
+    } else if (!mapped.password && (nk.includes('password') || nk.includes('pass') || nk === 'pwd')) {
+      mapped.password = val;
+    }
+  });
+
+  const vals = Object.values(row || {}).map(v => String(v ?? '').trim()).filter(Boolean);
+  if (!mapped.busName && vals[0]) mapped.busName = vals[0];
+  if (!mapped.routeNo && vals[1]) mapped.routeNo = vals[1];
+  if (!mapped.route && vals[2]) mapped.route = vals[2];
+  if (!mapped.incharge && vals[3]) mapped.incharge = vals[3];
+  if (!mapped.username && vals[4]) mapped.username = vals[4].toLowerCase();
+  if (!mapped.password && vals[5]) mapped.password = vals[5];
+
+  return {
+    busName: mapped.busName || '',
+    routeNo: mapped.routeNo || mapped.busName || '',
+    route: mapped.route || 'General Route',
+    incharge: mapped.incharge || 'Bus Incharge',
+    username: (mapped.username || '').trim().toLowerCase(),
+    password: mapped.password || ''
+  };
+}
+
+function handleAdminBusExcelUpload(evt) {
+  const file = evt.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const firstSheet = wb.Sheets[wb.SheetNames[0]];
+      const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+      const parsed = rawRows.map(mapExcelRowToBus).filter(r => r.busName || r.routeNo);
+      if (!parsed.length) {
+        return alert('No valid bus rows found in the uploaded Excel/CSV file.');
+      }
+      adminBusBulkDraft = parsed;
+      renderAdminBusBulkPreview();
+    } catch (err) {
+      alert('Error reading Excel/CSV file. Please upload a valid .xlsx, .xls, or .csv file.');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function renderAdminBusBulkPreview() {
+  const panel = document.getElementById('adminBusBulkPreviewPanel');
+  if (!adminBusBulkDraft.length) {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  document.getElementById('adminBusBulkCount').textContent = adminBusBulkDraft.length;
+  document.getElementById('adminBusBulkPreviewTable').innerHTML = `<div class="table-wrap"><table>
+    <tr>
+      <th>S.No</th>
+      <th>Bus Number</th>
+      <th>Route Number</th>
+      <th>Route Name</th>
+      <th>Bus Incharge Name</th>
+      <th>Incharge Username</th>
+      <th>Incharge Password</th>
+      <th>Remove</th>
+    </tr>
+    ${adminBusBulkDraft.map((r, i) => `<tr>
+      <td>${i + 1}</td>
+      <td><input class="inline-edit" value="${esc(r.busName)}" onchange="adminBusBulkDraft[${i}].busName=this.value.trim()"></td>
+      <td><input class="inline-edit" value="${esc(r.routeNo)}" onchange="adminBusBulkDraft[${i}].routeNo=this.value.trim()"></td>
+      <td><input class="inline-edit" value="${esc(r.route)}" onchange="adminBusBulkDraft[${i}].route=this.value.trim()"></td>
+      <td><input class="inline-edit" value="${esc(r.incharge)}" onchange="adminBusBulkDraft[${i}].incharge=this.value.trim()"></td>
+      <td><input class="inline-edit" value="${esc(r.username)}" onchange="adminBusBulkDraft[${i}].username=this.value.trim().toLowerCase()"></td>
+      <td><input class="inline-edit" value="${esc(r.password)}" onchange="adminBusBulkDraft[${i}].password=this.value"></td>
+      <td><button class="danger sm" onclick="adminBusBulkDraft.splice(${i},1);renderAdminBusBulkPreview();">✕</button></td>
+    </tr>`).join('')}
+  </table></div>`;
+
+  panel.classList.remove('hidden');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function clearAdminBusBulkPreview() {
+  adminBusBulkDraft = [];
+  const inp = document.getElementById('adminBusExcelInput');
+  if (inp) inp.value = '';
+  document.getElementById('adminBusBulkPreviewPanel')?.classList.add('hidden');
+}
+
+async function saveAdminBulkBuses() {
+  if (!adminBusBulkDraft.length) return;
+
+  const validRows = adminBusBulkDraft.filter(r => r.busName && r.username && r.password);
+  if (!validRows.length) {
+    return alert('Ensure each row has Bus Number, Incharge Username, and Incharge Password.');
+  }
+
+  let addedCount = 0;
+  let skippedDupes = [];
+  const baseTs = Date.now();
+
+  for (let idx = 0; idx < validRows.length; idx++) {
+    const r = validRows[idx];
+    const cleanUser = r.username.trim().toLowerCase();
+    if (db.users.some(u => u.id.toLowerCase() === cleanUser)) {
+      skippedDupes.push(cleanUser);
+      continue;
+    }
+    const token = (r.routeNo || r.busName).replace(/[^A-Za-z0-9]/g, '_').toUpperCase();
+    const busId = `BUS_${token}_${String(baseTs + idx).slice(-4)}`;
+    db.buses.push({
+      id: busId,
+      name: r.busName,
+      routeNo: r.routeNo || r.busName,
+      route: r.route || 'General Route',
+      incharge: r.incharge || 'Bus Incharge'
+    });
+    db.users.push({
+      id: cleanUser,
+      password: r.password,
+      name: r.incharge || 'Bus Incharge',
+      role: 'incharge',
+      busId
+    });
+    await syncInchargeCredential(cleanUser, r.password, r.incharge || 'Bus Incharge', busId, r.busName);
+    addedCount++;
+  }
+
+  clearAdminBusBulkPreview();
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  showBusSubView('viewAll');
+
+  let msg = `✅ ${addedCount} bus(es) imported & added successfully!`;
+  if (skippedDupes.length) {
+    msg += `\n⚠️ Skipped duplicate username(s): ${skippedDupes.join(', ')}`;
+  }
+  alert(msg);
+}
+
 function renderBuses() {
   const regTotalEl = document.getElementById('regBusTotal');
   if (regTotalEl) regTotalEl.textContent = db.buses.length;
   const wrap = document.getElementById('busTable');
   if (!wrap) return;
+
+  const existingIds = new Set(db.buses.map(b => b.id));
+  selectedBusIds.forEach(id => { if (!existingIds.has(id)) selectedBusIds.delete(id); });
+  updateBusSelectionToolbar();
+
   if (!db.buses.length) {
     wrap.innerHTML = '<div class="empty">No buses registered yet.</div>';
     return;
   }
 
+  const allChecked = db.buses.length > 0 && db.buses.every(b => selectedBusIds.has(b.id));
+
   wrap.innerHTML = `<div class="table-wrap"><table>
     <tr>
+      <th style="width:36px;text-align:center"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleSelectAllBuses(this.checked)" title="Select All Buses"></th>
       <th>S.No</th>
       <th>Bus Number</th>
       <th>Route No</th>
@@ -1682,7 +1916,9 @@ function renderBuses() {
       const drvList = db.drivers.filter(d => d.busId === b.id).map(d => esc(d.name)).join(', ') || '-';
       const usr = db.users.find(u => u.busId === b.id);
       const stuCnt = db.students.filter(s => s.busId === b.id).length;
+      const isChecked = selectedBusIds.has(b.id);
       return `<tr>
+        <td style="text-align:center"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSingleBusSelect('${b.id}', this.checked)"></td>
         <td>${idx + 1}</td>
         <td><b>${esc(b.name)}</b></td>
         <td><code>${esc(b.routeNo || b.id)}</code></td>
@@ -1701,6 +1937,76 @@ function renderBuses() {
       </tr>`;
     }).join('')}
   </table></div>`;
+}
+
+function toggleSingleBusSelect(busId, checked) {
+  if (checked) selectedBusIds.add(busId);
+  else selectedBusIds.delete(busId);
+  updateBusSelectionToolbar();
+}
+
+function toggleSelectAllBuses(checked) {
+  selectedBusIds.clear();
+  if (checked) {
+    db.buses.forEach(b => selectedBusIds.add(b.id));
+  }
+  renderBuses();
+}
+
+function updateBusSelectionToolbar() {
+  const cntEl = document.getElementById('selectedBusCount');
+  const btnEl = document.getElementById('btnDeleteSelectedBuses');
+  if (cntEl) cntEl.textContent = selectedBusIds.size;
+  if (btnEl) btnEl.disabled = selectedBusIds.size === 0;
+}
+
+async function deleteSelectedBuses() {
+  if (!selectedBusIds.size) return;
+  const count = selectedBusIds.size;
+  if (!confirm(`Delete ${count} selected bus(es) along with their incharges, drivers, students, and attendance records?`)) return;
+
+  const idsToRemove = new Set(selectedBusIds);
+  const busIncharges = db.users.filter(u => idsToRemove.has(u.busId) && u.role === 'incharge');
+  for (const u of busIncharges) {
+    try { await fbDb.collection('inchargeAccounts').doc(u.id.toLowerCase()).delete(); } catch (e) {}
+  }
+
+  db.buses = db.buses.filter(b => !idsToRemove.has(b.id));
+  db.users = db.users.filter(u => !idsToRemove.has(u.busId));
+  db.drivers = db.drivers.filter(d => !idsToRemove.has(d.busId));
+  db.students = db.students.filter(s => !idsToRemove.has(s.busId));
+  db.studentAttendance = db.studentAttendance.filter(a => !idsToRemove.has(a.busId));
+  db.lockedSubmissions = (db.lockedSubmissions || []).filter(x => !idsToRemove.has(x.busId));
+
+  selectedBusIds.clear();
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  alert(`🗑️ Deleted ${count} selected bus(es).`);
+}
+
+async function deleteAllBuses() {
+  if (!db.buses.length) return alert('No buses to delete.');
+  const total = db.buses.length;
+  if (!confirm(`⚠️ Delete ALL ${total} buses along with their incharge logins, drivers, students, and attendance records? This cannot be undone.`)) return;
+
+  const busIncharges = db.users.filter(u => u.role === 'incharge');
+  for (const u of busIncharges) {
+    try { await fbDb.collection('inchargeAccounts').doc(u.id.toLowerCase()).delete(); } catch (e) {}
+  }
+
+  db.buses = [];
+  db.users = db.users.filter(u => u.role !== 'incharge');
+  db.drivers = [];
+  db.students = [];
+  db.studentAttendance = [];
+  db.lockedSubmissions = [];
+  selectedBusIds.clear();
+
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  alert(`🗑️ All ${total} buses have been deleted.`);
 }
 
 function renderInchargeAuditLogs() {
@@ -3548,4 +3854,3 @@ initData();
 </script>
 </body>
 </html>
-.
