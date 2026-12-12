@@ -3009,7 +3009,6 @@ async function addHoliday() {
 
   db.holidays.push({ id: 'HOL_' + Date.now(), date, reason });
   db.holidays.sort((a, b) => a.date.localeCompare(b.date));
-  logHolidayHistory('Holiday Marked', date, reason);
   document.getElementById('holidayReason').value = '';
   applyHeaderBranding();
   await persistDB();
@@ -3018,41 +3017,23 @@ async function addHoliday() {
 }
 
 function renderHolidays() {
-  loadWeeklyHolidayFields();
   const wrap = document.getElementById('holidayTable');
   if (!db.holidays.length) {
-    wrap.innerHTML = '<div class="empty">No explicit campus holidays marked yet.</div>';
-  } else {
-    wrap.innerHTML = `<div class="table-wrap"><table>
-      <tr><th>S.No</th><th>Date</th><th>Holiday Reason</th><th>Actions</th></tr>
-      ${db.holidays.map((h, i) => `<tr>
-        <td>${i + 1}</td>
-        <td><b>${esc(h.date)}</b></td>
-        <td>${esc(h.reason)}</td>
-        <td>
-          <div class="actions">
-            <button class="secondary sm" onclick="editHoliday('${h.id}')">Edit</button>
-            <button class="danger sm" onclick="deleteHoliday('${h.id}')">Delete</button>
-          </div>
-        </td>
-      </tr>`).join('')}
-    </table></div>`;
-  }
-
-  const histWrap = document.getElementById('holidayHistoryTable');
-  const histList = db.holidayHistory || [];
-  if (!histWrap) return;
-  if (!histList.length) {
-    histWrap.innerHTML = '<div class="empty">No campus holiday history recorded yet.</div>';
+    wrap.innerHTML = '<div class="empty">No campus holidays marked yet.</div>';
     return;
   }
-  histWrap.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>Timestamp</th><th>Action</th><th>Date / Rule</th><th>Details</th></tr>
-    ${histList.slice(0, 60).map(item => `<tr>
-      <td style="white-space:nowrap"><b>${esc(item.timestamp)}</b></td>
-      <td><span class="pill holiday-pill">${esc(item.action)}</span></td>
-      <td><code>${esc(item.date)}</code></td>
-      <td>${esc(item.reason)}</td>
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>S.No</th><th>Date</th><th>Holiday Reason</th><th>Actions</th></tr>
+    ${db.holidays.map((h, i) => `<tr>
+      <td>${i + 1}</td>
+      <td><b>${esc(h.date)}</b></td>
+      <td>${esc(h.reason)}</td>
+      <td>
+        <div class="actions">
+          <button class="secondary sm" onclick="editHoliday('${h.id}')">Edit</button>
+          <button class="danger sm" onclick="deleteHoliday('${h.id}')">Delete</button>
+        </div>
+      </td>
     </tr>`).join('')}
   </table></div>`;
 }
@@ -3063,18 +3044,15 @@ async function editHoliday(id) {
   const nextReason = prompt('Update Holiday Reason:', h.reason);
   if (nextReason !== null && nextReason.trim()) {
     h.reason = nextReason.trim();
-    logHolidayHistory('Holiday Edited', h.date, h.reason);
     applyHeaderBranding();
-    await persistDB();
+  await persistDB();
     refreshAll(false);
   }
 }
 
 async function deleteHoliday(id) {
   if (!confirm('Remove this Campus Holiday?')) return;
-  const target = db.holidays.find(h => h.id === id);
   db.holidays = db.holidays.filter(h => h.id !== id);
-  if (target) logHolidayHistory('Holiday Removed', target.date, target.reason);
   applyHeaderBranding();
   await persistDB();
   refreshAll(false);
