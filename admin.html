@@ -286,9 +286,11 @@ footer strong{color:#174A83;letter-spacing:.5px}
   .print-title h2{font-size:15px;margin:0 0 3px}
   .print-title p{font-size:11px;margin:0;color:#333}
   .table-wrap{overflow:visible!important;max-width:none!important}
-  .reg-sheet-box{border:1px solid #64748b;border-radius:0;padding:6px;margin:0;box-shadow:none}
-  table,.reg-table{font-size:8.5px;border-radius:0;width:100%!important;table-layout:fixed}
-  th,td,.reg-table th,.reg-table td{padding:3px 2px;border:1px solid #64748b;white-space:normal;word-break:break-word}
+  .reg-sheet-box{border:1px solid #64748b;border-radius:0;padding:4px;margin:0;box-shadow:none;zoom:0.74}
+  table{font-size:9px;border-radius:0;width:100%}
+  th,td{padding:4px 5px;border:1px solid #cbd5e1}
+  .reg-table{font-size:7px;border-radius:0;width:auto!important;table-layout:auto!important;border-collapse:collapse!important}
+  .reg-table th,.reg-table td{padding:2px 2.5px!important;border:1px solid #64748b!important;white-space:nowrap!important;word-break:normal!important;overflow:visible!important}
   th{background:#f1f5f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pill{padding:1px 4px;font-size:9.5px;background:none!important;color:#000!important}
 }
@@ -2548,6 +2550,7 @@ function renderMonthly() {
         <td><b>${stats.strength}</b></td>
         <td><span class="pill present">${stats.presentPct}%</span></td>
         <td><span class="pill absent">${stats.absentPct}%</span></td>
+        <td class="no-print"><button class="sm" onclick="viewAdminBusMonthlyRegister('${b.id}')">🚌 View Bus Report</button></td>
       </tr>`;
     }).join('');
 
@@ -2571,8 +2574,9 @@ function renderMonthly() {
           <th>Total Strength</th>
           <th>Overall Present %</th>
           <th>Overall Absent %</th>
+          <th class="no-print">View Report</th>
         </tr>
-        ${rows || '<tr><td colspan="7" class="empty">No buses registered.</td></tr>'}
+        ${rows || '<tr><td colspan="8" class="empty">No buses registered.</td></tr>'}
       </table></div>`;
   } else {
     const bus = db.buses.find(b => b.id === busFilter);
@@ -3512,6 +3516,21 @@ function exportRegisterSingleSheetExcel(busObj, monthVal, studentsList, dayDates
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Monthly_Register');
   XLSX.writeFile(wb, `KIT_Monthly_Register_${routeNoDisp}_${monthVal}.xlsx`);
+}
+
+
+async function viewAdminBusMonthlyRegister(busId) {
+  try {
+    const snap = await fbDb.collection('system').doc('transportData').get();
+    if (snap.exists) {
+      db = snap.data();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+  } catch (e) {}
+  const sel = document.getElementById('monthlyBus');
+  if (sel) sel.value = busId;
+  renderMonthly();
+  document.getElementById('monthlyReportArea')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 initData();
