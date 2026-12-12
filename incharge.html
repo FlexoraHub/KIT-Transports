@@ -188,7 +188,6 @@ h3{font-size:15px;margin:0 0 11px;color:var(--navy-2)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
 label{display:block;font-size:12px;font-weight:750;color:#47566e;margin:0 0 7px}
-input[type="checkbox"]{width:16px;height:16px;margin:0;padding:0;cursor:pointer;accent-color:#174A83;}
 input,select,textarea{
   width:100%;padding:11px 13px;border:1px solid #d5deea;border-radius:10px;
   background:#fff;font:inherit;color:var(--ink);margin-bottom:13px;
@@ -369,7 +368,6 @@ button.secondary{
 }
 button.danger{background:linear-gradient(135deg,#D34B4B,#A92F38)}
 button.success{background:linear-gradient(135deg,#16845B,#0F6343)}
-input[type="checkbox"]{width:16px;height:16px;margin:0;padding:0;cursor:pointer;accent-color:#174A83;}
 input,select,textarea{
   border:1px solid #D5E0EC;
   border-radius:10px;
@@ -554,9 +552,9 @@ footer strong{color:#174675;letter-spacing:.45px}
 <body>
 <header>
  <div class="brand-lockup">
-  <div class="logo-banner-box" id="brandMarkBox"><img id="headerLogoImg" src="kitlogo.png" alt="Kongu Institute of Technology" onerror="this.style.display='none';document.getElementById('brandEmoji').style.display='inline';"><span id="brandEmoji" style="display:none;font-size:20px;color:#123B70;font-weight:900;">🚌</span></div>
+  <div class="logo-banner-box" id="brandMarkBox"><img id="headerLogoImg" src="kitlogo.png" alt="Kangeyam Institute of Technology" onerror="this.style.display='none';document.getElementById('brandEmoji').style.display='inline';"><span id="brandEmoji" style="display:none;font-size:20px;color:#123B70;font-weight:900;">🚌</span></div>
   <div>
-   <h1 id="mainHeaderTitle">Kongu Institute of Technology</h1>
+   <h1 id="mainHeaderTitle">Kangeyam Institute of Technology</h1>
    <p id="busHeaderSub">Bus Incharge Panel</p>
   </div>
  </div>
@@ -767,7 +765,6 @@ footer strong{color:#174675;letter-spacing:.45px}
    <div class="row">
     <h3>Registered Students in This Bus (<span id="busStuCount">0</span>)</h3>
     <div class="actions no-print">
-     <button class="danger sm" id="btnDeleteSelectedIncStu" onclick="deleteSelectedInchargeStudents()" disabled>🗑️ Delete Selected (<span id="selectedIncStuCount">0</span>)</button>
      <button class="success sm" onclick="downloadInchargeStudentsExcel()">⬇ Download as Excel File</button>
      <span class="muted">Changes sync directly with Admin Panel & Attendance</span>
     </div>
@@ -1757,67 +1754,10 @@ async function addStudentToBus() {
   alert(`Student added with ID: ${id}`);
 }
 
-let selectedIncStudentIds = new Set();
-
-function updateIncStudentSelectionUI() {
-  const cntEl = document.getElementById('selectedIncStuCount');
-  const btnEl = document.getElementById('btnDeleteSelectedIncStu');
-  if (cntEl) cntEl.textContent = selectedIncStudentIds.size;
-  if (btnEl) btnEl.disabled = selectedIncStudentIds.size === 0;
-}
-
-function toggleSelectAllIncStudents(checked) {
-  selectedIncStudentIds.clear();
-  if (checked) {
-    db.students.filter(s => s.busId === activeBusId).forEach(s => selectedIncStudentIds.add(s.id));
-  }
-  renderStudentsRoster();
-}
-
-function toggleSingleIncStudentSelect(stuId, checked) {
-  if (checked) selectedIncStudentIds.add(stuId);
-  else selectedIncStudentIds.delete(stuId);
-  updateIncStudentSelectionUI();
-}
-
-async function deleteSelectedInchargeStudents() {
-  if (!selectedIncStudentIds.size) return;
-  const students = db.students.filter(s => s.busId === activeBusId);
-  const targets = students.filter(s => selectedIncStudentIds.has(s.id));
-  if (!targets.length) return;
-
-  const isAll = targets.length === students.length;
-  const confirmMsg = isAll
-    ? `இந்த பஸ்ஸில் உள்ள எல்லா ${targets.length} மாணவர்களையும் கண்டிப்பா டெலீட் பண்ணிரலாமா?`
-    : `தேர்ந்தெடுக்கப்பட்ட ${targets.length} மாணவர்களைக் கண்டிப்பா டெலீட் பண்ணிரலாமா?`;
-
-  if (!confirm(confirmMsg)) return;
-
-  const snapBefore = captureBusAndRosterSnapshot(activeBusId);
-  const removeSet = new Set(targets.map(t => t.id));
-  db.students = db.students.filter(s => !removeSet.has(s.id));
-  db.studentAttendance = db.studentAttendance.filter(a => !removeSet.has(a.studentId));
-  selectedIncStudentIds.clear();
-
-  updateBusContextUI();
-  applyHeaderBranding();
-  await persistDB();
-  renderStudentsRoster();
-  renderMarkAttendance();
-  renderDailyReport();
-  renderMonthlySummary();
-  await logAuditChange('Bulk Students Removed', `Removed ${targets.length} student(s) from ${activeBusId}`, snapBefore);
-  alert(`🗑️ ${targets.length} மாணவர்கள் நீக்கப்பட்டனர்.`);
-}
-
 function renderStudentsRoster() {
   const students = db.students.filter(s => s.busId === activeBusId);
   document.getElementById('busStuCount').textContent = students.length;
   document.getElementById('newStuId').value = generateNextStudentId(activeBusId);
-
-  const validIds = new Set(students.map(s => s.id));
-  selectedIncStudentIds.forEach(id => { if (!validIds.has(id)) selectedIncStudentIds.delete(id); });
-  updateIncStudentSelectionUI();
 
   const wrap = document.getElementById('studentsRosterTable');
   if (!students.length) {
@@ -1825,11 +1765,8 @@ function renderStudentsRoster() {
     return;
   }
 
-  const allSelected = students.length > 0 && students.every(s => selectedIncStudentIds.has(s.id));
-
   wrap.innerHTML = `<div class="table-wrap"><table>
     <tr>
-      <th style="width:36px;text-align:center"><input type="checkbox" ${allSelected ? 'checked' : ''} onchange="toggleSelectAllIncStudents(this.checked)" title="Select All Students"></th>
       <th>S.No</th>
       <th>Student ID</th>
       <th>Student Name</th>
@@ -1838,25 +1775,21 @@ function renderStudentsRoster() {
       <th>Email ID / Mobile</th>
       <th>Actions</th>
     </tr>
-    ${students.map((s, idx) => {
-      const checked = selectedIncStudentIds.has(s.id);
-      return `<tr>
-        <td style="text-align:center"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSingleIncStudentSelect('${s.id}', this.checked)"></td>
-        <td>${idx + 1}</td>
-        <td><code><b>${esc(s.id)}</b></code></td>
-        <td><b>${esc(s.name)}</b></td>
-        <td>${esc(s.year || '-')}</td>
-        <td>${esc(s.stop)}</td>
-        <td>${esc(s.contact || '-')}</td>
-        <td>
-          <div class="actions">
-            <button class="secondary sm" onclick="viewStudentDetail('${s.id}')">View</button>
-            <button class="secondary sm" onclick="editStudentModal('${s.id}')">Edit</button>
-            <button class="danger sm" onclick="deleteStudentFromBus('${s.id}')">Delete</button>
-          </div>
-        </td>
-      </tr>`;
-    }).join('')}
+    ${students.map((s, idx) => `<tr>
+      <td>${idx + 1}</td>
+      <td><code><b>${esc(s.id)}</b></code></td>
+      <td><b>${esc(s.name)}</b></td>
+      <td>${esc(s.year || '-')}</td>
+      <td>${esc(s.stop)}</td>
+      <td>${esc(s.contact || '-')}</td>
+      <td>
+        <div class="actions">
+          <button class="secondary sm" onclick="viewStudentDetail('${s.id}')">View</button>
+          <button class="secondary sm" onclick="editStudentModal('${s.id}')">Edit</button>
+          <button class="danger sm" onclick="deleteStudentFromBus('${s.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('')}
   </table></div>`;
 }
 
@@ -2091,6 +2024,7 @@ function renderBusDetails() {
         <tr><td><b>Total Registered Students</b></td><td><b>${students.length} Students</b></td></tr>
         <tr><td><b>Next Student ID Series</b></td><td><code>${esc(nextId)}</code></td></tr>
         <tr><td><b>Total Boarding Points</b></td><td>${stops.length} Stops (${esc(stops.slice(0, 6).join(', '))}${stops.length > 6 ? '...' : ''})</td></tr>
+        <tr><td><b>Locked Attendance Sessions</b></td><td>${locks.length} Locked Submissions</td></tr>
       </table></div>
 
       <p class="muted" style="margin:14px 0 0">Lock Stamp: System ID <code>${esc(bus.id)}</code> • Incharge: <b>${esc(session.name || bus.incharge || '-')}</b> • Powered by RRS FlexoraHUB</p>
