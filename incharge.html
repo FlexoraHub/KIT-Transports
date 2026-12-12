@@ -278,6 +278,174 @@ footer strong{color:#174A83;letter-spacing:.5px}
   main{max-width:none;margin:0;padding:0}
   .print-title{display:block!important}
 }
+
+/* RRS FlexoraHUB visual refresh — presentation only */
+:root{
+  --navy:#102F56;
+  --navy-2:#174675;
+  --blue:#2865A6;
+  --orange:#F28C28;
+  --orange-soft:#FFF2E5;
+  --light:#F4F7FC;
+  --ink:#17263D;
+  --muted:#687991;
+  --line:#E1E8F1;
+  --surface:#FFFFFF;
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(40,101,166,.10),transparent 34rem),
+    radial-gradient(ellipse at 95% 12%,rgba(242,140,40,.07),transparent 28rem),
+    #F3F6FB;
+  color:var(--ink);
+}
+header{
+  background:linear-gradient(115deg,#0D294B 0%,#164675 62%,#2865A6 100%);
+  border-bottom:4px solid var(--orange);
+  padding:22px clamp(16px,4vw,42px);
+  box-shadow:0 10px 30px rgba(13,41,75,.20);
+}
+header:after{
+  width:310px;height:310px;right:7%;top:-225px;
+  border:38px solid rgba(255,255,255,.08);
+}
+.brand-mark{
+  border-radius:15px;
+  background:linear-gradient(145deg,#fff,#e8f1fb);
+  color:var(--navy);
+  box-shadow:0 8px 20px rgba(0,0,0,.16);
+}
+header h1{font-weight:850;letter-spacing:-.55px}
+header p{color:#D8E6F5}
+#who{color:#fff;font-weight:700}
+.app-shell{min-height:calc(100vh - 96px)}
+aside.sidebar{
+  background:linear-gradient(180deg,#102F56 0%,#143D68 100%);
+  border-right:0;
+  padding:18px 12px;
+  box-shadow:5px 0 22px rgba(16,47,86,.08);
+}
+.side-item{
+  color:#DCE8F5;
+  border:1px solid transparent;
+  border-radius:12px;
+  padding:13px 14px;
+  margin:2px 0;
+  transition:background .18s ease,border-color .18s ease;
+}
+.side-item:hover{
+  background:rgba(255,255,255,.10);
+  color:#fff;
+}
+.side-item.active{
+  color:#fff;
+  background:linear-gradient(100deg,rgba(242,140,40,.24),rgba(255,255,255,.10));
+  border-color:rgba(242,140,40,.48);
+  box-shadow:inset 3px 0 0 var(--orange);
+}
+.side-ico{color:#FFB15D}
+.side-chev{color:#B9CDE2}
+.app-content{max-width:1320px;margin:26px auto;padding:0 22px}
+.panel{
+  background:#fff;
+  border:1px solid #E3EAF3;
+  border-radius:18px;
+  padding:23px;
+  box-shadow:0 8px 26px rgba(18,43,76,.055);
+  margin-bottom:19px;
+}
+h2{color:var(--navy);font-weight:850;letter-spacing:-.45px}
+h3{color:var(--navy-2);font-weight:800}
+button,.btn{
+  background:linear-gradient(135deg,#2865A6,#174675);
+  border-radius:10px;
+  box-shadow:0 5px 13px rgba(40,101,166,.18);
+}
+button:hover,.btn:hover{box-shadow:0 8px 18px rgba(40,101,166,.23)}
+button.secondary{
+  background:#EDF3FA;color:#24476C;border:1px solid #D8E4F1;
+}
+button.danger{background:linear-gradient(135deg,#D34B4B,#A92F38)}
+button.success{background:linear-gradient(135deg,#16845B,#0F6343)}
+input,select,textarea{
+  border:1px solid #D5E0EC;
+  border-radius:10px;
+  background:#fff;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#5B91C8;
+  box-shadow:0 0 0 3px rgba(40,101,166,.13);
+}
+.tabs{
+  background:#EDF2F8;border:1px solid #E0E8F2;border-radius:13px;
+}
+.tabs button.active{
+  background:linear-gradient(110deg,#123B70,#2865A6);
+  border-color:#2865A6;
+}
+.stat{
+  border:1px solid #E1E9F2;
+  border-radius:16px;
+  background:linear-gradient(145deg,#fff 0%,#F7FAFE 100%);
+  box-shadow:0 6px 17px rgba(18,43,76,.045);
+}
+.stat:after{background:rgba(40,101,166,.075)}
+.stat b{color:var(--navy);font-weight:850}
+table{
+  border:1px solid #DFE7F0;
+  border-radius:13px;
+  overflow:hidden;
+}
+th{
+  color:#294766;
+  background:#EEF3F9;
+  font-weight:800;
+}
+td{background:#fff}
+tbody tr:hover td{background:#F5F9FE}
+.notice{
+  background:#EFF6FD;border-color:#D8E8F7;
+  border-left-color:#2865A6;border-radius:12px;
+}
+.notice.warn{background:#FFF6EB;border-color:#F7E0C3;border-left-color:#E28A2D}
+.notice.holiday{background:#FFF7DF;border-color:#F6DEA0;border-left-color:#D99420}
+.pill{letter-spacing:.1px}
+.present{background:#E0F5E9;color:#11633F}
+.absent{background:#FDE8E8;color:#A32932}
+.holiday-pill{background:#FFF1D6;color:#8B520B}
+.locked-pill{background:#E5EEFA;color:#214F82}
+.sig-btn{border-radius:9px}
+.sig-btn.p-on{background:#16845B;border-color:#16845B}
+.sig-btn.a-on{background:#C24141;border-color:#C24141}
+.modal{
+  border-radius:19px;
+  border-top:4px solid var(--orange);
+}
+footer{
+  color:#718096;
+  border-top:1px solid #E1E8F1;
+  background:#fff;
+  padding:20px 16px 24px;
+}
+footer strong{color:#174675;letter-spacing:.45px}
+@media(max-width:860px){
+  aside.sidebar{
+    background:linear-gradient(180deg,#102F56 0%,#143D68 100%);
+  }
+  .side-item{color:#E5EEF8}
+  .side-item.active{color:#fff}
+}
+@media(max-width:600px){
+  .app-content{margin:17px auto;padding:0 12px}
+  .panel{padding:16px;border-radius:15px}
+  header{gap:12px}
+}
+@media print{
+  header{background:#fff!important;color:#111!important;border:0;box-shadow:none}
+  header p,#who{color:#333!important}
+}
+
 </style>
 </head>
 <body>
@@ -285,7 +453,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
  <div class="brand-lockup">
   <div class="brand-mark">🚌</div>
   <div>
-   <h1>Bus Attendance & Report Management</h1>
+   <h1>Bus Attendance and Report Management</h1>
    <p id="busHeaderSub">Bus Incharge Panel</p>
   </div>
  </div>
@@ -521,7 +689,7 @@ footer strong{color:#174A83;letter-spacing:.5px}
  <div class="modal" id="modalContent"></div>
 </div>
 
-<footer>Powered by <strong>RRS FlexoraHUB</strong> | OneHUB Many Solutions</footer>
+<footer>Powered by <strong>RRS FlexoraHUB</strong></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1770,7 +1938,7 @@ function renderBusDetails() {
         <tr><td><b>Locked Attendance Sessions</b></td><td>${locks.length} Locked Submissions</td></tr>
       </table></div>
 
-      <p class="muted" style="margin:14px 0 0">Lock Stamp: System ID <code>${esc(bus.id)}</code> • Incharge: <b>${esc(session.name || bus.incharge || '-')}</b> • Powered by RRS FlexoraHUB | OneHUB Many Solutions</p>
+      <p class="muted" style="margin:14px 0 0">Lock Stamp: System ID <code>${esc(bus.id)}</code> • Incharge: <b>${esc(session.name || bus.incharge || '-')}</b> • Powered by RRS FlexoraHUB</p>
     </div>
   `;
 }
