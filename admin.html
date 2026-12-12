@@ -285,8 +285,10 @@ footer strong{color:#174A83;letter-spacing:.5px}
   .print-title{display:block!important;margin-bottom:8px}
   .print-title h2{font-size:15px;margin:0 0 3px}
   .print-title p{font-size:11px;margin:0;color:#333}
-  table{font-size:10px;border-radius:0;width:100%}
-  th,td{padding:5px 6px;border:1px solid #cbd5e1}
+  .table-wrap{overflow:visible!important;max-width:none!important}
+  .reg-sheet-box{border:1px solid #64748b;border-radius:0;padding:6px;margin:0;box-shadow:none}
+  table,.reg-table{font-size:8.5px;border-radius:0;width:100%!important;table-layout:fixed}
+  th,td,.reg-table th,.reg-table td{padding:3px 2px;border:1px solid #64748b;white-space:normal;word-break:break-word}
   th{background:#f1f5f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pill{padding:1px 4px;font-size:9.5px;background:none!important;color:#000!important}
 }
@@ -883,6 +885,7 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
    <h2>Monthly Reports & Automated Monthly Email System</h2>
    <div class="actions no-print">
     <button class="secondary sm" onclick="exportMonthlyExcelAdmin()">⬇ Export Excel (.xlsx)</button>
+    <button class="success sm" onclick="exportSingleBusMonthlyPDF()">📄 Export to PDF</button>
     <button onclick="printSection('monthlyReportArea')">🖨 Print / Save PDF</button>
    </div>
   </div>
@@ -2545,7 +2548,6 @@ function renderMonthly() {
         <td><b>${stats.strength}</b></td>
         <td><span class="pill present">${stats.presentPct}%</span></td>
         <td><span class="pill absent">${stats.absentPct}%</span></td>
-        <td class="no-print"><button class="sm" onclick="viewAdminBusMonthlyRegister('${b.id}')">📊 View Report</button></td>
       </tr>`;
     }).join('');
 
@@ -2569,7 +2571,6 @@ function renderMonthly() {
           <th>Total Strength</th>
           <th>Overall Present %</th>
           <th>Overall Absent %</th>
-          <th class="no-print">Action</th>
         </tr>
         ${rows || '<tr><td colspan="7" class="empty">No buses registered.</td></tr>'}
       </table></div>`;
@@ -2654,6 +2655,25 @@ function exportMonthlyExcelAdmin() {
   }
 
   XLSX.writeFile(wb, `KIT_Monthly_Percentage_Report_${month}.xlsx`);
+}
+
+
+async function exportSingleBusMonthlyPDF() {
+  const busFilter = document.getElementById('monthlyBus')?.value;
+  if (!busFilter || busFilter === 'all') {
+    return alert('Please select a particular bus first (or click "View Report" on a bus) to export its 1-month PDF register.');
+  }
+  try {
+    const snap = await fbDb.collection('system').doc('transportData').get();
+    if (snap.exists) {
+      db = snap.data();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+  } catch (e) {}
+  renderMonthly();
+  setTimeout(() => {
+    window.print();
+  }, 150);
 }
 
 function printSection(sectionId) {
@@ -3321,9 +3341,9 @@ function buildKangeyamRegisterHTML(busObj, monthVal, studentsList, dayDates) {
     const eC = cs.an.isHoliday ? `<td class="m-h">H</td>` : (cs.an.hasEntries ? `<td class="m-a">${cs.an.a}</td>` : `<td>-</td>`);
     return mC + eC;
   }).join('');
-  const inchargeSignCells = dayDates.map(() => `<td style="font-size:8.5px">${esc(inchargeDisp)}</td><td style="font-size:8.5px">${esc(inchargeDisp)}</td>`).join('');
-  const tmSignCells = dayDates.map(() => `<td>TM</td><td>TM</td>`).join('');
-  const prinSignCells = dayDates.map(() => `<td>P</td><td>P</td>`).join('');
+  const inchargeSignCells = dayDates.map(() => `<td>&nbsp;</td><td>&nbsp;</td>`).join('');
+  const tmSignCells = dayDates.map(() => `<td>&nbsp;</td><td>&nbsp;</td>`).join('');
+  const prinSignCells = dayDates.map(() => `<td>&nbsp;</td><td>&nbsp;</td>`).join('');
 
   const overallPPct = totalWorkingEntries ? ((totalPresentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
   const overallAPct = totalWorkingEntries ? ((totalAbsentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
@@ -3391,17 +3411,17 @@ function buildKangeyamRegisterHTML(busObj, monthVal, studentsList, dayDates) {
             <tr class="reg-foot-row">
               <td colspan="5" class="left">BUS INCHARGE (Attendance by)</td>
               ${inchargeSignCells}
-              <td colspan="4">${esc(inchargeDisp)}</td>
+              <td colspan="4">&nbsp;</td>
             </tr>
             <tr class="reg-foot-row">
               <td colspan="5" class="left">TRANSPORT MANAGER</td>
               ${tmSignCells}
-              <td colspan="4">Sign</td>
+              <td colspan="4">&nbsp;</td>
             </tr>
             <tr class="reg-foot-row">
               <td colspan="5" class="left">PRINCIPAL</td>
               ${prinSignCells}
-              <td colspan="4">Sign</td>
+              <td colspan="4">&nbsp;</td>
             </tr>
           </tbody>
         </table>
@@ -3470,7 +3490,7 @@ function exportRegisterSingleSheetExcel(busObj, monthVal, studentsList, dayDates
     strRow.push(studentsList.length, studentsList.length);
     pRow.push(colP[dIdx][0], colP[dIdx][1]);
     aRow.push(colA[dIdx][0], colA[dIdx][1]);
-    incRow.push(inchargeDisp, inchargeDisp);
+    incRow.push('', '');
     tmRow.push('', '');
     prRow.push('', '');
   });
@@ -3480,7 +3500,7 @@ function exportRegisterSingleSheetExcel(busObj, monthVal, studentsList, dayDates
   strRow.push(studentsList.length, '', '', '');
   pRow.push(totalPresentAll, '', ovPPct, '');
   aRow.push('', totalAbsentAll, '', ovAPct);
-  incRow.push(inchargeDisp, '', '', '');
+  incRow.push('', '', '', '');
   tmRow.push('', '', '', '');
   prRow.push('', '', '', '');
 
@@ -3492,21 +3512,6 @@ function exportRegisterSingleSheetExcel(busObj, monthVal, studentsList, dayDates
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Monthly_Register');
   XLSX.writeFile(wb, `KIT_Monthly_Register_${routeNoDisp}_${monthVal}.xlsx`);
-}
-
-
-async function viewAdminBusMonthlyRegister(busId) {
-  try {
-    const snap = await fbDb.collection('system').doc('transportData').get();
-    if (snap.exists) {
-      db = snap.data();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
-  } catch (e) {}
-  const sel = document.getElementById('monthlyBus');
-  if (sel) sel.value = busId;
-  renderMonthly();
-  document.getElementById('monthlyReportArea')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 initData();
