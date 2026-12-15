@@ -1133,7 +1133,7 @@ function logout() {
 }
 
 const STORAGE_KEY = 'kitTransportsDB_v1';
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const monthStr = () => todayStr().slice(0, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -2308,13 +2308,18 @@ async function deleteStudentSynced(stuId, afterCallback = null) {
   if (typeof afterCallback === 'function') afterCallback();
 }
 
+function formatLocalDate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function getDatesInRange(from, to) {
   const list = [];
-  let cur = new Date(from + 'T00:00:00');
-  const end = new Date(to + 'T00:00:00');
+  const cur = new Date(`${from}T12:00:00`);
+  const end = new Date(`${to}T12:00:00`);
+  if (Number.isNaN(cur.getTime()) || Number.isNaN(end.getTime())) return [from];
   if (cur > end) return [from];
   while (cur <= end && list.length < 62) {
-    list.push(cur.toISOString().slice(0, 10));
+    list.push(formatLocalDate(cur));
     cur.setDate(cur.getDate() + 1);
   }
   return list;
@@ -2349,56 +2354,32 @@ function renderDaily() {
         const bStuIds = bStudents.map(s => s.id);
         if (hol) {
           rows.push(`<tr>
-            <td>${rows.length + 1}</td>
-            <td>${esc(d)}</td>
-            <td><b>${esc(b.name)}</b></td>
-            <td><code>${esc(b.routeNo || b.id)}</code></td>
-            <td>${esc(b.route || '-')}</td>
-            <td><b>${bStudents.length}</b></td>
-            <td colspan="2"><span class="pill holiday-pill">HOLIDAY (${esc(hol.reason)})</span></td>
+            <td>${rows.length + 1}</td><td>${esc(d)}</td><td><b>${esc(b.name)}</b></td>
+            <td><code>${esc(b.routeNo || b.id)}</code></td><td>${esc(b.route || '-')}</td>
+            <td><b>${bStudents.length}</b></td><td colspan="2"><span class="pill holiday-pill">HOLIDAY (${esc(hol.reason)})</span></td>
           </tr>`);
         } else {
           const fnCounts = countPeriodAttendance(bStuIds, d, 'FN');
           const anCounts = countPeriodAttendance(bStuIds, d, 'AN');
-
+          let presentHTML = '', absentHTML = '';
           if (periodFilter === 'FN') {
             totP += fnCounts.p; totA += fnCounts.a;
-            rows.push(`<tr>
-              <td>${rows.length + 1}</td>
-              <td>${esc(d)}</td>
-              <td><b>${esc(b.name)}</b></td>
-              <td><code>${esc(b.routeNo || b.id)}</code></td>
-              <td>${esc(b.route || '-')}</td>
-              <td><b>${bStudents.length}</b></td>
-              <td><span class="pill present">${fnCounts.p}</span></td>
-              <td><span class="pill absent">${fnCounts.a}</span></td>
-            </tr>`);
+            presentHTML = `<span class="pill present">${fnCounts.p}</span>`;
+            absentHTML = `<span class="pill absent">${fnCounts.a}</span>`;
           } else if (periodFilter === 'AN') {
             totP += anCounts.p; totA += anCounts.a;
-            rows.push(`<tr>
-              <td>${rows.length + 1}</td>
-              <td>${esc(d)}</td>
-              <td><b>${esc(b.name)}</b></td>
-              <td><code>${esc(b.routeNo || b.id)}</code></td>
-              <td>${esc(b.route || '-')}</td>
-              <td><b>${bStudents.length}</b></td>
-              <td><span class="pill present">${anCounts.p}</span></td>
-              <td><span class="pill absent">${anCounts.a}</span></td>
-            </tr>`);
+            presentHTML = `<span class="pill present">${anCounts.p}</span>`;
+            absentHTML = `<span class="pill absent">${anCounts.a}</span>`;
           } else {
-            totP += fnCounts.p + anCounts.p;
-            totA += fnCounts.a + anCounts.a;
-            rows.push(`<tr>
-              <td>${rows.length + 1}</td>
-              <td>${esc(d)}</td>
-              <td><b>${esc(b.name)}</b></td>
-              <td><code>${esc(b.routeNo || b.id)}</code></td>
-              <td>${esc(b.route || '-')}</td>
-              <td><b>${bStudents.length}</b></td>
-              <td><span class="pill present">FN: ${fnCounts.p}</span> &nbsp; <span class="pill present">AN: ${anCounts.p}</span></td>
-              <td><span class="pill absent">FN: ${fnCounts.a}</span> &nbsp; <span class="pill absent">AN: ${anCounts.a}</span></td>
-            </tr>`);
+            totP += fnCounts.p + anCounts.p; totA += fnCounts.a + anCounts.a;
+            presentHTML = `<span class="pill present">FN: ${fnCounts.p}</span> &nbsp; <span class="pill present">AN: ${anCounts.p}</span>`;
+            absentHTML = `<span class="pill absent">FN: ${fnCounts.a}</span> &nbsp; <span class="pill absent">AN: ${anCounts.a}</span>`;
           }
+          rows.push(`<tr>
+            <td>${rows.length + 1}</td><td>${esc(d)}</td><td><b>${esc(b.name)}</b></td>
+            <td><code>${esc(b.routeNo || b.id)}</code></td><td>${esc(b.route || '-')}</td>
+            <td><b>${bStudents.length}</b></td><td>${presentHTML}</td><td>${absentHTML}</td>
+          </tr>`);
         }
       });
     });
@@ -2412,103 +2393,68 @@ function renderDaily() {
         <div class="stat"><b>${totP + totA}</b><span>Total Marked Entries</span></div>
       </div><br class="no-print">
       <div class="table-wrap"><table>
-        <tr>
-          <th>S.No</th>
-          <th>Date</th>
-          <th>Bus Number</th>
-          <th>Bus Route No</th>
-          <th>Bus Route Name</th>
-          <th>Total Strength</th>
-          <th>Total Present Count</th>
-          <th>Total Absent Count</th>
-        </tr>
+        <tr><th>S.No</th><th>Date</th><th>Bus Number</th><th>Bus Route No</th><th>Bus Route Name</th><th>Total Strength</th><th>Total Present Count</th><th>Total Absent Count</th></tr>
         ${rows.join('') || '<tr><td colspan="8" class="empty">No data found.</td></tr>'}
       </table></div>`;
   } else {
     const bus = db.buses.find(b => b.id === busFilter);
+    if (!bus) {
+      area.innerHTML = '<div class="panel empty">Selected bus was not found. Please sync and try again.</div>';
+      return;
+    }
     const students = db.students.filter(s => s.busId === busFilter);
+    // For a particular bus, the selected From Date is the attendance-sheet date.
     const targetDate = from;
     const hol = isHoliday(targetDate);
+    const fnCounts = countPeriodAttendance(students.map(s => s.id), targetDate, 'FN');
+    const anCounts = countPeriodAttendance(students.map(s => s.id), targetDate, 'AN');
+    const pCount = hol ? 0 : periodFilter === 'FN' ? fnCounts.p : periodFilter === 'AN' ? anCounts.p : fnCounts.p + anCounts.p;
+    const aCount = hol ? 0 : periodFilter === 'FN' ? fnCounts.a : periodFilter === 'AN' ? anCounts.a : fnCounts.a + anCounts.a;
 
-    let pCount = 0, aCount = 0;
     const stuRows = students.map((s, idx) => {
-      if (hol) {
-        return `<tr>
-          <td>${idx + 1}</td>
-          <td><code>${esc(s.id)}</code></td>
-          <td><b>${esc(s.name)}</b></td>
-          <td>${esc(s.stop)}</td>
-          <td colspan="${periodFilter === 'ALL' ? 2 : 1}"><span class="pill holiday-pill">HOLIDAY</span></td>
-          <td class="no-print"><button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button></td>
-        </tr>`;
-      }
-
+      if (hol) return `<tr><td>${idx + 1}</td><td><code>${esc(s.id)}</code></td><td><b>${esc(s.name)}</b></td><td>${esc(s.stop || '-')}</td><td colspan="${periodFilter === 'ALL' ? 2 : 1}"><span class="pill holiday-pill">HOLIDAY</span></td></tr>`;
       const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === targetDate && (x.period || 'FN') === 'FN');
       const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === targetDate && (x.period || 'FN') === 'AN');
       const fnSt = fnRec?.status || '-';
       const anSt = anRec?.status || '-';
-
-      if (periodFilter === 'FN') {
-        if (fnSt === 'Present') pCount++; else if (fnSt === 'Absent') aCount++;
-      } else if (periodFilter === 'AN') {
-        if (anSt === 'Present') pCount++; else if (anSt === 'Absent') aCount++;
-      } else {
-        if (fnSt === 'Present') pCount++; else if (fnSt === 'Absent') aCount++;
-        if (anSt === 'Present') pCount++; else if (anSt === 'Absent') aCount++;
-      }
-
-      const fnBadge = fnSt === '-' ? '<span class="muted">-</span>' : `<span class="pill ${fnSt === 'Present' ? 'present' : 'absent'}">FN: ${esc(fnSt)}</span>`;
-      const anBadge = anSt === '-' ? '<span class="muted">-</span>' : `<span class="pill ${anSt === 'Present' ? 'present' : 'absent'}">AN: ${esc(anSt)}</span>`;
-
-      if (periodFilter === 'FN') {
-        return `<tr>
-          <td>${idx + 1}</td>
-          <td><code>${esc(s.id)}</code></td>
-          <td><b>${esc(s.name)}</b></td>
-          <td>${esc(s.stop)}</td>
-          <td>${fnBadge}</td>
-          <td class="no-print"><button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button></td>
-        </tr>`;
-      }
-      if (periodFilter === 'AN') {
-        return `<tr>
-          <td>${idx + 1}</td>
-          <td><code>${esc(s.id)}</code></td>
-          <td><b>${esc(s.name)}</b></td>
-          <td>${esc(s.stop)}</td>
-          <td>${anBadge}</td>
-          <td class="no-print"><button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button></td>
-        </tr>`;
-      }
-
-      return `<tr>
-        <td>${idx + 1}</td>
-        <td><code>${esc(s.id)}</code></td>
-        <td><b>${esc(s.name)}</b></td>
-        <td>${esc(s.stop)}</td>
-        <td>${fnBadge}</td>
-        <td>${anBadge}</td>
-        <td class="no-print"><button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button></td>
-      </tr>`;
+      const fnBadge = fnSt === '-' ? '<span class="muted">Not Marked</span>' : `<span class="pill ${fnSt === 'Present' ? 'present' : 'absent'}">${esc(fnSt)}</span>`;
+      const anBadge = anSt === '-' ? '<span class="muted">Not Marked</span>' : `<span class="pill ${anSt === 'Present' ? 'present' : 'absent'}">${esc(anSt)}</span>`;
+      if (periodFilter === 'FN') return `<tr><td>${idx + 1}</td><td><code>${esc(s.id)}</code></td><td><b>${esc(s.name)}</b></td><td>${esc(s.stop || '-')}</td><td>${fnBadge}</td></tr>`;
+      if (periodFilter === 'AN') return `<tr><td>${idx + 1}</td><td><code>${esc(s.id)}</code></td><td><b>${esc(s.name)}</b></td><td>${esc(s.stop || '-')}</td><td>${anBadge}</td></tr>`;
+      return `<tr><td>${idx + 1}</td><td><code>${esc(s.id)}</code></td><td><b>${esc(s.name)}</b></td><td>${esc(s.stop || '-')}</td><td>${fnBadge}</td><td>${anBadge}</td></tr>`;
     }).join('');
 
-    const busSheetCols = periodFilter === 'ALL'
-      ? `<tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>FN (Morning)</th><th>AN (Evening)</th><th class="no-print">Actions</th></tr>`
-      : `<tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>${periodFilter === 'FN' ? 'FN (Morning)' : 'AN (Evening)'} (${esc(targetDate)})</th><th class="no-print">Actions</th></tr>`;
+    const sheetHeaders = periodFilter === 'ALL'
+      ? '<tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>FN (Morning)</th><th>AN (Evening)</th></tr>'
+      : `<tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>${periodFilter === 'FN' ? 'FN (Morning)' : 'AN (Evening)'}</th></tr>`;
 
     area.innerHTML = `
-      <div class="print-title"><h2>KIT Transports — Daily Bus Attendance Sheet</h2><p>Bus: ${esc(bus?.name)} (${esc(bus?.routeNo || '')}) — ${esc(bus?.route || '')} | Date: ${esc(targetDate)} | Strength: ${students.length} | Present: ${pCount} | Absent: ${aCount}</p></div>
-      ${hol ? `<div class="notice holiday">🏖️ <b>Campus Holiday (${esc(targetDate)}):</b> ${esc(hol.reason)}</div>` : ''}
-      <div class="grid stat-grid-screen">
-        <div class="stat"><b>${hol ? 'HOLIDAY' : pCount}</b><span>Total Present Count</span></div>
-        <div class="stat"><b>${hol ? 'HOLIDAY' : aCount}</b><span>Total Absent Count</span></div>
-        <div class="stat"><b>${students.length}</b><span>Total Bus Strength</span></div>
-      </div><br class="no-print">
-      <div class="table-wrap"><table>
-        ${busSheetCols}
-        ${stuRows || '<tr><td colspan="7" class="empty">No students registered for this bus.</td></tr>'}
-      </table></div>`;
+      <div class="print-title"><h2>KIT Transports — Daily Bus Attendance Summary</h2><p>Bus: ${esc(bus.name)} (${esc(bus.routeNo || '')}) — ${esc(bus.route || '')} | Date: ${esc(targetDate)} | Strength: ${students.length} | Present: ${pCount} | Absent: ${aCount}</p></div>
+      <div class="panel">
+        <div class="row"><div><h3 style="margin:0 0 5px">${esc(bus.name)} — Route ${esc(bus.routeNo || '-')}</h3><span class="muted">${esc(bus.route || '')} · Attendance date: ${esc(targetDate)} · Period: ${esc(periodFilter)}</span></div></div>
+        ${hol ? `<div class="notice holiday" style="margin-top:14px">Campus Holiday: ${esc(hol.reason)}</div>` : ''}
+        <div class="grid stat-grid-screen" style="margin-top:14px">
+          <div class="stat"><b>${hol ? 'HOLIDAY' : pCount}</b><span>Total Present Count</span></div>
+          <div class="stat"><b>${hol ? 'HOLIDAY' : aCount}</b><span>Total Absent Count</span></div>
+          <div class="stat"><b>${students.length}</b><span>Total Bus Strength</span></div>
+          <div class="stat"><b>${hol ? '—' : pCount + aCount}</b><span>Total Marked Entries</span></div>
+        </div>
+        <div class="actions no-print" style="margin-top:16px">
+          <button type="button" onclick="toggleDailyAttendanceSheet()">📋 View Today Attendance Sheet</button>
+        </div>
+      </div>
+      <div id="dailyBusAttendanceSheet" class="panel hidden">
+        <div class="row"><div><h3 style="margin:0">Daily Attendance Sheet</h3><p class="muted" style="margin:5px 0 0">${esc(bus.name)} · Route ${esc(bus.routeNo || '-')} · ${esc(targetDate)}</p></div><button class="secondary sm no-print" onclick="printSection('dailyBusAttendanceSheet')">🖨 Print Sheet</button></div>
+        <div class="table-wrap" style="margin-top:14px"><table>${sheetHeaders}${stuRows || `<tr><td colspan="${periodFilter === 'ALL' ? 6 : 5}" class="empty">No students registered for this bus.</td></tr>`}</table></div>
+      </div>`;
   }
+}
+
+function toggleDailyAttendanceSheet() {
+  const sheet = document.getElementById('dailyBusAttendanceSheet');
+  if (!sheet) return;
+  sheet.classList.toggle('hidden');
+  if (!sheet.classList.contains('hidden')) sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function computeBusMonthPercentages(busId, dayDates) {
