@@ -1158,40 +1158,26 @@ function renderMarkAttendance() {
   }
 
   draftMarks = {};
-  const hasSavedForPeriodDraft = db.studentAttendance.some(
-    a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === period
-  );
-  const fnRecordsForDraft = (period === 'AN' && !hasSavedForPeriodDraft)
-    ? db.studentAttendance.filter(a => a.date === date && a.busId === activeBusId && (a.period || 'FN') === 'FN')
-    : [];
-
+  // Keep previously saved marks; otherwise leave every student's signal unselected.
+  // FN marks are intentionally NOT copied into AN: each session starts independently.
   students.forEach(s => {
-    const rec = db.studentAttendance.find(a => a.studentId === s.id && a.date === date && a.busId === activeBusId && (a.period || 'FN') === period);
-    if (rec?.status) {
-      draftMarks[s.id] = rec.status;
-    } else if (period === 'AN' && fnRecordsForDraft.length) {
-      const fnRec = fnRecordsForDraft.find(x => x.studentId === s.id);
-      draftMarks[s.id] = fnRec?.status || 'Present';
-    } else {
-      draftMarks[s.id] = 'Present';
-    }
+    const rec = db.studentAttendance.find(a =>
+      a.studentId === s.id && a.date === date && a.busId === activeBusId && (a.period || 'FN') === period
+    );
+    draftMarks[s.id] = rec?.status || '';
   });
 
   wrap.innerHTML = `<div class="table-wrap"><table>
     <tr>
-      <th>S.No</th>
-      <th>Student ID</th>
       <th>Student Name</th>
       <th>Year</th>
       <th>Boarding Point</th>
       <th>Period</th>
       <th>Attendance Signal (Present / Absent)</th>
     </tr>
-    ${students.map((s, idx) => {
+    ${students.map(s => {
       const st = draftMarks[s.id];
-      return `<tr>
-        <td>${idx + 1}</td>
-        <td><code><b>${esc(s.id)}</b></code></td>
+      return `<tr class="attendance-mark-row" data-student-id="${esc(s.id)}">
         <td><b>${esc(s.name)}</b></td>
         <td>${esc(s.year || '-')}</td>
         <td>${esc(s.stop)}</td>
@@ -1218,15 +1204,27 @@ function toggleSignal(stuId, status, btn) {
 }
 
 function setAllMarks(status) {
-  Object.keys(draftMarks).forEach(k => draftMarks[k] = status);
-  renderMarkAttendance();
+  const students = db.students.filter(s => s.busId === activeBusId);
+  students.forEach(s => { draftMarks[s.id] = status; });
+  // Update the visible buttons directly; do not re-render, because that would
+  // reload the old saved values and undo the bulk selection.
+  document.querySelectorAll('#markTableWrap .attendance-mark-row').forEach(row => {
+    const stuId = row.getAttribute('data-student-id');
+    const group = row.querySelector('.signal-group');
+    if (!group) return;
+    group.children[0].className = 'sig-btn' + (status === 'Present' ? ' p-on' : '');
+    group.children[1].className = 'sig-btn' + (status === 'Absent' ? ' a-on' : '');
+  });
+  updateLivePreview();
 }
 
 function updateLivePreview() {
   const vals = Object.values(draftMarks);
   const p = vals.filter(v => v === 'Present').length;
   const a = vals.filter(v => v === 'Absent').length;
-  document.getElementById('liveCountPreview').textContent = `Present: ${p}  |  Absent: ${a}  |  Total: ${vals.length}`;
+  const unmarked = vals.filter(v => v !== 'Present' && v !== 'Absent').length;
+  document.getElementById('liveCountPreview').textContent =
+    `Present: ${p}  |  Absent: ${a}  |  Not Marked: ${unmarked}  |  Total: ${vals.length}`;
 }
 
 async function saveAttendanceDirect() {
@@ -1242,6 +1240,11 @@ async function saveAttendanceDirect() {
   const students = db.students.filter(s => s.busId === activeBusId);
   if (!students.length) return alert('No students to save.');
 
+  const unmarkedStudents = students.filter(s => draftMarks[s.id] !== 'Present' && draftMarks[s.id] !== 'Absent');
+  if (unmarkedStudents.length) {
+    return alert(`Please mark attendance for all students before saving. Not marked: ${unmarkedStudents.length}`);
+  }
+
   const saveBtn = document.getElementById('finalSubmitBtn');
   if (saveBtn) {
     saveBtn.disabled = true;
@@ -1252,7 +1255,7 @@ async function saveAttendanceDirect() {
   db.studentAttendance = db.studentAttendance.filter(a => !(a.date === date && a.busId === activeBusId && (a.period || 'FN') === period));
 
   students.forEach(s => {
-    const status = draftMarks[s.id] || 'Present';
+    const status = draftMarks[s.id];
     if (status === 'Present') pCount++; else aCount++;
     db.studentAttendance.push({
       id: `SA_${date}_${period}_${s.id}`,
