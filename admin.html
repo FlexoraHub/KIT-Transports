@@ -141,54 +141,6 @@ aside.sidebar{
   font-size:14px;
   font-weight:700;
 }
-/* Sidebar dropdown groups */
-.side-group{width:100%}
-.side-group-toggle{width:100%}
-.group-chevron{transition:transform .2s ease}
-.side-group.open .group-chevron{transform:rotate(180deg)}
-.side-submenu{
-  display:none;
-  margin:2px 0 8px 28px;
-  padding:4px 0 4px 13px;
-  border-left:1px solid rgba(175,196,218,.55);
-}
-.side-group.open .side-submenu{display:block}
-.side-subitem{
-  display:flex;
-  align-items:center;
-  width:100%;
-  min-height:38px;
-  padding:9px 12px;
-  margin:2px 0;
-  border:0;
-  border-radius:8px;
-  background:transparent;
-  color:#DCE8F5;
-  box-shadow:none;
-  text-align:left;
-  text-decoration:none;
-  font:600 12.5px Inter,ui-sans-serif,system-ui,sans-serif;
-  cursor:pointer;
-}
-.side-subitem:hover{
-  color:#fff;
-  background:rgba(255,255,255,.10);
-  transform:none;
-  box-shadow:none;
-}
-.side-subitem::before{
-  content:"";
-  width:5px;height:5px;
-  margin-right:10px;
-  border-radius:50%;
-  background:#FFB15F;
-  flex:0 0 5px;
-}
-.side-subitem.active{
-  color:#fff;
-  background:rgba(242,140,40,.18);
-}
-#tab-buses > .row .tabs{display:none!important}
 .mobile-nav-toggle{
   display:none;
   align-items:center;
@@ -634,34 +586,14 @@ footer strong{color:#FFB15F;letter-spacing:.45px}
    <span class="side-left"><span class="side-ico">🎓</span><span>Dashboard</span></span>
    <span class="side-chev">›</span>
   </button>
-  <div class="side-group" id="manageBusesGroup">
-   <button type="button" class="side-item side-group-toggle" data-tab="buses"
-    aria-expanded="false" aria-controls="manageBusesSubmenu"
-    onclick="toggleSidebarGroup('manageBusesGroup')">
-    <span class="side-left"><span class="side-ico">🚌</span><span>Manage Buses</span></span>
-    <span class="side-chev group-chevron">⌄</span>
-   </button>
-   <div class="side-submenu" id="manageBusesSubmenu">
-    <button type="button" class="side-subitem" onclick="openBusSubPage('manage')">Manage Bus &amp; Incharge</button>
-    <button type="button" class="side-subitem" onclick="openBusSubPage('viewAll')">View All Buses</button>
-    <button type="button" class="side-subitem" onclick="openBusSubPage('changes')">Changes</button>
-   </div>
-  </div>
+  <button type="button" class="side-item" data-tab="buses" onclick="showTab('buses');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">🚌</span><span>Manage Buses</span></span>
+   <span class="side-chev">›</span>
+  </button>
   <button type="button" class="side-item" data-tab="studentsReport" onclick="showTab('studentsReport');toggleSidebar(false);">
    <span class="side-left"><span class="side-ico">👥</span><span>Students Report</span></span>
    <span class="side-chev">›</span>
   </button>
-  <div class="side-group" id="securityGroup">
-   <button type="button" class="side-item side-group-toggle" aria-expanded="false"
-    aria-controls="securitySubmenu" onclick="toggleSidebarGroup('securityGroup')">
-    <span class="side-left"><span class="side-ico">🛡️</span><span>Security</span></span>
-    <span class="side-chev group-chevron">⌄</span>
-   </button>
-   <div class="side-submenu" id="securitySubmenu">
-    <a class="side-subitem" href="cameras.html" onclick="toggleSidebar(false)">View Cameras</a>
-    <a class="side-subitem" href="GPS.html" onclick="toggleSidebar(false)">View GPS</a>
-   </div>
-  </div>
   <button type="button" class="side-item" data-tab="daily" onclick="showTab('daily');toggleSidebar(false);">
    <span class="side-left"><span class="side-ico">📋</span><span>Daily Reports</span></span>
    <span class="side-chev">›</span>
@@ -1396,37 +1328,6 @@ function toggleSidebar(forceState = null) {
   const nextOpen = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
   sb.classList.toggle('open', nextOpen);
   if (bd) bd.classList.toggle('hidden', !nextOpen);
-}
-
-function toggleSidebarGroup(groupId) {
-  const group = document.getElementById(groupId);
-  if (!group) return;
-  const willOpen = !group.classList.contains('open');
-
-  // Keep the sidebar tidy: only one dropdown group stays open at a time.
-  document.querySelectorAll('.side-group').forEach(item => {
-    item.classList.remove('open');
-    const trigger = item.querySelector('.side-group-toggle');
-    if (trigger) trigger.setAttribute('aria-expanded', 'false');
-  });
-
-  group.classList.toggle('open', willOpen);
-  const trigger = group.querySelector('.side-group-toggle');
-  if (trigger) trigger.setAttribute('aria-expanded', String(willOpen));
-}
-
-function openBusSubPage(viewName) {
-  showTab('buses');
-  showBusSubView(viewName);
-  document.querySelectorAll('#manageBusesSubmenu .side-subitem').forEach(item => {
-    item.classList.remove('active');
-  });
-  const activeIndex = {manage: 0, viewAll: 1, changes: 2}[viewName];
-  const items = document.querySelectorAll('#manageBusesSubmenu .side-subitem');
-  if (items[activeIndex]) items[activeIndex].classList.add('active');
-  document.getElementById('manageBusesGroup')?.classList.add('open');
-  document.querySelector('#manageBusesGroup .side-group-toggle')?.setAttribute('aria-expanded', 'true');
-  toggleSidebar(false);
 }
 
 function showTab(name, shouldRender = true) {
