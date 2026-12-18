@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kangeyam Institute of Technology Login Portal</title>
+<style>
+:root{
+  --navy:#102D50;
+  --navy-2:#174675;
+  --blue:#2865A6;
+  --orange:#F28C28;
+  --ink:#17263D;
+  --muted:#687991;
+  --line:#DCE5F0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(40,101,166,.11),transparent 34rem),
+    radial-gradient(ellipse at 92% 8%,rgba(242,140,40,.08),transparent 28rem),
+    linear-gradient(180deg,#F7FAFE 0%,#EAF1F9 100%);
+  color:var(--ink);
+  display:flex;
+  flex-direction:column;
+}
+header{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(112deg,#0D2949 0%,#153F6D 60%,#2865A6 100%);
+  color:#ffffff;
+  padding:20px clamp(16px,4vw,42px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  box-shadow:0 10px 28px rgba(13,41,73,.18);
+  border-bottom:4px solid var(--orange);
+}
+header:after{
+  content:"";
+  position:absolute;
+  width:290px;height:290px;
+  right:7%;top:-210px;
+  border:36px solid rgba(255,255,255,.08);
+  border-radius:50%;
+  pointer-events:none;
+}
+.brand-lockup{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  position:relative;
+  z-index:1;
+}
+.logo-banner-box{
+  height:54px;
+  max-width:240px;
+  padding:4px 10px;
+  border-radius:12px;
+  background:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 20px rgba(0,0,0,.18);
+  border:2px solid rgba(255,255,255,.8);
+  flex:0 0 auto;
+}
+.logo-banner-box img{
+  max-height:100%;
+  max-width:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  display:block;
+}
+header h1{
+  margin:0;
+  font-size:clamp(18px,2.2vw,24px);
+  font-weight:850;
+  letter-spacing:-.4px;
+  color:#ffffff;
+}
+header p{
+  margin:4px 0 0;
+  font-size:12px;
+  color:#D7E5F4;
+  letter-spacing:.25px;
+}
+main{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 16px;
+}
+.login-card{
+  width:100%;
+  max-width:440px;
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:28px 26px;
+  box-shadow:0 14px 36px rgba(16,45,80,.08);
+}
+.login-card h2{
+  margin:0 0 6px;
+  font-size:22px;
+  color:var(--navy);
+  font-weight:850;
+}
+.login-card .sub{
+  margin:0 0 18px;
+  font-size:12.5px;
+  color:var(--muted);
+}
+label{
+  display:block;
+  font-size:12px;
+  font-weight:750;
+  color:#36516E;
+  margin:0 0 6px;
+}
+input{
+  width:100%;
+  padding:11px 13px;
+  border:1px solid #CFDCEB;
+  border-radius:10px;
+  font:inherit;
+  font-size:13.5px;
+  color:var(--ink);
+  background:#FBFDFF;
+  margin-bottom:14px;
+  outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus{
+  border-color:#2865A6;
+  box-shadow:0 0 0 3px rgba(40,101,166,.13);
+  background:#ffffff;
+}
+.submit-btn{
+  width:100%;
+  border:0;
+  border-radius:11px;
+  padding:12px 16px;
+  background:linear-gradient(135deg,#2865A6,#123B70);
+  color:#ffffff;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 6px 16px rgba(18,59,112,.22);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.submit-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 9px 20px rgba(18,59,112,.28);
+}
+.submit-btn:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+  transform:none;
+}
+.err-msg{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:#FEE2E2;
+  color:#991B1B;
+  font-size:12.5px;
+  font-weight:700;
+  display:none;
+}
+footer{
+  text-align:center;
+  color:#687991;
+  font-size:11.5px;
+  padding:18px 16px 22px;
+  border-top:1px solid #E1E8F1;
+  background:rgba(255,255,255,.7);
+}
+footer strong{color:#174675}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand-lockup">
+  <div class="logo-banner-box">
+   <img id="collegeLogoImg" src="kitlogo.png" alt="Kangeyam Institute of Technology Logo" onerror="if(this.src.indexOf('kite-logo.png')===-1){this.src='kite-logo.png';}else{this.style.display='none';}">
+  </div>
+  <div>
+   <h1>Kangeyam Institute of Technology Login Portal</h1>
+   <p>Transport Attendance &amp; Report Management</p>
+  </div>
+ </div>
+</header>
+
+<main>
+ <div class="login-card">
+  <h2>Sign In</h2>
+  <p class="sub">Bus Incharge Login Portal</p>
+
+  <form id="loginForm" onsubmit="handleLogin(event)">
+   <label for="loginId">Bus Incharge Username</label>
+   <input type="text" id="loginId" placeholder="e.g. bus110" autocomplete="username" required>
+
+   <label for="loginPass">Password</label>
+   <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" required>
+
+   <button type="submit" class="submit-btn" id="signInBtn">Sign In</button>
+   <div class="err-msg" id="loginErr"></div>
+  </form>
+ </div>
+</main>
+
+<footer>Powered by <strong>RRS FlexoraHUB</strong> | OneHUB Many Solutions</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBxvGVZDgglgNsK0-03Vsck3eQXaOGnoD0",
+  authDomain: "kit-transports.firebaseapp.com",
+  projectId: "kit-transports",
+  storageBucket: "kit-transports.firebasestorage.app",
+  messagingSenderId: "123230959157",
+  appId: "1:123230959157:web:4437b84c3f28cbf9c2a37c"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const fbDb = firebase.firestore();
+const STORAGE_KEY = 'kitTransportsDB_v1';
+
+// Bus Incharge-only login
+
+function showError(msg) {
+  const el = document.getElementById('loginErr');
+  if (!msg) {
+    el.style.display = 'none';
+    el.textContent = '';
+    return;
+  }
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  showError('');
+
+  const idVal = document.getElementById('loginId').value.trim();
+  const passVal = document.getElementById('loginPass').value;
+  const btn = document.getElementById('signInBtn');
+
+  if (!idVal || !passVal) {
+    return showError('Please enter both username and password.');
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Signing In...';
+
+  try {
+    let dbCache = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {};
+    try {
+      const snap = await fbDb.collection('system').doc('transportData').get();
+      if (snap.exists) {
+        dbCache = snap.data();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dbCache));
+      }
+    } catch (e) {}
+
+    const cleanUser = idVal.toLowerCase();
+    let acc = null;
+
+    try {
+      const accSnap = await fbDb.collection('inchargeAccounts').doc(cleanUser).get();
+      if (accSnap.exists) acc = accSnap.data();
+    } catch (e) {}
+
+    if (!acc && Array.isArray(dbCache.users)) {
+      const localUsr = dbCache.users.find(u =>
+        u.role === 'incharge' && String(u.id || '').toLowerCase() === cleanUser
+      );
+      if (localUsr) {
+        const bObj = (dbCache.buses || []).find(b => b.id === localUsr.busId);
+        acc = {
+          username: localUsr.id,
+          password: localUsr.password,
+          name: localUsr.name,
+          busId: localUsr.busId,
+          busName: bObj?.name || localUsr.busId
+        };
+      }
+    }
+
+    if (!acc || acc.password !== passVal) {
+      throw new Error('Invalid Bus Incharge username or password.');
+    }
+
+    const bObj = (dbCache.buses || []).find(b => b.id === acc.busId);
+    sessionStorage.setItem('busSession', JSON.stringify({
+      role: 'incharge',
+      id: acc.username || cleanUser,
+      name: acc.name || 'Bus Incharge',
+      busId: acc.busId || '',
+      busName: bObj?.name || acc.busName || acc.busId || ''
+    }));
+
+    window.location.href = 'incharge.html';
+  } catch (err) {
+    showError(err.message || 'Sign in failed.');
+    btn.disabled = false;
+    btn.textContent = 'Sign In';
+  }
+}
+
+(function loadBrandLogo() {
+  try {
+    const dbCache = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    const customLogo = dbCache?.headerLogoUrl || dbCache?.adminProfile?.headerLogoUrl;
+    if (customLogo) {
+      document.getElementById('collegeLogoImg').src = customLogo;
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
